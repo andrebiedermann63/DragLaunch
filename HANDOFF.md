@@ -1,6 +1,6 @@
 # DragLaunch – Übergabe (HANDOFF)
 
-**Stand:** Version 24 · 26.11.2026
+**Stand:** Version 30 · 26.11.2026
 **Zweck:** Damit ein neuer Chat ohne Vorgeschichte nahtlos weiterarbeiten kann. Bei **jeder** neuen Version aktualisieren.
 
 ---
@@ -31,7 +31,7 @@ Der Benutzer schreibt Deutsch (Schweiz, also „ss“ statt „ß“). Er baut u
 **Einblenden**
 - Das Fenster ist **nicht** topmost. Maus in einer Randzone des Hauptbildschirms halten: unten, oben, links oder rechts, jeweils mit Von/Bis in Prozent, Randbreite und Verzögerung (Standard 400 ms). Danach kommt das Fenster nach vorne, auch während eines Datei-Drags.
 - Optional Fokus übernehmen. Standardmässig nicht über Vollbild-Apps.
-- **Randzonen-Anzeige** (`EdgePreview.cs`): Solange die Einstellungen offen sind, zeigen halbtransparente rote Balken die aktiven Zonen direkt am Bildschirmrand (WinForms-Fenster, klickdurchlässig, ohne Fokus). Berechnung wie im `EdgeWatcher` (`GetSystemMetrics`), mindestens 8 px dick; aktualisiert bei jeder Änderung und bei Auflösungswechsel. Abschaltbar per Häkchen (nicht gespeichert).
+- **Randzonen-Anzeige** (`EdgePreview.cs`): Solange die Einstellungen offen sind, zeigen lila/gelb gestreifte Balken (mind. 16 px) die aktiven Zonen direkt am Bildschirmrand (WinForms-Fenster, klickdurchlässig, ohne Fokus). Berechnung wie im `EdgeWatcher` (`GetSystemMetrics`), mindestens 8 px dick; aktualisiert bei jeder Änderung und bei Auflösungswechsel. Abschaltbar per Häkchen (nicht gespeichert).
 - **Randzone pausieren:** `EdgePauseApps` (z.B. `VPinballX_GL64, VPinballX64`). Solange eines dieser Programme läuft, reagiert die Randzone nicht. Gedacht für VR, wo die Maus unbemerkt an den Rand gerät.
 - **Nach dem Starten in den Hintergrund** (`BackAfterLaunch`, Standard an): Jeder erfolgreiche Start (Kachel, Ordnerliste, Explorer) löst `Launcher.Launched` aus, DragLaunch geht dann auf `HWND_BOTTOM`. Grund: VR-/Spiel-Fenster öffnen sich teils ohne Aktivierung und lagen sonst hinter DragLaunch.
 - **Topmost-Wächter** (jede Sekunde): Hat das Fenster `WS_EX_TOPMOST`, wird es zurückgesetzt und einmal in `DragLaunch.log` notiert. Zusätzlich „In den Hintergrund“ im Menü und die **Esc**-Taste (`SendToBack`, `HWND_BOTTOM`).
@@ -49,7 +49,7 @@ Der Benutzer schreibt Deutsch (Schweiz, also „ss“ statt „ß“). Er baut u
 - Schrift- und Icongrösse der Liste sind einstellbar.
 
 **„Windows-Funktion hinzufügen…“** – durchsuchbarer Dialog mit Mehrfachauswahl:
-- Gruppen sind auf- und zuklappbar (Klick auf die Überschrift, Knöpfe „Alle aufklappen“/„Alle zuklappen“); anfangs alles zu, Zustand bis zum Beenden gemerkt. Die Suche zeigt Treffer auch in zugeklappten Gruppen.
+- Gruppen sind auf- und zuklappbar (nur sichtbare Zeilen stehen in der ListBox – `Visibility.Collapsed` bringt den virtualisierten Rollbalken durcheinander; Klick auf die Überschrift, Knöpfe „Alle aufklappen“/„Alle zuklappen“); anfangs alles zu, Zustand bis zum Beenden gemerkt. Die Suche zeigt Treffer auch in zugeklappten Gruppen.
 - Einstellungsseiten (`ms-settings:`, rund 65 Seiten, alphabetisch, nur offiziell dokumentierte Adressen) und Systemsteuerung (`.cpl`); Datenträgerbereinigung (`cleanmgr.exe`) unter Verwaltung. „Temporäre Dateien“ hat keine dokumentierte Adresse – nächstliegend „Speicher“ (`ms-settings:storagesense`).
 - Alle `.msc` aus System32, mit Klartext
 - Werkzeuge und Shell-Ordner
@@ -117,6 +117,7 @@ DragLaunch/
     SettingsWindow.cs  Einstellungsfenster (im Code gebaut, Debounce 350 ms)
     Dialogs.cs         Autostart, InputBox, ItemPropertiesWindow, BackupWindow
     EdgePreview.cs     Anzeige der Randzonen am Bildschirm, solange die Einstellungen offen sind
+    SystemIcons\       Mitgelieferte Icons (Herunterfahren, Neu starten), werden nach App\SystemIcons kopiert
     WindowsTools.cs    Listen für „Windows-Funktion hinzufügen“ (statisch, MMC, Steam, AppsFolder) + Fenster
     About.cs           AppInfo.Version (ganzzahlig), UiScale (Dialog-Vergrösserung), AboutWindow
     Sounds.cs          Klick-Sound (winmm PlaySound, Auswahl aus dem Ordner Sound)
@@ -163,6 +164,9 @@ EdgeBottomFrom=10
 EdgeBottomTo=40
 ...                  ; Top/Left/Right analog
 EdgePauseApps=VPinballX_GL64, VPinballX64
+StartTab=            ; Tab nach dem Start (Name), leer = zuletzt verwendeter
+ConfirmPower=1       ; vor Herunterfahren/Neustart/Abmelden usw. nachfragen
+BackupFolder=        ; leer = App\Backup; sonst eigener Ordner (%Variablen%, relativ = ab App-Ordner)
 BackAfterLaunch=1
 Sound=01 Tick.wav    ; leer = kein Sound
 ContextFontSize=14   ; Schrift der Menüs
@@ -279,6 +283,12 @@ Migrationen in `ConfigStore.Load()`:
 | 22 | Mehrfachauswahl mit Strg+Klick (Gruppe ziehen/kopieren, Kontextmenü: einfärben, starten, in Tab verschieben/kopieren, entfernen); „Windows-Funktion hinzufügen“ mit aufklappbaren Gruppen |
 | 23 | Zwölf neue Klick-Sounds (01 Tick … 12 Tick) statt Klick/Plopp/Tick |
 | 24 | Netzwerk-Icons auf eigenem Thread (eigene/lokale Icons zuerst); Netzwerk-Kacheln alle 20 s neu geprüft (echtes Icon ↔ Weltkugel); Netzwerk-Computer per Port 445 geprüft; Sounds mit Leerzeichen benannt |
+| 25 | Backup-Speicherort in den Einstellungen wählbar (`BackupFolder`, leer = `App\Backup`); Wiederherstellen listet auch ältere Backups am Standard-Ort |
+| 26 | Backups als Ordner `DragLaunch_JJJJMMTTa` mit `DragLaunch.ini` + Kopie von `Icons\`; Wiederherstellen kopiert INI und Icons zurück (vorhandene Icons bleiben); alte .ini-Backups weiter wiederherstellbar („nur Einstellungen“). `build.bat` bricht ab, wenn sie im Programmordner liegt (verhindert `App\App`). |
+| 27 | Gruppe „Energie und Sitzung“ (Herunterfahren, Neu starten, erweiterte Startoptionen, Abmelden, Ruhezustand, Energie sparen, Sperren) mit Rückfrage (`ConfirmPower`, `Launcher.IsPowerAction`); weitere Werkzeuge (Explorer, Editor, Lautstärkemixer, Zeichentabelle, Lupe, Remotedesktop) und Verwaltung (msconfig, Systemwiederherstellung, dxdiag, Speicherdiagnose) |
+| 28 | „Windows-Funktion hinzufügen“: Rollbalken springt nicht mehr bei zugeklappten Gruppen – ausgeblendete Zeilen werden aus der ListBox entfernt statt `Collapsed` (Liste `_all`), Auswahl und Scrollposition bleiben |
+| 29 | Start-Tab wählbar (`StartTab`, Name; leer = zuletzt verwendet, angewendet in `ConfigStore.Load`); Einstellungen behalten beim Tippen den Fokus (`ApplyNow` stellt Fokus wieder her; EdgePreview-Balken werden wiederverwendet und ohne `TopMost`-Property erzeugt, das aktivierte sie); Randzonen-Anzeige 16 px, lila/gelb gestreift; Suche mit mehreren Begriffen (alle müssen vorkommen); `_netRetry`-Timer nur einmal anlegen |
+| 30 | Herunterfahren und Neu starten je „mit Rückfrage“ und „sofort“, mit mitgelieferten Icons (`src\SystemIcons\*.ico`, beim Hinzufügen nach `Icons` übernommen); Rückfrage pro Kachel (`ItemData.Confirm` = Default/Ask/Never, INI `ItemN.Confirm`, im Eigenschaften-Dialog wählbar) |
 
 ## 8. Offene Ideen / Backlog (nicht beauftragt, nur angeboten)
 

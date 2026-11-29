@@ -9,7 +9,7 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <AssemblyName>DragLaunch</AssemblyName>
     <RootNamespace>DragLaunch</RootNamespace>
-    <Version>24.0.0</Version>
+    <Version>30.0.0</Version>
     <Product>DragLaunch</Product>
     <SatelliteResourceLanguages>de</SatelliteResourceLanguages>
     <ApplicationIcon>DragLaunch.ico</ApplicationIcon>
@@ -19,6 +19,7 @@
     <Resource Include="DragLaunch.ico" />
     <Resource Include="DragLaunch256.png" />
     <None Update="Sound\*.wav" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="SystemIcons\*.ico" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

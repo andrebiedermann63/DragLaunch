@@ -17,6 +17,7 @@ namespace DragLaunch
             public string Group, Name, Path, Args = "", Icon = "";
             public string Detail = "";   // grau angezeigter Zusatz in der Liste (z.B. Dateiname)
             public string GameDir;       // Steam: Installationsordner, Icon wird daraus ermittelt
+            public ConfirmMode Confirm = ConfirmMode.Default;
         }
 
         // ------------------------------------------------------------------ Steam
@@ -161,8 +162,11 @@ namespace DragLaunch
         private const string Sys = @"%SystemRoot%\System32\";
         private const string Settings = ShellIcons.SettingsExe;
 
-        private static Entry E(string group, string name, string path, string args = "", string icon = "")
-            => new Entry { Group = group, Name = name, Path = path, Args = args, Icon = icon };
+        private static Entry E(string group, string name, string path, string args = "", string icon = "", ConfirmMode confirm = ConfirmMode.Default)
+            => new Entry { Group = group, Name = name, Path = path, Args = args, Icon = icon, Confirm = confirm };
+
+        /// <summary>Mitgeliefertes Icon aus dem Ordner SystemIcons neben DragLaunch.exe (beim Hinzufügen in Icons übernommen).</summary>
+        private static string OwnIcon(string file) => Path.Combine(AppContext.BaseDirectory, "SystemIcons", file);
 
         /// <summary>Feste Liste; die Einstellungsseiten alphabetisch, „Einstellungen“ (Startseite) zuerst.</summary>
         public static List<Entry> All
@@ -262,10 +266,31 @@ namespace DragLaunch
             E(L.T("grp.admin"), L.T("wt.regedit"), @"%SystemRoot%\regedit.exe"),
             E(L.T("grp.admin"), L.T("wt.msinfo"), Sys + "msinfo32.exe"),
             E(L.T("grp.admin"), L.T("wt.cleanmgr"), Sys + "cleanmgr.exe"),
+            E(L.T("grp.admin"), L.T("wt.msconfig"), Sys + "msconfig.exe"),
+            E(L.T("grp.admin"), L.T("wt.rstrui"), Sys + "rstrui.exe"),
+            E(L.T("grp.admin"), L.T("wt.dxdiag"), Sys + "dxdiag.exe"),
+            E(L.T("grp.admin"), L.T("wt.mdsched"), Sys + "MdSched.exe"),
+
+            // Energie und Sitzung: Herunterfahren usw. fragt vor dem Ausführen nach (Einstellung "ConfirmPower")
+            E(L.T("grp.power"), L.T("wt.shutdownask"), Sys + "shutdown.exe", "/s /t 0", OwnIcon("ShutDown_Symetrisch.ico"), ConfirmMode.Ask),
+            E(L.T("grp.power"), L.T("wt.shutdownnow"), Sys + "shutdown.exe", "/s /t 0", OwnIcon("ShutDown_Symetrisch.ico"), ConfirmMode.Never),
+            E(L.T("grp.power"), L.T("wt.restartask"), Sys + "shutdown.exe", "/r /t 0", OwnIcon("Restart_Symetrisch.ico"), ConfirmMode.Ask),
+            E(L.T("grp.power"), L.T("wt.restartnow"), Sys + "shutdown.exe", "/r /t 0", OwnIcon("Restart_Symetrisch.ico"), ConfirmMode.Never),
+            E(L.T("grp.power"), L.T("wt.restartadv"), Sys + "shutdown.exe", "/r /o /t 0", Sys + "shell32.dll,27"),
+            E(L.T("grp.power"), L.T("wt.logoff"), Sys + "shutdown.exe", "/l", Sys + "shell32.dll,27"),
+            E(L.T("grp.power"), L.T("wt.hibernate"), Sys + "shutdown.exe", "/h", Sys + "shell32.dll,27"),
+            E(L.T("grp.power"), L.T("wt.sleep"), Sys + "rundll32.exe", "powrprof.dll,SetSuspendState 0,1,0", Sys + "shell32.dll,27"),
+            E(L.T("grp.power"), L.T("wt.lock"), Sys + "rundll32.exe", "user32.dll,LockWorkStation", Sys + "shell32.dll,47"),
 
             E(L.T("grp.tools"), L.T("wt.cmd"), Sys + "cmd.exe"),
             E(L.T("grp.tools"), L.T("wt.powershell"), Sys + @"WindowsPowerShell\v1.0\powershell.exe"),
             E(L.T("grp.tools"), L.T("wt.osk"), Sys + "osk.exe"),
+            E(L.T("grp.tools"), L.T("wt.explorer"), @"%SystemRoot%\explorer.exe"),
+            E(L.T("grp.tools"), L.T("wt.notepad"), Sys + "notepad.exe"),
+            E(L.T("grp.tools"), L.T("wt.sndvol"), Sys + "SndVol.exe"),
+            E(L.T("grp.tools"), L.T("wt.charmap"), Sys + "charmap.exe"),
+            E(L.T("grp.tools"), L.T("wt.magnify"), Sys + "Magnify.exe"),
+            E(L.T("grp.tools"), L.T("wt.mstsc"), Sys + "mstsc.exe"),
             E(L.T("grp.tools"), L.T("wt.calc"), "ms-calculator:", icon: Sys + "calc.exe"),
 
             E(L.T("grp.folders"), L.T("wt.thispc"), "shell:MyComputerFolder"),
@@ -317,7 +342,7 @@ namespace DragLaunch
         /// <summary>Neues Icon-Element für den Launcher. Eigenes Icon wird in den Icons-Ordner übernommen.</summary>
         public static ItemData ToItem(Entry e)
         {
-            var it = new ItemData { Path = e.Path, Arguments = e.Args, Label = e.Name };
+            var it = new ItemData { Path = e.Path, Arguments = e.Args, Label = e.Name, Confirm = e.Confirm };
             string iconSrc = IconSource(e);
             if (!string.IsNullOrEmpty(e.Icon) && iconSrc == e.Icon)
             {
@@ -339,6 +364,9 @@ namespace DragLaunch
         private static HashSet<string> _collapsed;
         private readonly Dictionary<string, ListBoxItem> _headers = new Dictionary<string, ListBoxItem>();
         private readonly Dictionary<string, int> _counts = new Dictionary<string, int>();
+        // Alle Zeilen (Überschriften und Einträge). In der ListBox stehen nur die sichtbaren:
+        // ausgeblendete Zeilen würden sonst beim Scrollen mitgezählt und der Rollbalken springt.
+        private readonly List<ListBoxItem> _all = new List<ListBoxItem>();
 
         public WindowsToolsWindow(Action<List<ItemData>> add, double dpiScale)
         {
@@ -394,6 +422,7 @@ namespace DragLaunch
                 _list.Items.Add(new ListBoxItem { Content = sp, Tag = e, ToolTip = e.Path + (e.Args.Length > 0 ? " " + e.Args : "") });
             }
             _list.MouseDoubleClick += (s, a) => AddSelected();
+            _all.AddRange(_list.Items.Cast<ListBoxItem>());
 
             _search.TextChanged += (s, a) => Filter();
 
@@ -451,26 +480,53 @@ namespace DragLaunch
         private void Filter()
         {
             string q = _search.Text.Trim();
+            string[] terms = q.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
             var hits = new Dictionary<string, int>();
-            foreach (ListBoxItem li in _list.Items)
+            var visible = new HashSet<ListBoxItem>();
+            foreach (ListBoxItem li in _all)
             {
                 if (!(li.Tag is WindowsTools.Entry e)) continue;
-                bool hit = q.Length == 0
-                           || e.Name.IndexOf(q, StringComparison.CurrentCultureIgnoreCase) >= 0
-                           || e.Group.IndexOf(q, StringComparison.CurrentCultureIgnoreCase) >= 0
-                           || e.Detail.IndexOf(q, StringComparison.CurrentCultureIgnoreCase) >= 0;
+                // Mehrere Suchbegriffe (durch Leerzeichen getrennt) müssen alle vorkommen, egal wo und in welcher Reihenfolge:
+                // "kurz izen" findet "Kurznotizen"
+                string hay = e.Name + " " + e.Group + " " + e.Detail;
+                bool hit = terms.All(t => hay.IndexOf(t, StringComparison.CurrentCultureIgnoreCase) >= 0);
                 if (hit) hits[e.Group] = (hits.TryGetValue(e.Group, out int n) ? n : 0) + 1;
                 bool open = q.Length > 0 || !_collapsed.Contains(e.Group);
-                li.Visibility = hit && open ? Visibility.Visible : Visibility.Collapsed;
-                if (li.Visibility != Visibility.Visible) li.IsSelected = false;
+                if (hit && open) visible.Add(li);
             }
             foreach (var kv in _headers)
             {
                 int n = hits.TryGetValue(kv.Key, out int h) ? h : 0;
                 bool open = q.Length > 0 || !_collapsed.Contains(kv.Key);
                 kv.Value.Content = (open ? "▾  " : "▸  ") + kv.Key + "  (" + (q.Length > 0 ? n : _counts[kv.Key]) + ")";
-                kv.Value.Visibility = q.Length == 0 || n > 0 ? Visibility.Visible : Visibility.Collapsed;
+                if (q.Length == 0 || n > 0) visible.Add(kv.Value);
             }
+
+            // Liste neu füllen; Auswahl und Scrollposition bleiben erhalten
+            var selected = new HashSet<ListBoxItem>(_list.SelectedItems.Cast<ListBoxItem>());
+            ScrollViewer sv = FindScrollViewer(_list);
+            double offset = sv?.VerticalOffset ?? 0;
+            _list.Items.Clear();
+            foreach (ListBoxItem li in _all)
+                if (visible.Contains(li)) _list.Items.Add(li);
+            foreach (ListBoxItem li in selected)
+                if (visible.Contains(li) && li.Tag is WindowsTools.Entry) _list.SelectedItems.Add(li);
+            if (sv != null)
+            {
+                _list.UpdateLayout();
+                sv.ScrollToVerticalOffset(q.Length > 0 ? 0 : offset);
+            }
+        }
+
+        private static ScrollViewer FindScrollViewer(DependencyObject d)
+        {
+            if (d is ScrollViewer sv) return sv;
+            for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(d); i++)
+            {
+                ScrollViewer r = FindScrollViewer(System.Windows.Media.VisualTreeHelper.GetChild(d, i));
+                if (r != null) return r;
+            }
+            return null;
         }
 
         private void AddSelected()

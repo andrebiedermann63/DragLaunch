@@ -31,7 +31,7 @@ Fertig. Programme, Ordner und Dateien einfach ins Fenster ziehen.
 ## Update auf eine neue Version
 
 1. Die neue Version wie oben herunterladen und **Zulassen** anhaken.
-2. Die ZIP **in denselben Ordner** entpacken und vorhandene Dateien überschreiben lassen.
+2. Die ZIP **in denselben Ordner** entpacken wie beim ersten Mal – also dorthin, wo `build.bat` und der Ordner `App` liegen, **nicht** in den Ordner `App` hinein. Vorhandene Dateien überschreiben lassen.
 3. `build.bat` doppelklicken. DragLaunch wird beendet, neu gebaut und wieder gestartet.
 
 Deine Daten bleiben dabei erhalten. Sie liegen im Ordner `App` und sind nicht in der ZIP enthalten:
@@ -39,7 +39,7 @@ Deine Daten bleiben dabei erhalten. Sie liegen im Ordner `App` und sind nicht in
 | Im Ordner `App` | Inhalt |
 |---|---|
 | `DragLaunch.ini` | Alle Einstellungen, Tabs und Kacheln |
-| `Backup\` | Deine Sicherungen |
+| `Backup\` | Deine Sicherungen, je ein Ordner mit Einstellungen und Icons (Standard-Ort; in den Einstellungen änderbar, z. B. auf ein Laufwerk, das du ohnehin sicherst) |
 | `Icons\` | Eigene Icons und Favicons |
 | `Sound\`, `Languages\` | Sounds und Sprachdateien (eigene bleiben erhalten) |
 

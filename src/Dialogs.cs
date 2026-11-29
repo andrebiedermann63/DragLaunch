@@ -82,6 +82,7 @@ namespace DragLaunch
         private readonly TextBox _label, _path, _args, _workDir, _icon;
         private readonly CheckBox _admin;
         private readonly ComboBox _folderMode;
+        private readonly ComboBox _confirm;
         private readonly Grid _grid = new Grid();
 
         public ItemPropertiesWindow(ItemData it)
@@ -124,6 +125,15 @@ namespace DragLaunch
             };
             Place(L.T("props.folderclick"), _folderMode);
 
+            _confirm = new ComboBox
+            {
+                ItemsSource = new[] { L.T("props.cfdefault"), L.T("props.cfask"), L.T("props.cfnever") },
+                SelectedIndex = (int)it.Confirm,
+                HorizontalAlignment = HorizontalAlignment.Left,
+                MinWidth = 260
+            };
+            Place(L.T("props.confirm"), _confirm);
+
             var ok = new Button { Content = L.T("ok"), Width = 90, IsDefault = true, Margin = new Thickness(0, 0, 8, 0) };
             var cancel = new Button { Content = L.T("cancel"), Width = 90, IsCancel = true };
             ok.Click += (s, e) => Commit();
@@ -165,6 +175,7 @@ namespace DragLaunch
             _it.IconFile = icon;
             _it.RunAsAdmin = _admin.IsChecked == true;
             _it.FolderMode = (FolderMode)Math.Max(0, _folderMode.SelectedIndex);
+            _it.Confirm = (ConfirmMode)Math.Max(0, _confirm.SelectedIndex);
             DialogResult = true;
         }
 
@@ -256,7 +267,16 @@ namespace DragLaunch
             public override string ToString()
             {
                 string name = System.IO.Path.GetFileName(Path);
-                try { return name + "     (" + File.GetLastWriteTime(Path).ToString("dd.MM.yyyy HH:mm") + ")"; }
+                bool folder = Directory.Exists(Path);
+                if (!folder) name = System.IO.Path.GetFileNameWithoutExtension(Path) + "  " + L.T("bw.inionly");
+                // Liegt das Backup nicht im aktuellen Backup-Ordner, den Ordner dazuschreiben
+                string where = string.Equals(System.IO.Path.GetDirectoryName(Path)?.TrimEnd('\\'), ConfigStore.BackupDir.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)
+                    ? "" : "     [" + System.IO.Path.GetDirectoryName(Path) + "]";
+                try
+                {
+                    DateTime t = folder ? File.GetLastWriteTime(System.IO.Path.Combine(Path, "DragLaunch.ini")) : File.GetLastWriteTime(Path);
+                    return name + "     (" + t.ToString("dd.MM.yyyy HH:mm") + ")" + where;
+                }
                 catch { return name; }
             }
         }
@@ -286,7 +306,7 @@ namespace DragLaunch
 
             var info = new TextBlock
             {
-                Text = L.T("bw.info"),
+                Text = L.F("bw.info3", ConfigStore.BackupDir),
                 TextWrapping = TextWrapping.Wrap,
                 Foreground = Brushes.Gray,
                 Margin = new Thickness(0, 0, 0, 8)
@@ -322,7 +342,7 @@ namespace DragLaunch
         {
             if (!(_list.SelectedItem is Entry e)) return;
             var r = MessageBox.Show(this,
-                L.F("bw.restoreq", Path.GetFileName(e.Path)),
+                L.F("bw.restoreq", Path.GetFileNameWithoutExtension(e.Path)),
                 L.T("bw.restoretitle"), MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
             if (r == MessageBoxResult.Cancel) return;
             try
@@ -342,9 +362,9 @@ namespace DragLaunch
         private void Delete()
         {
             if (!(_list.SelectedItem is Entry e)) return;
-            if (MessageBox.Show(this, L.F("bw.deleteq", Path.GetFileName(e.Path)),
+            if (MessageBox.Show(this, L.F("bw.deleteq", Path.GetFileNameWithoutExtension(e.Path)),
                     "DragLaunch", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
-            try { File.Delete(e.Path); }
+            try { ConfigStore.DeleteBackup(e.Path); }
             catch (Exception ex) { MessageBox.Show(this, ex.Message, "DragLaunch"); }
             Fill();
         }

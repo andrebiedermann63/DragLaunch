@@ -1,6 +1,33 @@
 # DragLaunch – Versionshistorie
 
-Neueste Version zuoberst. Stand: 27.11.2026
+Neueste Version zuoberst. Stand: 29.11.2026
+
+## Version 30
+- Herunterfahren und Neu starten gibt es jetzt je mit Rückfrage und sofort, mit eigenen Icons.
+- Für jede Kachel lässt sich in den Eigenschaften festlegen, ob vor dem Starten nachgefragt wird (Standard, immer, nie).
+
+## Version 29
+- Der Tab nach dem Start ist in den Einstellungen wählbar (oder wie bisher der zuletzt verwendete).
+- Einstellungen: Beim Eintippen von Werten bleibt der Fokus im Feld, mehrstellige Zahlen lassen sich wieder am Stück eingeben.
+- Die Randzonen-Anzeige ist breiter und lila/gelb gestreift, dadurch gut sichtbar.
+- Suche in „Windows-Funktion hinzufügen“ mit mehreren Begriffen: „kurz izen“ findet „Kurznotizen“.
+
+## Version 28
+- „Windows-Funktion hinzufügen“: Der Rollbalken verhält sich bei zugeklappten Gruppen wieder normal.
+
+## Version 27
+- Neue Gruppe „Energie und Sitzung“ in „Windows-Funktion hinzufügen“: Herunterfahren, Neu starten (auch in die erweiterten Startoptionen), Abmelden, Ruhezustand, Energie sparen, Sperren.
+- Vor Herunterfahren, Neustart, Abmelden usw. fragt DragLaunch nach (abschaltbar in den Einstellungen).
+- Weitere Werkzeuge: Explorer, Editor, Lautstärkemixer, Zeichentabelle, Bildschirmlupe, Remotedesktop, Systemkonfiguration, Systemwiederherstellung, DirectX-Diagnose, Speicherdiagnose.
+
+## Version 26
+- Jedes Backup ist jetzt ein Ordner (DragLaunch_JJJJMMTT + Buchstabe) mit den Einstellungen und allen eigenen Icons. Wiederherstellen holt beides zurück.
+- Ältere Backups (nur Einstellungen) lassen sich weiterhin wiederherstellen.
+- build.bat warnt, wenn sie versehentlich in den Programmordner entpackt wurde.
+
+## Version 25
+- Der Speicherort der Backups ist in den Einstellungen wählbar, z. B. ein Ordner, der ohnehin gesichert wird. Leer = wie bisher im Ordner „Backup“.
+- Beim Wiederherstellen erscheinen auch die älteren Backups am bisherigen Ort.
 
 ## Version 24
 - Eigene und lokale Icons erscheinen sofort, Netzwerk-Icons werden separat geladen und halten nichts mehr auf.

@@ -1,6 +1,33 @@
 # DragLaunch – Version history
 
-Newest version first. As of 27 Nov 2026
+Newest version first. As of 29 Nov 2026
+
+## Version 30
+- Shut down and restart now come in two variants each, with confirmation and immediately, with their own icons.
+- For every tile, the properties set whether DragLaunch asks before starting (default, always, never).
+
+## Version 29
+- The tab shown after startup can be chosen in the settings (or, as before, the last used one).
+- Settings: typing values keeps the focus in the field, multi-digit numbers can be entered in one go again.
+- The edge zone display is wider and striped purple/yellow, so it is easy to see.
+- Search in “Add Windows function” with several terms: “kurz izen” finds “Kurznotizen”.
+
+## Version 28
+- “Add Windows function”: the scroll bar behaves normally again when groups are collapsed.
+
+## Version 27
+- New group “Power & session” in “Add Windows function”: shut down, restart (also into advanced startup), sign out, hibernate, sleep, lock.
+- DragLaunch asks before shutting down, restarting, signing out etc. (can be turned off in the settings).
+- More tools: File Explorer, Notepad, Volume Mixer, Character Map, Magnifier, Remote Desktop, System Configuration, System Restore, DirectX Diagnostic Tool, Memory Diagnostic.
+
+## Version 26
+- Each backup is now a folder (DragLaunch_YYYYMMDD + letter) with the settings and all custom icons. Restoring brings both back.
+- Older backups (settings only) can still be restored.
+- build.bat warns if it was accidentally extracted into the program folder.
+
+## Version 25
+- The backup location can be chosen in the settings, e.g. a folder that is backed up anyway. Empty = as before in the “Backup” folder.
+- When restoring, older backups in the previous location are listed too.
 
 ## Version 24
 - Custom and local icons appear immediately; network icons load separately and no longer hold anything up.

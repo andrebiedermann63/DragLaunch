@@ -31,7 +31,7 @@ That's it. Just drag programs, folders and files into the window.
 ## Updating to a new version
 
 1. Download the new version as above and tick **Unblock**.
-2. Extract the ZIP **into the same folder** and let it overwrite existing files.
+2. Extract the ZIP **into the same folder** as the first time – where `build.bat` and the `App` folder are, **not** into the `App` folder itself. Let it overwrite existing files.
 3. Double-click `build.bat`. DragLaunch is closed, rebuilt and started again.
 
 Your data is kept. It lives in the `App` folder, which is not part of the ZIP:
@@ -39,7 +39,7 @@ Your data is kept. It lives in the `App` folder, which is not part of the ZIP:
 | In the `App` folder | Contents |
 |---|---|
 | `DragLaunch.ini` | All settings, tabs and tiles |
-| `Backup\` | Your backups |
+| `Backup\` | Your backups, one folder each with settings and icons (default location; can be changed in the settings, e.g. to a drive you back up anyway) |
 | `Icons\` | Custom icons and favicons |
 | `Sound\`, `Languages\` | Sounds and language files (your own are kept) |
 

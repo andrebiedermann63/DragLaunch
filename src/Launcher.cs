@@ -175,8 +175,24 @@ namespace DragLaunch
             return last;
         }
 
+        /// <summary>Herunterfahren, Neustart, Abmelden, Ruhezustand oder Energie sparen? (Sperren zählt nicht dazu)</summary>
+        public static bool IsPowerAction(ItemData it)
+        {
+            string file = Path.GetFileName(Expand(it.Path) ?? "").ToLowerInvariant();
+            string args = (Expand(it.Arguments) ?? "").ToLowerInvariant();
+            if (file == "shutdown.exe" || file == "shutdown")
+                return args.Contains("/s") || args.Contains("/r") || args.Contains("/l") || args.Contains("/h") || args.Contains("/p")
+                    || args.Contains("-s") || args.Contains("-r") || args.Contains("-l") || args.Contains("-h") || args.Contains("-p");
+            return (file == "rundll32.exe" || file == "rundll32") && args.Contains("setsuspendstate");
+        }
+
         public static void Start(ItemData it, string extraArgs = null, bool? admin = null)
         {
+            bool ask = it.Confirm == ConfirmMode.Ask
+                       || (it.Confirm == ConfirmMode.Default && ConfigStore.Settings.ConfirmPower && IsPowerAction(it));
+            if (ask && System.Windows.MessageBox.Show(L.F("power.confirm", it.Label), "DragLaunch",
+                       System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Question) != System.Windows.MessageBoxResult.Yes)
+                return;
             string p = Expand(it.Path);
             if (p.StartsWith("::")) { Open(p); return; }
             if (p.StartsWith(@"shell:AppsFolder\", StringComparison.OrdinalIgnoreCase))

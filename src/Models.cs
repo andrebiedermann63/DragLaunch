@@ -18,10 +18,14 @@ namespace DragLaunch
         public bool RunAsAdmin;
         public FolderMode FolderMode = FolderMode.Default;
         public string TileColor = "";   // Hintergrundfarbe der Kachel (#RRGGBB), leer = keine
+        public ConfirmMode Confirm = ConfirmMode.Default;   // Rückfrage vor dem Starten
 
         /// <summary>Kopie aller Angaben (für Duplizieren mit Shift).</summary>
         public ItemData Clone() => (ItemData)MemberwiseClone();
     }
+
+    /// <summary>Rückfrage vor dem Starten: Standard (nur Herunterfahren usw., je nach Einstellung), immer, nie.</summary>
+    public enum ConfirmMode { Default, Ask, Never }
 
     public class TabData
     {
@@ -78,8 +82,11 @@ namespace DragLaunch
         public int EdgeThickness = 2;
         public bool ActivateFocus = false;    // Tastaturfokus übernehmen
         public bool IgnoreFullscreen = true;  // nicht über Vollbild-Apps (Spiele, VR, Videos)
+        public string BackupFolder = "";      // leer = Ordner "Backup" im App-Ordner; sonst eigener Ort (auch %Variablen% oder relativ zum App-Ordner)
         public string EdgePauseApps = "";     // Randzone aus, solange eines dieser Programme läuft (Namen ohne .exe, Komma-getrennt)
         public bool BackAfterLaunch = true;
+        public bool ConfirmPower = true;
+        public string StartTab = "";         // Tab nach dem Start (Name); leer = zuletzt verwendeter Tab      // vor Herunterfahren/Neustart/Abmelden/Ruhezustand/Energie sparen nachfragen
         public string Sound = "";
         public double ContextFontSize = 14;   // Schriftgrösse der Rechtsklick- und Hauptmenüs            // .wav im Ordner "Sound", leer = kein Sound   // nach dem Starten eines Elements hinter alle Fenster
         public EdgeZone Bottom = new EdgeZone(true, 0, 100);

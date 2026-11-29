@@ -83,7 +83,10 @@ namespace DragLaunch
             s.ActivateFocus = B(g, "ActivateFocus", s.ActivateFocus);
             s.IgnoreFullscreen = B(g, "IgnoreFullscreen", s.IgnoreFullscreen);
             s.EdgePauseApps = S(g, "EdgePauseApps", s.EdgePauseApps);
+            s.BackupFolder = S(g, "BackupFolder", s.BackupFolder);
             s.BackAfterLaunch = B(g, "BackAfterLaunch", s.BackAfterLaunch);
+            s.ConfirmPower = B(g, "ConfirmPower", s.ConfirmPower);
+            s.StartTab = S(g, "StartTab", s.StartTab);
             s.Sound = S(g, "Sound", s.Sound);
             // Version 23: die drei alten Sounds wurden durch 01_Tick … 12_Tick ersetzt. Fehlt der gewählte alte Sound, den ersten neuen nehmen.
             if ((s.Sound == "Klick.wav" || s.Sound == "Plopp.wav" || s.Sound == "Tick.wav")
@@ -131,6 +134,10 @@ namespace DragLaunch
                     it.FolderMode = fm.Equals("Menu", StringComparison.OrdinalIgnoreCase) ? FolderMode.Menu
                                   : fm.Equals("Open", StringComparison.OrdinalIgnoreCase) ? FolderMode.Open
                                   : FolderMode.Default;
+                    string cf = S(ts, p + "Confirm", "");
+                    it.Confirm = cf.Equals("Ask", StringComparison.OrdinalIgnoreCase) ? ConfirmMode.Ask
+                               : cf.Equals("Never", StringComparison.OrdinalIgnoreCase) ? ConfirmMode.Never
+                               : ConfirmMode.Default;
                     tab.Items.Add(it);
                 }
                 Tabs.Add(tab);
@@ -138,6 +145,12 @@ namespace DragLaunch
 
             if (Tabs.Count == 0) Tabs.Add(new TabData { Name = "Apps" });
             if (s.ActiveTab < 0 || s.ActiveTab >= Tabs.Count) s.ActiveTab = 0;
+            // Fester Start-Tab (falls gewählt und noch vorhanden), sonst der zuletzt verwendete
+            if (!string.IsNullOrWhiteSpace(s.StartTab))
+            {
+                int st = Tabs.FindIndex(x => string.Equals(x.Name, s.StartTab, StringComparison.CurrentCultureIgnoreCase));
+                if (st >= 0) s.ActiveTab = st;
+            }
 
             // Ältere Einträge reparieren: "shell:AppsFolder\steam://..." -> "steam://..."
             bool repaired = false;
@@ -257,7 +270,10 @@ namespace DragLaunch
             W(sb, "ActivateFocus", s.ActivateFocus);
             W(sb, "IgnoreFullscreen", s.IgnoreFullscreen);
             W(sb, "EdgePauseApps", s.EdgePauseApps);
+            W(sb, "BackupFolder", s.BackupFolder);
             W(sb, "BackAfterLaunch", s.BackAfterLaunch);
+            W(sb, "ConfirmPower", s.ConfirmPower);
+            W(sb, "StartTab", s.StartTab);
             W(sb, "Sound", s.Sound);
             W(sb, "ContextFontSize", s.ContextFontSize);
             WriteEdge(sb, "Bottom", s.Bottom);
@@ -295,6 +311,7 @@ namespace DragLaunch
                     if (it.RunAsAdmin) W(sb, p + "RunAsAdmin", true);
                     if (it.FolderMode != FolderMode.Default) W(sb, p + "FolderClick", it.FolderMode.ToString());
                     if (!string.IsNullOrEmpty(it.TileColor)) W(sb, p + "Color", it.TileColor);
+                    if (it.Confirm != ConfirmMode.Default) W(sb, p + "Confirm", it.Confirm.ToString());
                 }
                 sb.AppendLine();
             }
@@ -326,8 +343,27 @@ namespace DragLaunch
 
         // ---------------------------------------------------------------- Backup
 
-        /// <summary>Erstellt DragLaunch_JJJJMMTTa.ini, ...b, ...c usw. im App-Ordner.</summary>
-        public static string BackupDir => Path.Combine(AppDir, "Backup");
+        /// <summary>Standard-Ablage: Ordner "Backup" im App-Ordner.</summary>
+        public static string DefaultBackupDir => Path.Combine(AppDir, "Backup");
+
+        /// <summary>
+        /// Aktueller Backup-Ordner: in den Einstellungen gewählter Ort (BackupFolder), sonst der Standard.
+        /// %Variablen% werden aufgelöst, ein relativer Pfad gilt ab dem App-Ordner.
+        /// </summary>
+        public static string BackupDir
+        {
+            get
+            {
+                string f = Settings?.BackupFolder?.Trim();
+                if (string.IsNullOrEmpty(f)) return DefaultBackupDir;
+                try
+                {
+                    f = Environment.ExpandEnvironmentVariables(f);
+                    return Path.IsPathRooted(f) ? f : Path.GetFullPath(Path.Combine(AppDir, f));
+                }
+                catch { return DefaultBackupDir; }
+            }
+        }
 
         /// <summary>Backups älterer Versionen (direkt im App-Ordner) in den Ordner "Backup" verschieben.</summary>
         private static void MoveOldBackups()
@@ -347,44 +383,98 @@ namespace DragLaunch
             catch { }
         }
 
+        /// <summary>
+        /// Backup als Ordner "DragLaunch_JJJJMMTTa" (…b, …c) im Backup-Ordner: enthält DragLaunch.ini und eine Kopie
+        /// des Icons-Ordners. So ist alles beisammen, auch wenn die Disk mit DragLaunch ausfällt.
+        /// </summary>
         public static string CreateBackup()
         {
             Save();
-            Directory.CreateDirectory(BackupDir);
+            string dir = BackupDir;
+            Directory.CreateDirectory(dir);
             string date = DateTime.Now.ToString("yyyyMMdd", Inv);
             string target = null;
+            bool Free(string p) => !Directory.Exists(p) && !File.Exists(p + ".ini");
             for (char c = 'a'; c <= 'z' && target == null; c++)
             {
-                string p = Path.Combine(BackupDir, BaseName + "_" + date + c + ".ini");
-                if (!File.Exists(p)) target = p;
+                string p = Path.Combine(dir, BaseName + "_" + date + c);
+                if (Free(p)) target = p;
             }
             for (int n = 1; target == null; n++)
             {
-                string p = Path.Combine(BackupDir, BaseName + "_" + date + "z" + n + ".ini");
-                if (!File.Exists(p)) target = p;
+                string p = Path.Combine(dir, BaseName + "_" + date + "z" + n);
+                if (Free(p)) target = p;
             }
-            File.Copy(IniPath, target);
+            Directory.CreateDirectory(target);
+            File.Copy(IniPath, Path.Combine(target, BaseName + ".ini"));
+            CopyDir(IconStore.Folder, Path.Combine(target, IconStore.FolderName));
             return target;
         }
 
+        private static void CopyDir(string from, string to)
+        {
+            if (!Directory.Exists(from)) return;
+            Directory.CreateDirectory(to);
+            foreach (string f in Directory.GetFiles(from))
+                File.Copy(f, Path.Combine(to, Path.GetFileName(f)), true);
+            foreach (string d in Directory.GetDirectories(from))
+                CopyDir(d, Path.Combine(to, Path.GetFileName(d)));
+        }
+
+        private static bool IsBackupName(string name) => name.Length >= BaseName.Length + 10
+            && name.StartsWith(BaseName + "_", StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>
+        /// Alle Backups, neueste zuerst: Ordner (ab Version 26, mit Icons) und einzelne .ini-Dateien (ältere Versionen).
+        /// Gesucht wird im gewählten Backup-Ordner und zusätzlich im Standard-Ordner.
+        /// </summary>
         public static List<string> ListBackups()
         {
             try
             {
                 MoveOldBackups();
-                if (!Directory.Exists(BackupDir)) return new List<string>();
-                return Directory.GetFiles(BackupDir, BaseName + "_*.ini")
-                    .Where(f => Path.GetFileNameWithoutExtension(f).Length >= BaseName.Length + 10)
-                    .OrderByDescending(f => Path.GetFileNameWithoutExtension(f), StringComparer.OrdinalIgnoreCase)
-                    .ToList();
+                var dirs = new List<string> { BackupDir };
+                if (!string.Equals(Path.GetFullPath(BackupDir).TrimEnd('\\'), Path.GetFullPath(DefaultBackupDir).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
+                    dirs.Add(DefaultBackupDir);
+                var items = new List<string>();
+                var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (string d in dirs)
+                {
+                    try
+                    {
+                        if (!Directory.Exists(d)) continue;
+                        foreach (string sub in Directory.GetDirectories(d, BaseName + "_*"))
+                            if (IsBackupName(Path.GetFileName(sub)) && File.Exists(Path.Combine(sub, BaseName + ".ini"))
+                                && names.Add(Path.GetFileName(sub)))
+                                items.Add(sub);
+                        foreach (string f in Directory.GetFiles(d, BaseName + "_*.ini"))
+                            if (IsBackupName(Path.GetFileNameWithoutExtension(f)) && names.Add(Path.GetFileNameWithoutExtension(f)))
+                                items.Add(f);
+                    }
+                    catch { }   // z.B. Netzlaufwerk nicht erreichbar
+                }
+                return items.OrderByDescending(p => Path.GetFileName(p).Replace(".ini", ""), StringComparer.OrdinalIgnoreCase).ToList();
             }
             catch { return new List<string>(); }
         }
 
+        /// <summary>Backup-Ordner: INI ersetzen und die Icons zurückkopieren (vorhandene bleiben). Alte .ini-Backups: nur die INI.</summary>
         public static void RestoreBackup(string path)
         {
-            File.Copy(path, IniPath, true);
+            if (Directory.Exists(path))
+            {
+                File.Copy(Path.Combine(path, BaseName + ".ini"), IniPath, true);
+                CopyDir(Path.Combine(path, IconStore.FolderName), IconStore.Folder);
+            }
+            else File.Copy(path, IniPath, true);
             Load();
+        }
+
+        /// <summary>Backup löschen (Ordner samt Inhalt oder einzelne .ini).</summary>
+        public static void DeleteBackup(string path)
+        {
+            if (Directory.Exists(path)) Directory.Delete(path, true);
+            else File.Delete(path);
         }
 
         // ---------------------------------------------------------------- INI-Helfer

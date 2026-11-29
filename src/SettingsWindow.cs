@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 
@@ -119,6 +120,13 @@ namespace DragLaunch
             ColorRow(L.T("s.c.activetabtext"), () => S.ActiveTabTextColor, v => S.ActiveTabTextColor = v);
             ColorRow(L.T("s.c.label"), () => S.LabelColor, v => S.LabelColor = v);
 
+            Header(L.T("s.starttabh"));
+            var tabNames = new List<string> { L.T("s.starttablast") };
+            tabNames.AddRange(ConfigStore.Tabs.Select(t => t.Name));
+            Choice(L.T("s.starttab"), tabNames.ToArray(),
+                () => { int i = ConfigStore.Tabs.FindIndex(t => string.Equals(t.Name, S.StartTab, StringComparison.CurrentCultureIgnoreCase)); return i + 1; },
+                i => S.StartTab = i <= 0 ? "" : ConfigStore.Tabs[i - 1].Name);
+
             Header(L.T("s.position"));
             Num(L.T("s.offsetleft"), () => S.OffsetLeft, v => S.OffsetLeft = v, -10000, 10000, "px", false);
             Num(L.T("s.offsetbottom"), () => S.OffsetBottom, v => S.OffsetBottom = v, -10000, 10000, "px", false);
@@ -142,6 +150,7 @@ namespace DragLaunch
             TextRow(L.T("s.pauseapps"), () => S.EdgePauseApps, v => S.EdgePauseApps = v);
             Note(L.T("s.pauseappsnote"));
             Check(L.T("s.backafterlaunch"), () => S.BackAfterLaunch, v => S.BackAfterLaunch = v);
+            Check(L.T("s.confirmpower"), () => S.ConfirmPower, v => S.ConfirmPower = v);
 
             Header(L.T("s.folders"));
             Choice(L.T("s.folderclick"), new[] { L.T("props.fmlist"), L.T("folder.open") },
@@ -157,8 +166,9 @@ namespace DragLaunch
             {
                 try
                 {
+                    ApplyNow();   // geänderten Speicherort sofort übernehmen
                     string p = ConfigStore.CreateBackup();
-                    MessageBox.Show(this, L.F("backup.created", System.IO.Path.GetFileName(p)), "DragLaunch");
+                    MessageBox.Show(this, L.F("backup.created", p), "DragLaunch");
                 }
                 catch (Exception ex) { MessageBox.Show(this, L.F("backup.failed", ex.Message), "DragLaunch"); }
             };
@@ -167,6 +177,28 @@ namespace DragLaunch
             bp.Children.Add(bNew);
             bp.Children.Add(bRes);
             AddRow(L.T("s.backuprow"), bp);
+
+            // Speicherort: leer = Standard (Ordner "Backup" im App-Ordner)
+            var loc = new DockPanel();
+            var tbLoc = new TextBox { Text = S.BackupFolder, MinWidth = 240, VerticalContentAlignment = VerticalAlignment.Center };
+            var bPick = new Button { Content = "…", Padding = new Thickness(8, 1, 8, 1), Margin = new Thickness(6, 0, 0, 0) };
+            var bDefault = new Button { Content = L.T("s.backupdefault"), Padding = new Thickness(8, 1, 8, 1), Margin = new Thickness(6, 0, 0, 0) };
+            tbLoc.TextChanged += (s, e) => { if (_refreshing) return; S.BackupFolder = tbLoc.Text.Trim(); Changed(); };
+            _refreshers.Add(() => tbLoc.Text = S.BackupFolder);
+            bPick.Click += (s, e) =>
+            {
+                var d = new Microsoft.Win32.OpenFolderDialog();
+                try { if (System.IO.Directory.Exists(ConfigStore.BackupDir)) d.InitialDirectory = ConfigStore.BackupDir; } catch { }
+                if (d.ShowDialog(this) == true) tbLoc.Text = d.FolderName;
+            };
+            bDefault.Click += (s, e) => tbLoc.Text = "";
+            DockPanel.SetDock(bDefault, Dock.Right);
+            DockPanel.SetDock(bPick, Dock.Right);
+            loc.Children.Add(bDefault);
+            loc.Children.Add(bPick);
+            loc.Children.Add(tbLoc);
+            AddRow(L.T("s.backupfolder"), loc);
+            Note(L.F("s.backupfoldernote", ConfigStore.DefaultBackupDir));
         }
 
         public void RefreshValues()
@@ -186,10 +218,18 @@ namespace DragLaunch
         private void ApplyNow()
         {
             _applyTimer.Stop();
+            // Eingabe darf nicht unterbrochen werden: Fokus merken und danach wiederherstellen
+            bool wasActive = IsActive;
+            IInputElement focused = Keyboard.FocusedElement;
             UiScale.Apply(this);
             _main.ApplySettings();
             ConfigStore.Save();
             EdgePreview.Refresh();
+            if (wasActive && IsVisible)
+            {
+                if (!IsActive) Activate();
+                if (focused is UIElement ui && ui.IsVisible && !ui.IsKeyboardFocused) Keyboard.Focus(ui);
+            }
         }
 
         // ------------------------------------------------------------ Bausteine

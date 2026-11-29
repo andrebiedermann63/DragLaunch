@@ -18,7 +18,7 @@ Drag programs, folders, files, websites and Steam games into tiles, arrange them
 - **Tiles and tabs** – icons sit in fixed tiles with free gaps; tiles and tabs can be coloured, the text adapts automatically.
 - **Drag & drop for everything** – programs, folders, files, shortcuts, web links (with favicon). Move, swap, duplicate with Shift.
 - **Several tiles at once** – Ctrl+click to select, then drag together or right-click to colour, move to another tab or remove.
-- **Pops up at the screen edge** – adjustable zones on every edge; red bars show them while you set them. Can be paused for VR and games.
+- **Pops up at the screen edge** – adjustable zones on every edge; striped bars show them while you set them. Can be paused for VR and games.
 - **Folders as pull-down lists** – open a folder directly or browse its contents as a nested list.
 - **Windows functions** – about 65 settings pages, Control Panel, management consoles, Store apps and installed Steam games in a searchable list.
 - **Network aware** – network computers, shares and drives show a globe while offline and their real icon once reachable.
@@ -48,7 +48,7 @@ Programme, Ordner, Dateien, Webseiten und Steam-Spiele in Kacheln ziehen, genau 
 - **Kacheln und Tabs** – Icons in festen Kacheln mit freien Lücken; Kacheln und Tabs einfärbbar, die Schrift passt sich an.
 - **Drag & Drop für alles** – Programme, Ordner, Dateien, Verknüpfungen, Weblinks (mit Favicon). Verschieben, tauschen, mit Shift duplizieren.
 - **Mehrere Kacheln auf einmal** – mit Strg+Klick wählen, gemeinsam ziehen oder per Rechtsklick einfärben, in einen anderen Tab verschieben oder entfernen.
-- **Einblenden am Bildschirmrand** – einstellbare Zonen an jedem Rand; rote Balken zeigen sie beim Einstellen. Bei VR und Spielen pausierbar.
+- **Einblenden am Bildschirmrand** – einstellbare Zonen an jedem Rand; gestreifte Balken zeigen sie beim Einstellen. Bei VR und Spielen pausierbar.
 - **Ordner als Pulldown-Liste** – Ordner direkt öffnen oder den Inhalt als verschachtelte Liste zeigen.
 - **Windows-Funktionen** – rund 65 Einstellungsseiten, Systemsteuerung, Verwaltungskonsolen, Store-Apps und installierte Steam-Spiele in einer durchsuchbaren Liste.
 - **Netzwerk** – Netzwerk-Computer, Freigaben und Laufwerke zeigen offline eine Weltkugel und ihr echtes Icon, sobald sie erreichbar sind.
@@ -90,7 +90,7 @@ Benötigt Windows 11 und das kostenlose **.NET 10 SDK**. Herunterladen, entpacke
 | File / Datei | Contents / Inhalt |
 |---|---|
 | `DragLaunch.ini` | Settings, tabs and tiles / Einstellungen, Tabs und Kacheln |
-| `Backup\` | Backups `DragLaunch_YYYYMMDDa.ini` |
+| `Backup\` | Backup folders `DragLaunch_YYYYMMDDa` with settings + icons – location adjustable / Backup-Ordner mit Einstellungen + Icons, Ort einstellbar |
 | `Icons\` | Custom icons and favicons / Eigene Icons und Favicons |
 | `Sound\` | Click sounds (.wav) / Klick-Sounds |
 | `Languages\` | `Deutsch.ini`, `English.ini` – add your own / eigene hinzufügen |

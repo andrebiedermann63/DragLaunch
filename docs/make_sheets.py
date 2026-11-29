@@ -52,10 +52,10 @@ TEXT = {
             ("Drag & Drop für alles", "Programme, Ordner, Dateien, Verknüpfungen und Weblinks hineinziehen. Icons verschieben, "
                                       "tauschen, mit <b>Shift</b> duplizieren. Dateien auf ein Programm ziehen öffnet sie damit."),
             ("Einblenden am Bildschirmrand", "Maus an die Randzone halten, und DragLaunch kommt nach vorne – auch beim Ziehen einer "
-                                             "Datei. Rote Balken zeigen die Randzonen beim Einstellen. Bei VR und Spielen pausierbar."),
+                                             "Datei. Gestreifte Balken zeigen die Randzonen beim Einstellen. Bei VR und Spielen pausierbar."),
             ("Ordner als Pulldown-Liste", "Pro Ordner wählbar: direkt öffnen oder den Inhalt als verschachtelte Liste mit Icons "
                                           "zeigen. Schrift- und Icongrösse der Liste sind einstellbar."),
-            ("Windows-Funktionen, Store & Steam", "Durchsuchbare Liste: rund 65 Einstellungsseiten, Systemsteuerung, "
+            ("Windows-Funktionen, Store & Steam", "Durchsuchbare Liste: 65 Einstellungsseiten, Systemsteuerung, Herunterfahren, "
                                                  "Konsolen, alle Apps inkl. Microsoft Store und die Steam-Spiele."),
             ("Echte Icons – auch eigene", "Scharfe Icons ohne Rahmen, Webseiten mit Favicon, eigene Icons als ICO, PNG, EXE oder DLL. "
                                           "Netzwerkziele zeigen offline eine Weltkugel."),
@@ -87,7 +87,7 @@ TEXT = {
             ("Sprachen", "Deutsch, Englisch – erweiterbar über Sprachdateien"),
             ("Speicherort", "Programm, INI, Backups, Icons, Sounds und Sprachen in einem Ordner – portabel"),
             ("Einstellungen", "DragLaunch.ini (Textdatei), jede Änderung sofort gespeichert"),
-            ("Backups", "DragLaunch_JJJJMMTTa.ini, …b, …c im Unterordner Backup"),
+            ("Backups", "Ordner DragLaunch_JJJJMMTTa, …b mit Einstellungen und Icons, im Unterordner Backup oder an einem eigenen Ort"),
             ("Autostart", "Verknüpfung im Autostart-Ordner, im Menü ein- und ausschaltbar"),
             ("Version", VERSION),
         ],
@@ -123,10 +123,10 @@ TEXT = {
             ("Drag & drop for everything", "Drag in programs, folders, files, shortcuts and web links. Move and swap icons, "
                                            "duplicate them with <b>Shift</b>. Drop a file on a program to open it there."),
             ("Pops up at the screen edge", "Hold the mouse at the edge zone and DragLaunch comes to the front – even while dragging "
-                                           "a file. Red bars show the edge zones while you set them. Can be paused for VR and games."),
+                                           "a file. Striped bars show the edge zones while you set them. Can be paused for VR and games."),
             ("Folders as pull-down lists", "Per folder: open it directly or show its contents as a nested list with icons. "
                                            "Font and icon size of the list are adjustable."),
-            ("Windows features, Store & Steam", "A searchable list: about 65 settings pages, Control Panel, consoles, "
+            ("Windows features, Store & Steam", "A searchable list: 65 settings pages, Control Panel, shutdown, consoles, "
                                                 "all apps including Microsoft Store, and your Steam games."),
             ("Real icons – your own too", "Crisp icons without frames, websites with favicon, custom icons as ICO, PNG, EXE or DLL. "
                                           "Offline network targets show a globe."),
@@ -158,7 +158,7 @@ TEXT = {
             ("Languages", "English, German – extensible via language files"),
             ("Location", "Program, INI, backups, icons, sounds and languages in one folder – portable"),
             ("Settings", "DragLaunch.ini (text file), every change saved instantly"),
-            ("Backups", "DragLaunch_YYYYMMDDa.ini, …b, …c in the Backup subfolder"),
+            ("Backups", "Folders DragLaunch_YYYYMMDDa, …b with settings and icons, in the Backup subfolder or a location you choose"),
             ("Autostart", "Shortcut in the Startup folder, switchable from the menu"),
             ("Version", VERSION),
         ],

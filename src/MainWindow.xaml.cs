@@ -656,6 +656,7 @@ namespace DragLaunch
 
         private void StartNetRetry()
         {
+            if (_netRetry != null) return;   // ApplySettings ruft das bei jeder Änderung auf: nur einen Timer anlegen
             _netRetry = new DispatcherTimer { Interval = TimeSpan.FromSeconds(20) };
             _netRetry.Tick += (s, e) =>
             {
