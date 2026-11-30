@@ -1,6 +1,14 @@
 # DragLaunch – Versionshistorie
 
-Neueste Version zuoberst. Stand: 29.11.2026
+Neueste Version zuoberst. Stand: 30.11.2026
+
+## Version 32
+- Tabs lassen sich per Drag & Drop umsortieren: Tab anklicken und nach links oder rechts ziehen.
+
+## Version 31
+- Eingabeaufforderung, PowerShell und Terminal gibt es jetzt auch „als Administrator“.
+- Neu in „Windows-Funktion hinzufügen“: Windows-Tools, Windows-Features aktivieren oder deaktivieren, Benutzerkonten (netplwiz), Erweiterte Systemeinstellungen, Geräte und Drucker, Anmeldeinformationsverwaltung sowie die Ordner Desktop, Dokumente, Bilder, AppData, Senden an, Autostart (alle Benutzer), TEMP und Schriftarten.
+- Die Suche findet auch Programmnamen: „cmd“ findet die Eingabeaufforderung.
 
 ## Version 30
 - Herunterfahren und Neu starten gibt es jetzt je mit Rückfrage und sofort, mit eigenen Icons.

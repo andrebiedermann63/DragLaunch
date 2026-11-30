@@ -438,6 +438,7 @@ namespace DragLaunch
 
         private void RenderTabs()
         {
+            HookTabDrag();
             TabStrip.Children.Clear();
             for (int i = 0; i < Tabs.Count; i++)
             {
@@ -473,7 +474,17 @@ namespace DragLaunch
                     AllowDrop = true,
                     Cursor = Cursors.Hand
                 };
-                b.MouseLeftButtonDown += (s, e) => { if (_mode == Mode.None) SelectTab(idx); e.Handled = true; };
+                if (_tabDrag >= 0 && i == _tabDrag) b.Opacity = 0.55;   // Tab wird gerade verschoben
+                b.MouseLeftButtonDown += (s, e) =>
+                {
+                    if (_mode != Mode.None) { e.Handled = true; return; }
+                    SelectTab(idx);
+                    // Tab per Ziehen verschieben: Maus auf der Tab-Leiste festhalten (die Tabs werden beim Verschieben neu gezeichnet)
+                    _tabDragPending = idx;
+                    _tabDragStart = e.GetPosition(TabStrip);
+                    TabStrip.CaptureMouse();
+                    e.Handled = true;
+                };
                 b.MouseRightButtonUp += (s, e) => { ShowTabMenu(idx, b); e.Handled = true; };
 
                 // Dateien aus dem Explorer: kurz über dem Tab halten = Tab wechseln, loslassen = in diesen Tab
@@ -568,6 +579,64 @@ namespace DragLaunch
             at = Math.Max(0, Math.Min(at, Tabs.Count));
             Tabs.Insert(at, new TabData { Name = name.Trim() });
             SelectTab(at);
+        }
+
+        // ---------------------------------------------------------------- Tabs per Drag & Drop verschieben
+        private int _tabDragPending = -1;   // Maus auf einem Tab gedrückt, noch nicht weit genug bewegt
+        private int _tabDrag = -1;          // Index des Tabs, der gerade gezogen wird
+        private Point _tabDragStart;
+        private bool _tabDragHooked;
+
+        private void HookTabDrag()
+        {
+            if (_tabDragHooked) return;
+            _tabDragHooked = true;
+            TabStrip.MouseMove += (s, e) =>
+            {
+                if (_tabDragPending < 0 && _tabDrag < 0) return;
+                Point p = e.GetPosition(TabStrip);
+                if (_tabDrag < 0)
+                {
+                    if (Math.Abs(p.X - _tabDragStart.X) < SystemParameters.MinimumHorizontalDragDistance * 2) return;
+                    _tabDrag = _tabDragPending;
+                    _tabDragPending = -1;
+                    TabStrip.Cursor = Cursors.SizeWE;
+                    RenderTabs();
+                }
+                // Ziel: der Tab unter der Maus (alle Tabs sind gleich breit)
+                double w = TabStrip.ActualWidth / Math.Max(1, Tabs.Count);
+                int to = Math.Max(0, Math.Min(Tabs.Count - 1, (int)(p.X / Math.Max(1, w))));
+                if (to != _tabDrag)
+                {
+                    MoveTabTo(_tabDrag, to, save: false);
+                    _tabDrag = to;
+                    RenderTabs();
+                }
+            };
+            TabStrip.MouseLeftButtonUp += (s, e) => EndTabDrag();
+            TabStrip.LostMouseCapture += (s, e) => EndTabDrag();
+        }
+
+        private void EndTabDrag()
+        {
+            bool moved = _tabDrag >= 0;
+            _tabDragPending = -1;
+            _tabDrag = -1;
+            TabStrip.Cursor = null;
+            if (TabStrip.IsMouseCaptured) TabStrip.ReleaseMouseCapture();
+            if (moved) { RenderTabs(); ConfigStore.Save(); }
+        }
+
+        /// <summary>Tab an eine neue Stelle schieben (die anderen rücken nach); der aktive Tab bleibt aktiv.</summary>
+        private void MoveTabTo(int from, int to, bool save = true)
+        {
+            if (from == to || from < 0 || to < 0 || from >= Tabs.Count || to >= Tabs.Count) return;
+            TabData active = ActiveTab;
+            TabData t = Tabs[from];
+            Tabs.RemoveAt(from);
+            Tabs.Insert(to, t);
+            S.ActiveTab = Tabs.IndexOf(active);
+            if (save) { RenderTabs(); ConfigStore.Save(); }
         }
 
         private void MoveTab(int from, int to)

@@ -1,6 +1,14 @@
 # DragLaunch – Version history
 
-Newest version first. As of 29 Nov 2026
+Newest version first. As of 30 Nov 2026
+
+## Version 32
+- Tabs can be reordered by drag & drop: click a tab and drag it left or right.
+
+## Version 31
+- Command Prompt, PowerShell and Terminal are now also available “as administrator”.
+- New in “Add Windows function”: Windows Tools, Turn Windows features on or off, User Accounts (netplwiz), Advanced system settings, Devices and Printers, Credential Manager, plus the folders Desktop, Documents, Pictures, AppData, Send to, Startup (all users), TEMP and Fonts.
+- The search also finds program file names: “cmd” finds the Command Prompt.
 
 ## Version 30
 - Shut down and restart now come in two variants each, with confirmation and immediately, with their own icons.

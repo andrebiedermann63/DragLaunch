@@ -1,6 +1,6 @@
 # DragLaunch – Übergabe (HANDOFF)
 
-**Stand:** Version 30 · 26.11.2026
+**Stand:** Version 32 · 26.11.2026
 **Zweck:** Damit ein neuer Chat ohne Vorgeschichte nahtlos weiterarbeiten kann. Bei **jeder** neuen Version aktualisieren.
 
 ---
@@ -220,6 +220,7 @@ Migrationen in `ConfigStore.Load()`:
 
 **Auslieferung**
 - Immer die ganze ZIP (`DragLaunch.zip`) mit `src/`, `build.bat`, `README.md`, `HANDOFF.md`, `PROMPT.md`, `docs/`.
+- **Ablauf neuer Versionen:** Claude schreibt den Projektstand direkt in den GitHub-Repository-Ordner des Benutzers (`G:\Daten\=WORK-USER\Dokumente\GitHub\DragLaunch`). Der Benutzer testet, startet `make_release.bat`, committet und pusht in GitHub Desktop und legt den Release `vNN` mit der ZIP an.
 - **Veröffentlichung auf GitHub** (quelloffen, nicht kommerziell): README.md ist die zweisprachige Startseite (EN/DE). Jeder baut selbst mit `build.bat` (prüft .NET 10 SDK, Meldungen DE/EN); Updates = neue ZIP über den Ordner entpacken + `build.bat`, der Ordner `App` mit den Benutzerdaten bleibt unberührt. Keine persönlichen Daten (Rechnernamen, Benutzerpfade) in Code, Kommentaren und Doku.
 - HANDOFF.md, PROMPT.md, INSTALL-DE/EN (falls Installation betroffen) und beide CHANGELOG-Dateien (DE/EN, benutzerfreundlich formuliert, neueste Version oben) bei jeder Version nachführen.
 - Die Produktblätter (`python3 docs/make_sheets.py`) neu erzeugen, wenn sich Funktionen oder die Version ändern. Neuer Screenshot: `docs/assets/screenshot.png` ersetzen.
@@ -250,6 +251,7 @@ Migrationen in `ConfigStore.Load()`:
 13a. `Path.GetFileName("\\\\SERVER\\Freigabe")` liefert einen leeren Text, weil das die Pfad-Wurzel ist. `MakeLabel` bestimmt den letzten Namensteil deshalb selbst.
 13b. **Hänger-Protokoll:** Der Watchdog läuft immer und schreibt Hänger über 5 s nach `DragLaunch.log` (Beginn und Dauer). Die ausführliche Diagnose (`DragLaunch_trace.log`) gibt es weiterhin nur mit `Debug=1`.
 13c. **Tab-Wechsel langsam:** Früher wurden alle Icons eines Tabs beim Zeichnen synchron im UI-Thread geladen (Shell, Netzlaufwerke, Cloud-Dateien). Nach jedem `ShellIcons.ClearCache()` (Favicon geholt, Eigenschaften geändert, DPI-Wechsel, Backup) dauerte der nächste Wechsel deshalb Sekunden. Seit 20: Kacheln sofort zeichnen, fehlende Icons über `IconLoader` im Hintergrund. Alles, was ShellIcons zurückgibt, muss **eingefroren** (`Freeze`) sein. Langsame Icons (> 1 s) und langsame Tab-Wechsel (> 0,4 s) stehen in `DragLaunch.log`.
+13d. **Doppelte Sprachschlüssel** in `Lang.cs` (`Raw`) lassen DragLaunch beim Start abstürzen (`ToDictionary`, Version 31: `wt.fonts`). Vor jeder Auslieferung auf doppelte Schlüssel prüfen.
 14. Position: In WPF-Einheiten lag das Fenster bei gemischten DPI-Werten ausserhalb des Bildschirms. Deshalb physische Pixel mit `SetWindowPos`.
 
 ## 7. Versionsverlauf
@@ -289,6 +291,8 @@ Migrationen in `ConfigStore.Load()`:
 | 28 | „Windows-Funktion hinzufügen“: Rollbalken springt nicht mehr bei zugeklappten Gruppen – ausgeblendete Zeilen werden aus der ListBox entfernt statt `Collapsed` (Liste `_all`), Auswahl und Scrollposition bleiben |
 | 29 | Start-Tab wählbar (`StartTab`, Name; leer = zuletzt verwendet, angewendet in `ConfigStore.Load`); Einstellungen behalten beim Tippen den Fokus (`ApplyNow` stellt Fokus wieder her; EdgePreview-Balken werden wiederverwendet und ohne `TopMost`-Property erzeugt, das aktivierte sie); Randzonen-Anzeige 16 px, lila/gelb gestreift; Suche mit mehreren Begriffen (alle müssen vorkommen); `_netRetry`-Timer nur einmal anlegen |
 | 30 | Herunterfahren und Neu starten je „mit Rückfrage“ und „sofort“, mit mitgelieferten Icons (`src\SystemIcons\*.ico`, beim Hinzufügen nach `Icons` übernommen); Rückfrage pro Kachel (`ItemData.Confirm` = Default/Ask/Never, INI `ItemN.Confirm`, im Eigenschaften-Dialog wählbar) |
+| 31 | Eingabeaufforderung, PowerShell und Terminal auch als Administrator (`Entry.Admin` → `RunAsAdmin`); weitere Einträge: Windows-Tools, Windows-Features, netplwiz, Erweiterte Systemeinstellungen, Geräte und Drucker, Anmeldeinformationsverwaltung, Ordner (Desktop, Dokumente, Bilder, AppData, Senden an, Autostart alle, TEMP, Schriftarten); Suche findet auch Dateinamen/Argumente („cmd“); `Available` akzeptiert Ordner |
+| 32 | Tabs per Drag & Drop umsortieren (Maus auf `TabStrip` gefangen, Live-Verschieben mit `MoveTabTo`, gespeichert beim Loslassen) |
 
 ## 8. Offene Ideen / Backlog (nicht beauftragt, nur angeboten)
 

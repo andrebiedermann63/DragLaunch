@@ -18,6 +18,7 @@ namespace DragLaunch
             public string Detail = "";   // grau angezeigter Zusatz in der Liste (z.B. Dateiname)
             public string GameDir;       // Steam: Installationsordner, Icon wird daraus ermittelt
             public ConfirmMode Confirm = ConfirmMode.Default;
+            public bool Admin;           // als Administrator starten
         }
 
         // ------------------------------------------------------------------ Steam
@@ -165,6 +166,8 @@ namespace DragLaunch
         private static Entry E(string group, string name, string path, string args = "", string icon = "", ConfirmMode confirm = ConfirmMode.Default)
             => new Entry { Group = group, Name = name, Path = path, Args = args, Icon = icon, Confirm = confirm };
 
+        private static Entry A(Entry e) { e.Admin = true; return e; }
+
         /// <summary>Mitgeliefertes Icon aus dem Ordner SystemIcons neben DragLaunch.exe (beim Hinzufügen in Icons übernommen).</summary>
         private static string OwnIcon(string file) => Path.Combine(AppContext.BaseDirectory, "SystemIcons", file);
 
@@ -260,6 +263,8 @@ namespace DragLaunch
             E(L.T("grp.cpl"), L.T("wt.envvars"), Sys + "rundll32.exe", "sysdm.cpl,EditEnvironmentVariables", Sys + "sysdm.cpl"),
             E(L.T("grp.cpl"), L.T("wt.timedate"), Sys + "timedate.cpl"),
             E(L.T("grp.cpl"), L.T("wt.control"), Sys + "control.exe"),
+            E(L.T("grp.cpl"), L.T("wt.devprinters"), Sys + "control.exe", "/name Microsoft.DevicesAndPrinters"),
+            E(L.T("grp.cpl"), L.T("wt.credman"), Sys + "control.exe", "/name Microsoft.CredentialManager"),
 
             E(L.T("grp.admin"), L.T("wt.taskmgr"), Sys + "Taskmgr.exe"),
             E(L.T("grp.admin"), L.T("wt.resmon"), Sys + "resmon.exe"),
@@ -270,6 +275,10 @@ namespace DragLaunch
             E(L.T("grp.admin"), L.T("wt.rstrui"), Sys + "rstrui.exe"),
             E(L.T("grp.admin"), L.T("wt.dxdiag"), Sys + "dxdiag.exe"),
             E(L.T("grp.admin"), L.T("wt.mdsched"), Sys + "MdSched.exe"),
+            E(L.T("grp.admin"), L.T("wt.wintools"), Sys + "control.exe", "/name Microsoft.AdministrativeTools"),
+            E(L.T("grp.admin"), L.T("wt.optfeatures"), Sys + "OptionalFeatures.exe"),
+            E(L.T("grp.admin"), L.T("wt.netplwiz"), Sys + "netplwiz.exe"),
+            E(L.T("grp.admin"), L.T("wt.sysadv"), Sys + "SystemPropertiesAdvanced.exe"),
 
             // Energie und Sitzung: Herunterfahren usw. fragt vor dem Ausführen nach (Einstellung "ConfirmPower")
             E(L.T("grp.power"), L.T("wt.shutdownask"), Sys + "shutdown.exe", "/s /t 0", OwnIcon("ShutDown_Symetrisch.ico"), ConfirmMode.Ask),
@@ -283,7 +292,11 @@ namespace DragLaunch
             E(L.T("grp.power"), L.T("wt.lock"), Sys + "rundll32.exe", "user32.dll,LockWorkStation", Sys + "shell32.dll,47"),
 
             E(L.T("grp.tools"), L.T("wt.cmd"), Sys + "cmd.exe"),
+            A(E(L.T("grp.tools"), L.T("wt.cmdadmin"), Sys + "cmd.exe")),
             E(L.T("grp.tools"), L.T("wt.powershell"), Sys + @"WindowsPowerShell\v1.0\powershell.exe"),
+            A(E(L.T("grp.tools"), L.T("wt.powershelladmin"), Sys + @"WindowsPowerShell\v1.0\powershell.exe")),
+            E(L.T("grp.tools"), L.T("wt.terminal"), @"%LOCALAPPDATA%\Microsoft\WindowsApps\wt.exe"),
+            A(E(L.T("grp.tools"), L.T("wt.terminaladmin"), @"%LOCALAPPDATA%\Microsoft\WindowsApps\wt.exe")),
             E(L.T("grp.tools"), L.T("wt.osk"), Sys + "osk.exe"),
             E(L.T("grp.tools"), L.T("wt.explorer"), @"%SystemRoot%\explorer.exe"),
             E(L.T("grp.tools"), L.T("wt.notepad"), Sys + "notepad.exe"),
@@ -298,6 +311,15 @@ namespace DragLaunch
             E(L.T("grp.folders"), L.T("wt.recycle"), "shell:RecycleBinFolder"),
             E(L.T("grp.folders"), L.T("wt.startupfolder"), "shell:startup"),
             E(L.T("grp.folders"), L.T("wt.downloads"), "shell:Downloads"),
+            E(L.T("grp.folders"), L.T("wt.desktopf"), "shell:Desktop"),
+            E(L.T("grp.folders"), L.T("wt.documents"), "shell:Personal"),
+            E(L.T("grp.folders"), L.T("wt.pictures"), "shell:My Pictures"),
+            E(L.T("grp.folders"), L.T("wt.appdata"), "shell:AppData"),
+            E(L.T("grp.folders"), L.T("wt.localappdata"), "shell:Local AppData"),
+            E(L.T("grp.folders"), L.T("wt.sendto"), "shell:SendTo"),
+            E(L.T("grp.folders"), L.T("wt.commonstartup"), "shell:Common Startup"),
+            E(L.T("grp.folders"), L.T("wt.temp"), "%TEMP%"),
+            E(L.T("grp.folders"), L.T("wt.fontsfolder"), "shell:Fonts"),
         };
 
         /// <summary>
@@ -336,13 +358,14 @@ namespace DragLaunch
         public static bool Available(Entry e)
         {
             if (Launcher.IsUrl(e.Path)) return true;
-            return File.Exists(Environment.ExpandEnvironmentVariables(e.Path));
+            string p = Environment.ExpandEnvironmentVariables(e.Path);
+            return File.Exists(p) || Directory.Exists(p);
         }
 
         /// <summary>Neues Icon-Element für den Launcher. Eigenes Icon wird in den Icons-Ordner übernommen.</summary>
         public static ItemData ToItem(Entry e)
         {
-            var it = new ItemData { Path = e.Path, Arguments = e.Args, Label = e.Name, Confirm = e.Confirm };
+            var it = new ItemData { Path = e.Path, Arguments = e.Args, Label = e.Name, Confirm = e.Confirm, RunAsAdmin = e.Admin };
             string iconSrc = IconSource(e);
             if (!string.IsNullOrEmpty(e.Icon) && iconSrc == e.Icon)
             {
@@ -488,7 +511,8 @@ namespace DragLaunch
                 if (!(li.Tag is WindowsTools.Entry e)) continue;
                 // Mehrere Suchbegriffe (durch Leerzeichen getrennt) müssen alle vorkommen, egal wo und in welcher Reihenfolge:
                 // "kurz izen" findet "Kurznotizen"
-                string hay = e.Name + " " + e.Group + " " + e.Detail;
+                // auch im Dateinamen und den Argumenten suchen: "cmd" findet "Eingabeaufforderung"
+                string hay = e.Name + " " + e.Group + " " + e.Detail + " " + System.IO.Path.GetFileName(e.Path) + " " + e.Args;
                 bool hit = terms.All(t => hay.IndexOf(t, StringComparison.CurrentCultureIgnoreCase) >= 0);
                 if (hit) hits[e.Group] = (hits.TryGetValue(e.Group, out int n) ? n : 0) + 1;
                 bool open = q.Length > 0 || !_collapsed.Contains(e.Group);

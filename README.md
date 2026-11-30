@@ -34,6 +34,7 @@ Drag programs, folders, files, websites and Steam games into tiles, arrange them
 | Duplicate | Hold **Shift** while dragging |
 | Several tiles | **Ctrl+click** selects (Ctrl+A = all); drag together or right-click |
 | Other tab | Hold an icon or file over a tab for a moment |
+| Reorder tabs | Drag a tab left or right |
 | Open with | Drop a file on a program icon |
 | Columns / rows | Drag the right or top edge, tile by tile |
 | Move the window | Drag the red frame, or Ctrl + drag on an empty spot |
@@ -64,6 +65,7 @@ Programme, Ordner, Dateien, Webseiten und Steam-Spiele in Kacheln ziehen, genau 
 | Duplizieren | Beim Ziehen **Shift** halten |
 | Mehrere Kacheln | **Strg+Klick** wählt aus (Strg+A = alle); gemeinsam ziehen oder Rechtsklick |
 | Anderer Tab | Icon oder Datei kurz über einem Tab halten |
+| Tabs umsortieren | Tab nach links oder rechts ziehen |
 | Mit Programm öffnen | Datei auf ein Programm-Icon ziehen |
 | Spalten / Zeilen | Rechten bzw. oberen Rand ziehen, kachelweise |
 | Fenster verschieben | Am roten Rahmen ziehen oder Strg + Ziehen auf einer leeren Stelle |
