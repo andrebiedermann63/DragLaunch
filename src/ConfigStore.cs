@@ -87,6 +87,9 @@ namespace DragLaunch
             s.BackAfterLaunch = B(g, "BackAfterLaunch", s.BackAfterLaunch);
             s.ConfirmPower = B(g, "ConfirmPower", s.ConfirmPower);
             s.StartTab = S(g, "StartTab", s.StartTab);
+            s.ShowRunning = B(g, "ShowRunning", s.ShowRunning);
+            s.PowerTimer = S(g, "PowerTimer", s.PowerTimer);
+            s.PowerTimerLast = I(g, "PowerTimerLast", s.PowerTimerLast, 1, 99 * 60 + 59);
             s.Sound = S(g, "Sound", s.Sound);
             // Version 23: die drei alten Sounds wurden durch 01_Tick … 12_Tick ersetzt. Fehlt der gewählte alte Sound, den ersten neuen nehmen.
             if ((s.Sound == "Klick.wav" || s.Sound == "Plopp.wav" || s.Sound == "Tick.wav")
@@ -274,6 +277,9 @@ namespace DragLaunch
             W(sb, "BackAfterLaunch", s.BackAfterLaunch);
             W(sb, "ConfirmPower", s.ConfirmPower);
             W(sb, "StartTab", s.StartTab);
+            W(sb, "ShowRunning", s.ShowRunning);
+            W(sb, "PowerTimer", s.PowerTimer);
+            W(sb, "PowerTimerLast", s.PowerTimerLast);
             W(sb, "Sound", s.Sound);
             W(sb, "ContextFontSize", s.ContextFontSize);
             WriteEdge(sb, "Bottom", s.Bottom);

@@ -1,6 +1,6 @@
 # DragLaunch – Übergabe (HANDOFF)
 
-**Stand:** Version 32 · 26.11.2026
+**Stand:** Version 37 · 01.12.2026
 **Zweck:** Damit ein neuer Chat ohne Vorgeschichte nahtlos weiterarbeiten kann. Bei **jeder** neuen Version aktualisieren.
 
 ---
@@ -118,6 +118,8 @@ DragLaunch/
     Dialogs.cs         Autostart, InputBox, ItemPropertiesWindow, BackupWindow
     EdgePreview.cs     Anzeige der Randzonen am Bildschirm, solange die Einstellungen offen sind
     SystemIcons\       Mitgelieferte Icons (Herunterfahren, Neu starten), werden nach App\SystemIcons kopiert
+    DragGhost.cs       Schwebendes Kachel-Abbild beim Ziehen ausserhalb des Fensters
+    SmartTiles.cs      Schlaue Kacheln: Papierkorb, Konsolen im Explorer-Ordner, Läuft-Erkennung, Zeit-Herunterfahren
     WindowsTools.cs    Listen für „Windows-Funktion hinzufügen“ (statisch, MMC, Steam, AppsFolder) + Fenster
     About.cs           AppInfo.Version (ganzzahlig), UiScale (Dialog-Vergrösserung), AboutWindow
     Sounds.cs          Klick-Sound (winmm PlaySound, Auswahl aus dem Ordner Sound)
@@ -164,6 +166,9 @@ EdgeBottomFrom=10
 EdgeBottomTo=40
 ...                  ; Top/Left/Right analog
 EdgePauseApps=VPinballX_GL64, VPinballX64
+ShowRunning=1        ; laufende Programme mit Punkt markieren
+PowerTimer=          ; geplantes Herunterfahren/Neustarten (s|r + Zeitpunkt), leer = keins
+PowerTimerLast=60    ; zuletzt eingegebene eigene Zeit in Minuten
 StartTab=            ; Tab nach dem Start (Name), leer = zuletzt verwendeter
 ConfirmPower=1       ; vor Herunterfahren/Neustart/Abmelden usw. nachfragen
 BackupFolder=        ; leer = App\Backup; sonst eigener Ordner (%Variablen%, relativ = ab App-Ordner)
@@ -251,6 +256,7 @@ Migrationen in `ConfigStore.Load()`:
 13a. `Path.GetFileName("\\\\SERVER\\Freigabe")` liefert einen leeren Text, weil das die Pfad-Wurzel ist. `MakeLabel` bestimmt den letzten Namensteil deshalb selbst.
 13b. **Hänger-Protokoll:** Der Watchdog läuft immer und schreibt Hänger über 5 s nach `DragLaunch.log` (Beginn und Dauer). Die ausführliche Diagnose (`DragLaunch_trace.log`) gibt es weiterhin nur mit `Debug=1`.
 13c. **Tab-Wechsel langsam:** Früher wurden alle Icons eines Tabs beim Zeichnen synchron im UI-Thread geladen (Shell, Netzlaufwerke, Cloud-Dateien). Nach jedem `ShellIcons.ClearCache()` (Favicon geholt, Eigenschaften geändert, DPI-Wechsel, Backup) dauerte der nächste Wechsel deshalb Sekunden. Seit 20: Kacheln sofort zeichnen, fehlende Icons über `IconLoader` im Hintergrund. Alles, was ShellIcons zurückgibt, muss **eingefroren** (`Freeze`) sein. Langsame Icons (> 1 s) und langsame Tab-Wechsel (> 0,4 s) stehen in `DragLaunch.log`.
+13e. **Win32-Strukturen auf 64 Bit:** Kein `Pack=4` aus alten 32-Bit-Beispielen übernehmen (z.B. `SHQUERYRBINFO`), sonst stimmt `cbSize` nicht und die Funktion meldet E_INVALIDARG.
 13d. **Doppelte Sprachschlüssel** in `Lang.cs` (`Raw`) lassen DragLaunch beim Start abstürzen (`ToDictionary`, Version 31: `wt.fonts`). Vor jeder Auslieferung auf doppelte Schlüssel prüfen.
 14. Position: In WPF-Einheiten lag das Fenster bei gemischten DPI-Werten ausserhalb des Bildschirms. Deshalb physische Pixel mit `SetWindowPos`.
 
@@ -293,6 +299,11 @@ Migrationen in `ConfigStore.Load()`:
 | 30 | Herunterfahren und Neu starten je „mit Rückfrage“ und „sofort“, mit mitgelieferten Icons (`src\SystemIcons\*.ico`, beim Hinzufügen nach `Icons` übernommen); Rückfrage pro Kachel (`ItemData.Confirm` = Default/Ask/Never, INI `ItemN.Confirm`, im Eigenschaften-Dialog wählbar) |
 | 31 | Eingabeaufforderung, PowerShell und Terminal auch als Administrator (`Entry.Admin` → `RunAsAdmin`); weitere Einträge: Windows-Tools, Windows-Features, netplwiz, Erweiterte Systemeinstellungen, Geräte und Drucker, Anmeldeinformationsverwaltung, Ordner (Desktop, Dokumente, Bilder, AppData, Senden an, Autostart alle, TEMP, Schriftarten); Suche findet auch Dateinamen/Argumente („cmd“); `Available` akzeptiert Ordner |
 | 32 | Tabs per Drag & Drop umsortieren (Maus auf `TabStrip` gefangen, Live-Verschieben mit `MoveTabTo`, gespeichert beim Loslassen) |
+| 33 | Schlaue Kacheln (`SmartTiles.cs`): Papierkorb (Icon voll/leer über `SHGetStockIconInfo`, Tooltip Anzahl/Grösse, Rechtsklick leeren mit Windows-Rückfrage, Dateien hineinziehen = löschen); cmd/PowerShell/Terminal auf Explorer-Fenster oder Desktop ziehen = dort öffnen (`ExplorerFolderUnderCursor`, Shell.Application, Tab per Fenstertitel), Ordner auf Konsolen-Kachel ziehen = dort öffnen; „Läuft“-Punkt (`ShowRunning`, Prozesspfade per `QueryFullProcessImageName`, alle 3 s im Hintergrund, Farbe = Beschriftungsfarbe); Herunterfahren/Neustart zeitgesteuert (Rechtsklick → Zeitgesteuert, `shutdown /t`, Restzeit-Badge, Abbrechen per Kachel oder Hauptmenü, `PowerTimer` in der INI) |
+| 34 | Papierkorb-Icon wechselt jetzt (`SHQUERYRBINFO` ohne `Pack=4` – auf 64 Bit 24 Byte, sonst E_INVALIDARG; Papierkorb-Kacheln laden ihr Icon nicht über den IconLoader); schwebendes Abbild beim Ziehen ausserhalb des Fensters (`DragGhost.cs`, klickdurchlässig, 18 px neben dem Zeiger) mit Hinweis „… öffnen in: Ordner“ für Konsolen |
+| 35 | Hinweis beim Ziehen in der Schriftgrösse der Kacheln (`FontSize`); Rechtsklick „Bearbeiten“ für Skripte (.bat .cmd .ps1 .vbs .reg; Windows-Verb „edit“, sonst Notepad) |
+| 36 | Zeitgesteuertes Herunterfahren/Neustarten wieder entfernt (gehört nicht zum Launcher-Zweck; dafür gibt es eigene Tools). `PowerTimer` wird nicht mehr gelesen/geschrieben, Timer der schlauen Kacheln läuft nur noch alle 3 s |
+| 37 | Zeitgesteuertes Herunterfahren/Neustarten wieder drin (Stand v35) plus „Andere Zeit …“: `TimeInputBox` in Dialogs.cs (Stunden 0–99, Minuten 0–59, Mausrad zählt, zeigt Endzeit an), letzte eigene Zeit in `PowerTimerLast` (Minuten) |
 
 ## 8. Offene Ideen / Backlog (nicht beauftragt, nur angeboten)
 

@@ -1,6 +1,26 @@
 # DragLaunch – Versionshistorie
 
-Neueste Version zuoberst. Stand: 30.11.2026
+Neueste Version zuoberst. Stand: 01.12.2026
+
+## Version 37
+- Das zeitgesteuerte Herunterfahren und Neu starten ist zurück. Neu gibt es unter „Zeitgesteuert“ den Eintrag „Andere Zeit …“: Stunden und Minuten frei eingeben (z. B. 6 Stunden 13 Minuten), das Fenster zeigt gleich an, um welche Uhrzeit es so weit ist. Die zuletzt eingegebene Zeit wird gemerkt.
+
+## Version 36
+- Das zeitgesteuerte Herunterfahren und Neu starten ist wieder entfernt. DragLaunch bleibt ein Launcher; für Timer gibt es eigene kleine Tools. Die Kacheln zum Herunterfahren und Neu starten bleiben wie gehabt.
+
+## Version 35
+- Der Hinweis beim Ziehen („… öffnen in: …“) hat jetzt die Schriftgrösse der Kacheln.
+- Neu im Rechtsklick-Menü von Skript-Kacheln (.bat, .cmd, .ps1, .vbs, .reg): „Bearbeiten“.
+
+## Version 34
+- Das Papierkorb-Icon wechselt jetzt zuverlässig zwischen leer und voll.
+- Beim Ziehen einer Kachel aus dem Fenster heraus sieht man sie weiterhin neben dem Mauszeiger; bei cmd/PowerShell/Terminal steht darunter, in welchem Ordner sie sich öffnen wird.
+
+## Version 33
+- Papierkorb-Kachel: zeigt voll oder leer an, Tooltip mit Anzahl und Grösse, per Rechtsklick leeren, Dateien hineinziehen löscht sie in den Papierkorb.
+- cmd, PowerShell und Terminal auf ein Explorer-Fenster oder den Desktop ziehen: öffnet sich direkt in diesem Ordner (auch als Administrator). Ein Ordner auf die Kachel gezogen geht ebenfalls.
+- Laufende Programme bekommen einen Punkt unter der Kachel (abschaltbar in den Einstellungen).
+- Herunterfahren und Neu starten zeitgesteuert (15 Minuten bis 3 Stunden) mit Restzeit auf der Kachel; jederzeit abbrechbar.
 
 ## Version 32
 - Tabs lassen sich per Drag & Drop umsortieren: Tab anklicken und nach links oder rechts ziehen.

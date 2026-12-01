@@ -1,6 +1,26 @@
 # DragLaunch – Version history
 
-Newest version first. As of 30 Nov 2026
+Newest version first. As of 1 Dec 2026
+
+## Version 37
+- Scheduled shut down and restart is back. New under “Scheduled”: “Other time …” lets you enter any hours and minutes (e.g. 6 hours 13 minutes), and the window shows right away at what time it will happen. The last time you entered is remembered.
+
+## Version 36
+- Scheduled shut down and restart has been removed again. DragLaunch stays a launcher; small dedicated tools do timers better. The shut down and restart tiles stay as they were.
+
+## Version 35
+- The note shown while dragging (“Open … in: …”) now uses the tile font size.
+- New in the right-click menu of script tiles (.bat, .cmd, .ps1, .vbs, .reg): “Edit”.
+
+## Version 34
+- The Recycle Bin icon now reliably switches between empty and full.
+- When dragging a tile out of the window it stays visible next to the mouse pointer; for cmd/PowerShell/Terminal a note shows which folder it will open in.
+
+## Version 33
+- Recycle Bin tile: shows full or empty, tooltip with count and size, empty it by right-click, drag files onto it to delete them to the Recycle Bin.
+- Drag cmd, PowerShell or Terminal onto an Explorer window or the desktop: it opens right in that folder (also as administrator). Dropping a folder onto the tile works too.
+- Running programs get a dot below their tile (can be turned off in the settings).
+- Scheduled shut down and restart (15 minutes to 3 hours) with the remaining time on the tile; can be cancelled at any time.
 
 ## Version 32
 - Tabs can be reordered by drag & drop: click a tab and drag it left or right.

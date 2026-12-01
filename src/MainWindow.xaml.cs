@@ -30,6 +30,8 @@ namespace DragLaunch
         private Point _grabOffset;
         private const double TileInset = 2;   // Abstand der Kachelfläche zum Zellenrand
         private Image _ghost;
+        private DragGhost _floatGhost;          // Abbild ausserhalb des Fensters
+        private IntPtr _ghostHoverWnd;
         private Border _plusBadge;
         private Border _countBadge;
 
@@ -170,6 +172,7 @@ namespace DragLaunch
 
             IconLoader.Init(Dispatcher);
             StartNetRetry();
+            StartSmartTimer();
             RenderTabs();
             RenderItems();
             PositionLater();
@@ -685,6 +688,9 @@ namespace DragLaunch
             ItemCanvas.Children.Clear();
             _groupMarkers.Clear();
             _netIcons.Clear();
+            _runDots.Clear();
+            _recycleImgs.Clear();
+            _powerBadges.Clear();
             if (_mode != Mode.ItemDrag) _sel.RemoveWhere(x => !ActiveTab.Items.Contains(x));
             int gen = IconLoader.NextGeneration();
             double dpi = Dpi;
@@ -709,6 +715,15 @@ namespace DragLaunch
         /// <summary>Icon sofort aus dem Speicher, sonst im Hintergrund laden (Kachel erscheint sofort).</summary>
         private void SetIcon(ItemData it, Image img, int gen, double dpi)
         {
+            // Papierkorb ohne eigenes Icon: Icon voll/leer kommt von den schlauen Kacheln (nicht über den Icon-Lader,
+            // der sonst das zwischengespeicherte Shell-Icon darüberlegt)
+            if (SmartTiles.IsRecycleBin(it) && string.IsNullOrWhiteSpace(it.IconFile))
+            {
+                if (_recycleFull == null && SmartTiles.RecycleInfo(out long rbCount, out _)) _recycleFull = rbCount > 0;
+                string rbSrc = SmartTiles.RecycleIconSource(_recycleFull == true);
+                img.Source = rbSrc != null ? ShellIcons.Get(rbSrc, S.IconSize, dpi) : ShellIcons.Get(Launcher.Expand(it.Path), S.IconSize, dpi);
+                return;
+            }
             ImageSource cached = ShellIcons.CachedForItem(it, S.IconSize, dpi);
             if (cached != null) img.Source = cached;
             // Eigene Icons kommen aus dem Icons-Ordner (lokal) - auch wenn das Ziel im Netz liegt
@@ -779,12 +794,16 @@ namespace DragLaunch
                 });
             }
 
+            var grid = new Grid();
+            grid.Children.Add(sp);
+            AddSmartOverlays(it, img, grid, dpi);
+
             var b = new Border
             {
                 // Fläche = Kachelrahmen (2 px Rand ringsum), damit eingefärbte Kacheln Zwischenräume haben
                 Width = s.CellWidth - 2 * TileInset,
                 Margin = new Thickness(TileInset),
-                Child = sp,
+                Child = grid,
                 Background = Brushes.Transparent,
                 CornerRadius = new CornerRadius(5),
                 Tag = it,
@@ -886,6 +905,7 @@ namespace DragLaunch
             var cm = NewMenu();
             string folder = Launcher.FolderOf(it);
             bool isUrl = Launcher.IsUrl(Launcher.Expand(it.Path));
+            AddSmartMenuItems(it, cm);
 
             if (folder != null)
             {
@@ -901,6 +921,8 @@ namespace DragLaunch
             {
                 cm.Items.Add(MI(L.T("item.open"), () => Launcher.Start(it)));
                 cm.Items.Add(MI(L.T("item.runadmin"), () => Launcher.Start(it, null, true), !isUrl));
+                if (Launcher.IsEditableScript(it))
+                    cm.Items.Add(MI(L.T("item.edit"), () => Launcher.EditScript(it)));
             }
             cm.Items.Add(MI(L.T("item.location"), () => Launcher.ShowInExplorer(it.Path), !isUrl));
             if (FaviconFetcher.IsWebUrl(it.Path))
@@ -1171,6 +1193,24 @@ namespace DragLaunch
                 Point o = e.GetPosition(Overlay);
                 Canvas.SetLeft(_ghost, o.X - _grabOffset.X);
                 Canvas.SetTop(_ghost, o.Y - _grabOffset.Y);
+                // Ausserhalb des Fensters: schwebendes Abbild neben dem Mauszeiger statt des Abbilds im Fenster
+                Point wp = e.GetPosition(this);
+                bool outside = wp.X < 0 || wp.Y < 0 || wp.X > ActualWidth || wp.Y > ActualHeight;
+                _ghost.Visibility = outside ? Visibility.Hidden : Visibility.Visible;
+                if (_floatGhost != null)
+                {
+                    _floatGhost.Follow(outside);
+                    if (outside && _group == null && SmartTiles.IsConsole(_dragItem))
+                    {
+                        IntPtr under = SmartTiles.WindowUnderCursor();
+                        if (under != _ghostHoverWnd)
+                        {
+                            _ghostHoverWnd = under;
+                            string folder = SmartTiles.ExplorerFolderUnderCursor();
+                            _floatGhost.Hint = folder == null ? null : L.F("drag.openhere", _dragItem.Label, folder);
+                        }
+                    }
+                }
                 bool dup = (Keyboard.Modifiers & ModifierKeys.Shift) != 0;
                 Canvas.SetLeft(_plusBadge, o.X + 8);
                 Canvas.SetTop(_plusBadge, o.Y + 8);
@@ -1225,6 +1265,13 @@ namespace DragLaunch
 
             _ghost = new Image { Source = rtb, Width = w, Height = h, Opacity = 0.85 };
             Overlay.Children.Add(_ghost);
+            try
+            {
+                _floatGhost = new DragGhost(rtb, w, h, S.FontSize);
+                _floatGhost.Show();          // ohne Aktivierung, zuerst ausserhalb des Bildschirms
+                _ghostHoverWnd = IntPtr.Zero;
+            }
+            catch (Exception ex) { Log.Write("DragGhost", ex); _floatGhost = null; }
             _plusBadge = new Border
             {
                 Width = 22, Height = 22, CornerRadius = new CornerRadius(11),
@@ -1300,6 +1347,7 @@ namespace DragLaunch
             _tabHoverTimer.Stop();
             if (_ghost != null) Overlay.Children.Remove(_ghost);
             _ghost = null;
+            if (_floatGhost != null) { try { _floatGhost.Close(); } catch { } _floatGhost = null; }
             if (_plusBadge != null) Overlay.Children.Remove(_plusBadge);
             _plusBadge = null;
             if (_countBadge != null) Overlay.Children.Remove(_countBadge);
@@ -1314,6 +1362,16 @@ namespace DragLaunch
             RemoveGhost();
             ItemData it = _dragItem;
             TabData origin = _dragOriginTab;
+
+            // cmd/PowerShell/Terminal auf ein Explorer-Fenster (oder den Desktop) gezogen: dort öffnen
+            if (_group == null && SmartTiles.IsConsole(it)
+                && SmartTiles.WindowUnderCursor() != new WindowInteropHelper(this).Handle
+                && SmartTiles.ExplorerFolderUnderCursor() is string consoleFolder)
+            {
+                SmartTiles.OpenConsoleIn(it, consoleFolder);
+                RenderItems();
+                return;
+            }
 
             if (_group != null)
             {
@@ -1399,6 +1457,172 @@ namespace DragLaunch
             ItemCanvas.Height = S.Rows * S.CellHeight;
             RenderItems();
             ConfigStore.Save();
+        }
+
+        // =====================================================================
+        //  Schlaue Kacheln: Papierkorb, "Läuft"-Punkt, zeitgesteuertes Herunterfahren
+        // =====================================================================
+
+        private readonly List<(ItemData Item, string Exe, System.Windows.Shapes.Ellipse Dot)> _runDots = new List<(ItemData, string, System.Windows.Shapes.Ellipse)>();
+        private readonly List<(ItemData Item, Image Img, FrameworkElement Tile)> _recycleImgs = new List<(ItemData, Image, FrameworkElement)>();
+        private readonly List<(char Kind, Border Badge, TextBlock Text)> _powerBadges = new List<(char, Border, TextBlock)>();
+        private HashSet<string> _running = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private bool? _recycleFull;
+        private string _recycleTip = "";
+        private DispatcherTimer _smartTimer;
+                private int _smartTicks;
+        private bool _smartBusy;
+
+        private void StartSmartTimer()
+        {
+            if (_smartTimer != null) return;
+            _smartTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+            _smartTimer.Tick += (s, e) =>
+            {
+                UpdatePowerBadges();
+                if (++_smartTicks % 3 == 0) UpdateSmartTiles(false);   // Papierkorb und laufende Programme alle 3 s
+            };
+            _smartTimer.Start();
+        }
+
+        /// <summary>Punkt, Papierkorb-Icon und Restzeit-Anzeige in eine Kachel einbauen.</summary>
+        private void AddSmartOverlays(ItemData it, Image img, Grid grid, double dpi)
+        {
+            // "Läuft"-Punkt in der Schriftfarbe der Kachel (hell/dunkel je nach Kachelfarbe)
+            if (S.ShowRunning && SmartTiles.TargetExe(it) is string exe)
+            {
+                var dot = new System.Windows.Shapes.Ellipse
+                {
+                    Width = 7, Height = 7,
+                    Fill = LabelBrushFor(it.TileColor),
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Bottom,
+                    Margin = new Thickness(0, 0, 0, 1),
+                    IsHitTestVisible = false,
+                    Visibility = _running.Contains(exe) ? Visibility.Visible : Visibility.Collapsed
+                };
+                grid.Children.Add(dot);
+                _runDots.Add((it, exe, dot));
+            }
+
+            // Papierkorb: Icon voll/leer (nur ohne eigenes Icon)
+            if (SmartTiles.IsRecycleBin(it))
+            {
+                _recycleImgs.Add((it, img, grid));
+                if (string.IsNullOrWhiteSpace(it.IconFile) && _recycleFull.HasValue
+                    && SmartTiles.RecycleIconSource(_recycleFull.Value) is string src)
+                    img.Source = ShellIcons.Get(src, S.IconSize, dpi);
+            }
+
+            // Herunterfahren / Neu starten: Restzeit eines geplanten Vorgangs
+            if (SmartTiles.PowerKind(it) is char kind)
+            {
+                var text = new TextBlock { Foreground = Brushes.White, FontWeight = FontWeights.Bold, FontSize = Math.Max(11, S.FontSize * 0.85) };
+                var badge = new Border
+                {
+                    Child = text,
+                    Background = new SolidColorBrush(Color.FromArgb(0xE0, 0x10, 0x10, 0x10)),
+                    BorderBrush = Brushes.Gold, BorderThickness = new Thickness(1),
+                    CornerRadius = new CornerRadius(4), Padding = new Thickness(4, 0, 4, 1),
+                    HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top,
+                    Margin = new Thickness(0, 2, 0, 0), IsHitTestVisible = false, Visibility = Visibility.Collapsed
+                };
+                grid.Children.Add(badge);
+                _powerBadges.Add((kind, badge, text));
+            }
+        }
+
+        private void UpdatePowerBadges()
+        {
+            if (_powerBadges.Count == 0) return;
+            bool pending = SmartTiles.Pending(out char pk, out DateTime due);
+            foreach (var (kind, badge, text) in _powerBadges)
+            {
+                bool show = pending && kind == pk;
+                badge.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+                if (show) text.Text = SmartTiles.FormatRemaining(due);
+            }
+        }
+
+        /// <summary>Papierkorb-Zustand und laufende Programme im Hintergrund abfragen und die Kacheln anpassen.</summary>
+        private void UpdateSmartTiles(bool force)
+        {
+            if (_smartBusy) return;
+            bool wantRecycle = _recycleImgs.Count > 0;
+            bool wantRun = _runDots.Count > 0;
+            if (!wantRecycle && !wantRun) return;
+            _smartBusy = true;
+            System.Threading.Tasks.Task.Run(() =>
+            {
+                long count = 0, bytes = 0; bool rbOk = false;
+                HashSet<string> run = null;
+                try { if (wantRecycle) rbOk = SmartTiles.RecycleInfo(out count, out bytes); } catch { }
+                try { if (wantRun) run = SmartTiles.RunningExePaths(); } catch { }
+                Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    _smartBusy = false;
+                    if (run != null)
+                    {
+                        _running = run;
+                        foreach (var (item, exe, dot) in _runDots)
+                            dot.Visibility = run.Contains(exe) ? Visibility.Visible : Visibility.Collapsed;
+                    }
+                    if (rbOk)
+                    {
+                        bool full = count > 0;
+                        _recycleTip = full ? L.F("rb.tip", count, SmartTiles.FormatSize(bytes)) : L.T("rb.tipempty");
+                        bool changed = force || _recycleFull != full;
+                        _recycleFull = full;
+                        string src = SmartTiles.RecycleIconSource(full);
+                        double dpi = Dpi;
+                        foreach (var (item, img, tile) in _recycleImgs)
+                        {
+                            if (changed && src != null && string.IsNullOrWhiteSpace(item.IconFile))
+                                img.Source = ShellIcons.Get(src, S.IconSize, dpi);
+                            if (tile.Parent is FrameworkElement border)
+                                border.ToolTip = item.Label + "\n" + _recycleTip;
+                        }
+                    }
+                }));
+            });
+        }
+
+        /// <summary>Zusätzliche Menüpunkte für schlaue Kacheln (oben im Kontextmenü).</summary>
+        private void AddSmartMenuItems(ItemData it, ContextMenu cm)
+        {
+            if (SmartTiles.IsRecycleBin(it))
+            {
+                var hwnd = new WindowInteropHelper(this).Handle;
+                cm.Items.Add(MI(L.T("rb.empty") + (_recycleTip.Length > 0 ? "  (" + _recycleTip + ")" : ""),
+                    () => { SmartTiles.EmptyRecycleBin(hwnd); UpdateSmartTiles(true); }, _recycleFull != false));
+                cm.Items.Add(new Separator());
+            }
+            if (SmartTiles.PowerKind(it) is char kind)
+            {
+                var timed = new MenuItem { Header = L.T("pw.timed") };
+                foreach (int m in new[] { 15, 30, 60, 120, 180 })
+                {
+                    int minutes = m;
+                    string label = m < 60 ? L.F("pw.min", m) : L.F("pw.hours", m / 60);
+                    timed.Items.Add(MI(label, () => { SmartTiles.Schedule(kind, minutes); UpdatePowerBadges(); }));
+                }
+                timed.Items.Add(new Separator());
+                timed.Items.Add(MI(L.T("pw.custom"), () =>
+                {
+                    int? minutes = TimeInputBox.Show(this, L.T("pw.kind." + kind), S.PowerTimerLast);
+                    if (minutes is int mm && mm > 0)
+                    {
+                        S.PowerTimerLast = mm;
+                        SmartTiles.Schedule(kind, mm);   // speichert auch die Einstellungen
+                        UpdatePowerBadges();
+                    }
+                }));
+                cm.Items.Add(timed);
+                if (SmartTiles.Pending(out char pk, out DateTime due))
+                    cm.Items.Add(MI(L.F("pw.cancel", L.T("pw.kind." + pk), SmartTiles.FormatRemaining(due)),
+                        () => { SmartTiles.Cancel(); UpdatePowerBadges(); }));
+                cm.Items.Add(new Separator());
+            }
         }
 
         // =====================================================================
@@ -1750,7 +1974,13 @@ namespace DragLaunch
         private void Item_DragOver(object sender, DragEventArgs e)
         {
             var it = (ItemData)((FrameworkElement)sender).Tag;
-            if (e.Data.GetDataPresent(DataFormats.FileDrop)
+            if (e.Data.GetDataPresent(DataFormats.FileDrop) && (e.KeyStates & DragDropKeyStates.ShiftKey) == 0
+                && SmartTiles.IsRecycleBin(it))
+            {
+                e.Effects = DragDropEffects.Move;   // Papierkorb: Dateien löschen
+                e.Handled = true;
+            }
+            else if (e.Data.GetDataPresent(DataFormats.FileDrop)
                 && (e.KeyStates & DragDropKeyStates.ShiftKey) == 0
                 && Launcher.AcceptsFiles(it))
             {
@@ -1762,6 +1992,26 @@ namespace DragLaunch
         private void Item_Drop(object sender, DragEventArgs e)
         {
             var it = (ItemData)((FrameworkElement)sender).Tag;
+            if (e.Data.GetDataPresent(DataFormats.FileDrop) && (e.KeyStates & DragDropKeyStates.ShiftKey) == 0
+                && e.Data.GetData(DataFormats.FileDrop) is string[] dropped)
+            {
+                // Papierkorb: hineingezogene Dateien in den Papierkorb verschieben
+                if (SmartTiles.IsRecycleBin(it))
+                {
+                    e.Handled = true;
+                    var hwnd = new WindowInteropHelper(this).Handle;
+                    Dispatcher.BeginInvoke(new Action(() => { SmartTiles.DeleteToRecycleBin(hwnd, dropped); UpdateSmartTiles(true); }));
+                    return;
+                }
+                // Konsole: ein hineingezogener Ordner öffnet cmd/PowerShell/Terminal in diesem Ordner
+                if (SmartTiles.IsConsole(it) && dropped.Length == 1 && Directory.Exists(dropped[0]))
+                {
+                    e.Handled = true;
+                    Sounds.Play();
+                    SmartTiles.OpenConsoleIn(it, dropped[0]);
+                    return;
+                }
+            }
             if (e.Data.GetDataPresent(DataFormats.FileDrop)
                 && (e.KeyStates & DragDropKeyStates.ShiftKey) == 0
                 && Launcher.AcceptsFiles(it)
@@ -1831,6 +2081,8 @@ namespace DragLaunch
             cm.Items.Add(MI(L.T("main.wintools"), OpenWindowsTools));
             cm.Items.Add(MI(L.T("main.newtab"), () => NewTab(Tabs.Count)));
             cm.Items.Add(MI(L.T("main.compact"), CompactIcons));
+            if (SmartTiles.Pending(out char pk, out DateTime pdue))
+                cm.Items.Add(MI(L.F("pw.cancel", L.T("pw.kind." + pk), SmartTiles.FormatRemaining(pdue)), () => { SmartTiles.Cancel(); UpdatePowerBadges(); }));
             cm.Items.Add(MI(L.T("sel.all"), SelectAll, ActiveTab.Items.Count > 0));
             cm.Items.Add(new Separator());
 

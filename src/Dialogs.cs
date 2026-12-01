@@ -74,6 +74,94 @@ namespace DragLaunch
     }
 
     // =========================================================================
+    //  Zeit in Stunden und Minuten eingeben (zeitgesteuertes Herunterfahren)
+    // =========================================================================
+    public static class TimeInputBox
+    {
+        /// <summary>Gibt die Zeit in Minuten zurück, null = abgebrochen.</summary>
+        public static int? Show(Window owner, string title, int startMinutes)
+        {
+            var w = new Window
+            {
+                Title = title,
+                Owner = owner,
+                SizeToContent = SizeToContent.WidthAndHeight,
+                ResizeMode = ResizeMode.NoResize,
+                WindowStartupLocation = owner != null && owner.IsVisible ? WindowStartupLocation.CenterOwner : WindowStartupLocation.CenterScreen,
+                ShowInTaskbar = false,
+                FontFamily = new FontFamily("Segoe UI"),
+                FontSize = 13
+            };
+            startMinutes = Math.Max(1, startMinutes);
+            TextBox Num(int v) => new TextBox
+            {
+                Text = v.ToString(), Width = 54, Padding = new Thickness(2), TextAlignment = TextAlignment.Right,
+                VerticalContentAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 6, 0)
+            };
+            var hh = Num(startMinutes / 60);
+            var mm = Num(startMinutes % 60);
+            var row = new StackPanel { Orientation = Orientation.Horizontal };
+            row.Children.Add(new TextBlock { Text = L.T("pw.in"), VerticalAlignment = VerticalAlignment.Center });
+            row.Children.Add(hh);
+            row.Children.Add(new TextBlock { Text = L.T("pw.hh"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) });
+            row.Children.Add(mm);
+            row.Children.Add(new TextBlock { Text = L.T("pw.mm"), VerticalAlignment = VerticalAlignment.Center });
+            var at = new TextBlock { Margin = new Thickness(0, 8, 0, 12), Foreground = Brushes.Gray };
+
+            var ok = new Button { Content = L.T("ok"), Width = 80, IsDefault = true, Margin = new Thickness(0, 0, 8, 0) };
+            var cancel = new Button { Content = L.T("cancel"), Width = 80, IsCancel = true };
+            int result = 0;
+            int? Read()
+            {
+                if (!int.TryParse(hh.Text.Trim() == "" ? "0" : hh.Text.Trim(), out int h) || h < 0 || h > 99) return null;
+                if (!int.TryParse(mm.Text.Trim() == "" ? "0" : mm.Text.Trim(), out int m) || m < 0 || m > 59) return null;
+                int total = h * 60 + m;
+                return total > 0 ? total : (int?)null;
+            }
+            void Update()
+            {
+                int? t = Read();
+                ok.IsEnabled = t.HasValue;
+                if (!t.HasValue) { at.Text = " "; return; }
+                DateTime end = DateTime.Now.AddMinutes(t.Value);
+                string clock = end.ToString("HH:mm");
+                at.Text = end.Date == DateTime.Today ? L.F("pw.at", clock)
+                        : end.Date == DateTime.Today.AddDays(1) ? L.F("pw.atnextday", clock)
+                        : end.ToString("ddd dd.MM. HH:mm");
+            }
+            hh.TextChanged += (s, e) => Update();
+            mm.TextChanged += (s, e) => Update();
+            foreach (var tb in new[] { hh, mm })
+            {
+                tb.GotKeyboardFocus += (s, e) => ((TextBox)s).SelectAll();
+                tb.PreviewMouseWheel += (s, e) =>   // Mausrad zählt hoch/runter
+                {
+                    var box = (TextBox)s;
+                    int.TryParse(box.Text, out int v);
+                    int max = box == hh ? 99 : 59;
+                    v = Math.Max(0, Math.Min(max, v + (e.Delta > 0 ? 1 : -1)));
+                    box.Text = v.ToString();
+                    e.Handled = true;
+                };
+            }
+            ok.Click += (s, e) => { if (Read() is int t) { result = t; w.DialogResult = true; } };
+
+            var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+            buttons.Children.Add(ok);
+            buttons.Children.Add(cancel);
+            var sp = new StackPanel { Margin = new Thickness(14) };
+            sp.Children.Add(row);
+            sp.Children.Add(at);
+            sp.Children.Add(buttons);
+            w.Content = sp;
+            Update();
+            w.Loaded += (s, e) => { hh.Focus(); hh.SelectAll(); };
+            UiScale.Apply(w);
+            return w.ShowDialog() == true ? result : (int?)null;
+        }
+    }
+
+    // =========================================================================
     //  Eigenschaften eines Icons
     // =========================================================================
     public class ItemPropertiesWindow : Window

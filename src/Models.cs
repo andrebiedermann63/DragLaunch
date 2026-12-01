@@ -84,11 +84,14 @@ namespace DragLaunch
         public bool IgnoreFullscreen = true;  // nicht über Vollbild-Apps (Spiele, VR, Videos)
         public string BackupFolder = "";      // leer = Ordner "Backup" im App-Ordner; sonst eigener Ort (auch %Variablen% oder relativ zum App-Ordner)
         public string EdgePauseApps = "";     // Randzone aus, solange eines dieser Programme läuft (Namen ohne .exe, Komma-getrennt)
-        public bool BackAfterLaunch = true;
-        public bool ConfirmPower = true;
-        public string StartTab = "";         // Tab nach dem Start (Name); leer = zuletzt verwendeter Tab      // vor Herunterfahren/Neustart/Abmelden/Ruhezustand/Energie sparen nachfragen
-        public string Sound = "";
-        public double ContextFontSize = 14;   // Schriftgrösse der Rechtsklick- und Hauptmenüs            // .wav im Ordner "Sound", leer = kein Sound   // nach dem Starten eines Elements hinter alle Fenster
+        public bool BackAfterLaunch = true;   // nach dem Starten eines Elements hinter alle Fenster
+        public bool ConfirmPower = true;      // vor Herunterfahren/Neustart/Abmelden/Ruhezustand/Energie sparen nachfragen
+        public string PowerTimer = "";        // geplantes Herunterfahren/Neustarten: "s|2026-11-30T20:30:00" (s/r), leer = keins
+        public int PowerTimerLast = 60;       // zuletzt eingegebene eigene Zeit in Minuten
+        public string StartTab = "";          // Tab nach dem Start (Name); leer = zuletzt verwendeter Tab
+        public bool ShowRunning = true;       // laufende Programme mit Punkt markieren
+        public string Sound = "";             // .wav im Ordner "Sound", leer = kein Sound
+        public double ContextFontSize = 14;   // Schriftgrösse der Rechtsklick- und Hauptmenüs
         public EdgeZone Bottom = new EdgeZone(true, 0, 100);
         public EdgeZone Top = new EdgeZone(false, 0, 100);
         public EdgeZone Left = new EdgeZone(false, 0, 100);

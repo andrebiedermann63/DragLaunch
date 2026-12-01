@@ -219,6 +219,33 @@ namespace DragLaunch
             Run(psi, p);
         }
 
+        private static readonly string[] ScriptExt = { ".bat", ".cmd", ".ps1", ".vbs", ".reg" };
+
+        /// <summary>Skript-Kachel (.bat, .cmd, .ps1, .vbs, .reg), die sich im Editor bearbeiten lässt?</summary>
+        public static bool IsEditableScript(ItemData it)
+        {
+            string p = Expand(it.Path) ?? "";
+            return !IsUrl(p) && ScriptExt.Contains(Path.GetExtension(p).ToLowerInvariant()) && File.Exists(p);
+        }
+
+        /// <summary>Skript bearbeiten: mit dem Windows-Befehl "Bearbeiten" (Standard-Editor), sonst im Editor (Notepad).</summary>
+        public static void EditScript(ItemData it)
+        {
+            string p = Expand(it.Path);
+            try
+            {
+                var psi = new ProcessStartInfo(p) { UseShellExecute = true };
+                if (psi.Verbs.Any(v => v.Equals("edit", StringComparison.OrdinalIgnoreCase)))
+                {
+                    psi.Verb = "edit";
+                    Process.Start(psi);
+                    return;
+                }
+            }
+            catch { }
+            Run(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "notepad.exe"), "\"" + p + "\"") { UseShellExecute = true }, p);
+        }
+
         public static void Open(string path)
         {
             if (path != null && path.StartsWith("::"))

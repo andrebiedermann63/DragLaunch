@@ -61,18 +61,17 @@ TEXT = {
                                           "Netzwerkziele zeigen offline eine Weltkugel."),
             ("Alles in einer INI-Datei", "Einstellungen und Kacheln stehen in DragLaunch.ini und werden sofort gespeichert. "
                                          "Backups mit Datum im Namen, Wiederherstellen mit einem Klick. Portabel."),
-            ("Deutsch, Englisch und mehr", "Sprache in den Einstellungen umschaltbar. Die Texte stehen in Sprachdateien – "
-                                           "eine weitere Sprache ist nur eine weitere .ini-Datei. Dazu Farben, Grössen und Klick-Sounds."),
+            ("Schlaue Kacheln", "Papierkorb zeigt voll/leer, leert per Rechtsklick. cmd/PowerShell aufs Explorer-Fenster "
+                                "ziehen öffnet sie dort. Punkt für laufende Programme. Herunterfahren zeitgesteuert mit Restzeit."),
         ],
         h_usage="Bedienung auf einen Blick",
         usage=[
             ("Icon hinzufügen", "Datei, Ordner, Programm oder Weblink ins Fenster ziehen. Es landet in der Kachel unter der Maus."),
             ("Starten", "Einfacher Klick auf das Icon."),
-            ("Verschieben / tauschen", "Icon in eine andere Kachel ziehen. Ist sie belegt, tauschen die beiden den Platz."),
-            ("Duplizieren", "Mit gedrückter Shift-Taste ziehen – auch in einen anderen Tab."),
+            ("Verschieben / duplizieren", "Icon in eine andere Kachel ziehen; ist sie belegt, tauschen beide den Platz. Mit Shift wird dupliziert."),
             ("Einfärben", "Rechtsklick auf Kachel oder Tab → „Kachelfarbe…“ / „Tabfarbe…“."),
             ("Mehrere Kacheln", "Strg+Klick wählt aus, dann gemeinsam ziehen oder per Rechtsklick einfärben."),
-            ("In anderen Tab", "Icon oder Datei kurz über einem Tab halten: der Tab wechselt."),
+            ("Tabs", "Icon oder Datei kurz über einem Tab halten: der Tab wechselt. Tab ziehen sortiert die Tabs um."),
             ("Mit Programm öffnen", "Datei auf ein Programm-Icon ziehen."),
             ("Grösse ändern", "Rechten Rand für Spalten, oberen Rand für Zeilen ziehen – immer kachelweise."),
             ("Fenster verschieben", "Am roten Rahmen ziehen oder Strg + Ziehen auf einer leeren Stelle."),
@@ -132,18 +131,17 @@ TEXT = {
                                           "Offline network targets show a globe."),
             ("Everything in one INI file", "Settings and tiles live in DragLaunch.ini and are saved instantly. Dated "
                                            "backups, restore with one click. Fully portable."),
-            ("English, German and more", "Switch the language in the settings. All texts live in language files – a new "
-                                         "language is just another .ini file. Plus colours, sizes and click sounds."),
+            ("Smart tiles", "Recycle Bin shows full/empty, empties by right-click. Drag cmd/PowerShell onto an Explorer "
+                            "window to open it there. A dot for running programs. Scheduled shut down with countdown."),
         ],
         h_usage="Usage at a glance",
         usage=[
             ("Add an icon", "Drag a file, folder, program or web link into the window. It lands in the tile under the mouse."),
             ("Launch", "Single click on the icon."),
-            ("Move / swap", "Drag an icon to another tile. If it is taken, the two icons swap places."),
-            ("Duplicate", "Drag while holding Shift – also into another tab."),
+            ("Move / duplicate", "Drag an icon to another tile; if it is taken, the two swap places. Hold Shift to duplicate."),
             ("Colour", "Right-click a tile or tab → “Tile colour…” / “Tab colour…”."),
             ("Several tiles", "Ctrl+click to select, then drag together or right-click to colour."),
-            ("Switch tab while dragging", "Hold an icon or file over a tab for a moment: the tab switches."),
+            ("Tabs", "Hold an icon or file over a tab for a moment: the tab switches. Drag a tab to reorder the tabs."),
             ("Open with program", "Drop a file on a program icon."),
             ("Resize", "Drag the right edge for columns, the top edge for rows – always tile by tile."),
             ("Move window", "Drag the red frame, or Ctrl + drag on an empty spot."),
