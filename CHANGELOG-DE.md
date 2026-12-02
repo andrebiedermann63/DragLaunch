@@ -2,6 +2,22 @@
 
 Neueste Version zuoberst. Stand: 01.12.2026
 
+## Version 42
+- Programme, deren Icon Windows nicht lesen kann (z. B. EventGhost), zeigen jetzt ihr echtes Icon in voller Grösse statt eines kleinen Icons mit Rahmen. DragLaunch liest das Icon in diesem Fall selbst aus der Programmdatei.
+
+## Version 41
+- Neue eingebaute Funktionen in den Windows-Funktionen, ohne Batch-Dateien und ohne Konsolenfenster:
+  - Gruppe „Reparieren“: **Explorer neu starten**, **Startmenü und Suche neu starten**, **Icon-Cache erneuern** (Windows und DragLaunch bauen ihre Icons neu auf), **DNS-Cache leeren**.
+  - **Bildschirm aus** (unter „Energie und Sitzung“): schaltet die Monitore ab, Maus oder Taste weckt sie wieder.
+  - **Zwischenablage leeren** (unter „Werkzeuge“).
+- Nach der Ausführung erscheint kurz ein kleiner Hinweis beim Mauszeiger.
+
+## Version 40
+- Auch Einträge, für die Windows nur ein kleines Icon hat, erscheinen jetzt ohne weissen Rahmen.
+
+## Version 39
+- Weitere Icons erscheinen jetzt ohne weissen Rahmen: Bildschirmschoner (.scr) und von Windows automatisch erzeugte Startmenü-Einträge, z. B. „Configure … Screen Saver“.
+
 ## Version 38
 - Neu in den Eigenschaften jeder Kachel: **Fenster – Normal, Minimiert oder Maximiert**. So startet z. B. ein .cmd-Skript gleich unten in der Taskleiste, ohne dass man dafür eine Verknüpfung braucht.
 - Neu im Hauptmenü: **„Nach neuer Version suchen…“**. DragLaunch fragt bei GitHub die neueste Version ab und zeigt, was neu ist; „Download-Seite öffnen“ führt direkt zum Download. Heruntergeladen oder installiert wird nichts automatisch.

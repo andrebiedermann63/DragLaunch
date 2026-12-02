@@ -290,6 +290,13 @@ namespace DragLaunch
             E(L.T("grp.power"), L.T("wt.hibernate"), Sys + "shutdown.exe", "/h", Sys + "shell32.dll,27"),
             E(L.T("grp.power"), L.T("wt.sleep"), Sys + "rundll32.exe", "powrprof.dll,SetSuspendState 0,1,0", Sys + "shell32.dll,27"),
             E(L.T("grp.power"), L.T("wt.lock"), Sys + "rundll32.exe", "user32.dll,LockWorkStation", Sys + "shell32.dll,47"),
+            E(L.T("grp.power"), L.T("wt.monitoroff"), SystemActions.MonitorOff, icon: OwnIcon("MonitorOff.ico")),
+
+            // Reparieren: eingebaute Funktionen von DragLaunch (SystemActions.cs), ohne Batch-Dateien
+            E(L.T("grp.repair"), L.T("wt.restartexplorer"), SystemActions.RestartExplorer, icon: OwnIcon("RestartExplorer.ico")),
+            E(L.T("grp.repair"), L.T("wt.restartstart"), SystemActions.RestartStartMenu, icon: OwnIcon("RestartStartMenu.ico")),
+            E(L.T("grp.repair"), L.T("wt.refreshicons"), SystemActions.RefreshIcons, icon: OwnIcon("RefreshIcons.ico")),
+            E(L.T("grp.repair"), L.T("wt.flushdns"), SystemActions.FlushDns, icon: OwnIcon("FlushDns.ico")),
 
             E(L.T("grp.tools"), L.T("wt.cmd"), Sys + "cmd.exe"),
             A(E(L.T("grp.tools"), L.T("wt.cmdadmin"), Sys + "cmd.exe")),
@@ -305,6 +312,7 @@ namespace DragLaunch
             E(L.T("grp.tools"), L.T("wt.magnify"), Sys + "Magnify.exe"),
             E(L.T("grp.tools"), L.T("wt.mstsc"), Sys + "mstsc.exe"),
             E(L.T("grp.tools"), L.T("wt.calc"), "ms-calculator:", icon: Sys + "calc.exe"),
+            E(L.T("grp.tools"), L.T("wt.clearclip"), SystemActions.ClearClipboard, icon: OwnIcon("ClearClipboard.ico")),
 
             E(L.T("grp.folders"), L.T("wt.thispc"), "shell:MyComputerFolder"),
             E(L.T("grp.folders"), L.T("wt.netplaces"), "shell:NetworkPlacesFolder"),

@@ -193,6 +193,7 @@ namespace DragLaunch
             if (ask && System.Windows.MessageBox.Show(L.F("power.confirm", it.Label), "DragLaunch",
                        System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Question) != System.Windows.MessageBoxResult.Yes)
                 return;
+            if (SystemActions.IsAction(it.Path)) { SystemActions.Run(it.Path); return; }   // eingebaute Funktion
             string p = Expand(it.Path);
             if (p.StartsWith("::")) { Open(p); return; }
             if (p.StartsWith(@"shell:AppsFolder\", StringComparison.OrdinalIgnoreCase))

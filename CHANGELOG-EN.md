@@ -2,6 +2,22 @@
 
 Newest version first. As of 1 Dec 2026
 
+## Version 42
+- Programs whose icon Windows cannot read (e.g. EventGhost) now show their real icon at full size instead of a small framed one. DragLaunch reads the icon from the program file itself in that case.
+
+## Version 41
+- New built-in functions in the Windows features, without batch files or console windows:
+  - Group “Repair”: **Restart Explorer**, **Restart Start menu and search**, **Refresh icon cache** (Windows and DragLaunch rebuild their icons), **Flush DNS cache**.
+  - **Turn off display** (under “Power & session”): turns the monitors off, mouse or key wakes them.
+  - **Clear clipboard** (under “Tools”).
+- A small note appears briefly at the mouse pointer when done.
+
+## Version 40
+- Entries for which Windows only has a small icon now also appear without a white frame.
+
+## Version 39
+- More icons now appear without a white frame: screen savers (.scr) and Start menu entries Windows creates automatically, e.g. “Configure … Screen Saver”.
+
 ## Version 38
 - New in every tile's properties: **Window – Normal, Minimised or Maximised**. A .cmd script, for example, can start straight in the taskbar without needing a shortcut.
 - New in the main menu: **“Check for new version…”**. DragLaunch asks GitHub for the latest version and shows what is new; “Open download page” takes you straight to the download. Nothing is downloaded or installed automatically.
