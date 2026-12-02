@@ -2,6 +2,12 @@
 
 Newest version first. As of 1 Dec 2026
 
+## Version 38
+- New in every tile's properties: **Window – Normal, Minimised or Maximised**. A .cmd script, for example, can start straight in the taskbar without needing a shortcut.
+- New in the main menu: **“Check for new version…”**. DragLaunch asks GitHub for the latest version and shows what is new; “Open download page” takes you straight to the download. Nothing is downloaded or installed automatically.
+- The check can also run at startup (setting, off by default). DragLaunch then only speaks up when there is a new version, and only once per version.
+- The About window now has buttons for the GitHub page and the update check, plus a licence note.
+
 ## Version 37
 - Scheduled shut down and restart is back. New under “Scheduled”: “Other time …” lets you enter any hours and minutes (e.g. 6 hours 13 minutes), and the window shows right away at what time it will happen. The last time you entered is remembered.
 

@@ -19,6 +19,7 @@ namespace DragLaunch
         public FolderMode FolderMode = FolderMode.Default;
         public string TileColor = "";   // Hintergrundfarbe der Kachel (#RRGGBB), leer = keine
         public ConfirmMode Confirm = ConfirmMode.Default;   // Rückfrage vor dem Starten
+        public ShowMode Show = ShowMode.Normal;              // Fenster beim Starten: normal, minimiert, maximiert
 
         /// <summary>Kopie aller Angaben (für Duplizieren mit Shift).</summary>
         public ItemData Clone() => (ItemData)MemberwiseClone();
@@ -26,6 +27,9 @@ namespace DragLaunch
 
     /// <summary>Rückfrage vor dem Starten: Standard (nur Herunterfahren usw., je nach Einstellung), immer, nie.</summary>
     public enum ConfirmMode { Default, Ask, Never }
+
+    /// <summary>Fensterart beim Starten (wie bei einer Verknüpfung "Ausführen:").</summary>
+    public enum ShowMode { Normal, Minimized, Maximized }
 
     public class TabData
     {
@@ -87,6 +91,8 @@ namespace DragLaunch
         public bool BackAfterLaunch = true;   // nach dem Starten eines Elements hinter alle Fenster
         public bool ConfirmPower = true;      // vor Herunterfahren/Neustart/Abmelden/Ruhezustand/Energie sparen nachfragen
         public string PowerTimer = "";        // geplantes Herunterfahren/Neustarten: "s|2026-11-30T20:30:00" (s/r), leer = keins
+        public bool UpdateCheck = false;      // beim Start auf GitHub nach neuer Version suchen
+        public int UpdateSeen = 0;            // zuletzt gemeldete neue Version (pro Version nur einmal melden)
         public int PowerTimerLast = 60;       // zuletzt eingegebene eigene Zeit in Minuten
         public string StartTab = "";          // Tab nach dem Start (Name); leer = zuletzt verwendeter Tab
         public bool ShowRunning = true;       // laufende Programme mit Punkt markieren

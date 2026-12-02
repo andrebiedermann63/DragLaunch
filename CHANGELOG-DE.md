@@ -2,6 +2,12 @@
 
 Neueste Version zuoberst. Stand: 01.12.2026
 
+## Version 38
+- Neu in den Eigenschaften jeder Kachel: **Fenster – Normal, Minimiert oder Maximiert**. So startet z. B. ein .cmd-Skript gleich unten in der Taskleiste, ohne dass man dafür eine Verknüpfung braucht.
+- Neu im Hauptmenü: **„Nach neuer Version suchen…“**. DragLaunch fragt bei GitHub die neueste Version ab und zeigt, was neu ist; „Download-Seite öffnen“ führt direkt zum Download. Heruntergeladen oder installiert wird nichts automatisch.
+- In den Einstellungen lässt sich die Prüfung auch beim Start einschalten (standardmässig aus). Dann meldet sich DragLaunch nur, wenn es eine neue Version gibt, und für jede Version nur einmal.
+- Das Info-Fenster hat jetzt Knöpfe für die GitHub-Seite und die Update-Prüfung sowie einen Hinweis zur Lizenz.
+
 ## Version 37
 - Das zeitgesteuerte Herunterfahren und Neu starten ist zurück. Neu gibt es unter „Zeitgesteuert“ den Eintrag „Andere Zeit …“: Stunden und Minuten frei eingeben (z. B. 6 Stunden 13 Minuten), das Fenster zeigt gleich an, um welche Uhrzeit es so weit ist. Die zuletzt eingegebene Zeit wird gemerkt.
 

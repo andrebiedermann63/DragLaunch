@@ -10,7 +10,7 @@ namespace DragLaunch
     /// <summary>Programmversion: nur ganze Zahlen, angezeigt als 01, 02, 03 ...</summary>
     public static class AppInfo
     {
-        public const int Version = 37;
+        public const int Version = 38;
         public static string VersionText => L.F("about.version", Version.ToString("00"));
     }
 
@@ -42,7 +42,7 @@ namespace DragLaunch
         public AboutWindow()
         {
             Title = L.T("about.title");
-            Width = 420;
+            Width = 480;
             SizeToContent = SizeToContent.Height;
             ResizeMode = ResizeMode.NoResize;
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
@@ -74,12 +74,19 @@ namespace DragLaunch
             sp.Children.Add(new TextBox { Text = ConfigStore.AppDir, IsReadOnly = true, BorderThickness = new Thickness(0), Background = Brushes.Transparent });
             sp.Children.Add(new TextBlock { Text = L.T("about.settings"), Foreground = Brushes.Gray, Margin = new Thickness(0, 6, 0, 0) });
             sp.Children.Add(new TextBox { Text = ConfigStore.IniPath, IsReadOnly = true, BorderThickness = new Thickness(0), Background = Brushes.Transparent });
+            sp.Children.Add(new TextBlock { Text = L.T("about.license"), Foreground = Brushes.Gray, Margin = new Thickness(0, 6, 0, 0), TextWrapping = TextWrapping.Wrap });
 
             var bFolder = new Button { Content = L.T("main.appfolder"), Padding = new Thickness(10, 3, 10, 3), Margin = new Thickness(0, 0, 8, 0) };
             bFolder.Click += (s, e) => Launcher.Open(ConfigStore.AppDir);
+            var bGit = new Button { Content = "GitHub", Padding = new Thickness(10, 3, 10, 3), Margin = new Thickness(0, 0, 8, 0), ToolTip = UpdateCheck.RepoUrl };
+            bGit.Click += (s, e) => Launcher.Open(UpdateCheck.RepoUrl);
+            var bUpd = new Button { Content = L.T("main.update"), Padding = new Thickness(10, 3, 10, 3), Margin = new Thickness(0, 0, 8, 0) };
+            bUpd.Click += (s, e) => UpdateCheck.CheckManual(this);
             var bOk = new Button { Content = L.T("ok"), Width = 90, IsDefault = true, IsCancel = true };
             bOk.Click += (s, e) => Close();
             var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 18, 0, 0) };
+            buttons.Children.Add(bGit);
+            buttons.Children.Add(bUpd);
             buttons.Children.Add(bFolder);
             buttons.Children.Add(bOk);
             sp.Children.Add(buttons);

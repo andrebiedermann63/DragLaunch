@@ -18,7 +18,8 @@ Update:
   Einstellungen (DragLaunch.ini), Backups und eigene Icons sind nicht in der ZIP und bleiben erhalten.
 
 Lizenz: frei fuer nicht-kommerzielle Nutzung (PolyForm Noncommercial 1.0.0, siehe LICENSE.txt).
-Quellcode und Anleitung: siehe GitHub-Seite des Projekts.
+Quellcode, Anleitung und neue Versionen: https://github.com/andrebiedermann63/DragLaunch
+Nach neuen Versionen suchen: Menue -> "Nach neuer Version suchen..."
 
 
 ENGLISH
@@ -38,4 +39,5 @@ Update:
   Settings (DragLaunch.ini), backups and custom icons are not in the ZIP and are kept.
 
 License: free for non-commercial use (PolyForm Noncommercial 1.0.0, see LICENSE.txt).
-Source code and guide: see the project's GitHub page.
+Source code, instructions and new versions: https://github.com/andrebiedermann63/DragLaunch
+Check for new versions: menu -> "Check for new version..."

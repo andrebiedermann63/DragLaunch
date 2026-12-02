@@ -152,6 +152,7 @@ namespace DragLaunch
             Check(L.T("s.backafterlaunch"), () => S.BackAfterLaunch, v => S.BackAfterLaunch = v);
             Check(L.T("s.confirmpower"), () => S.ConfirmPower, v => S.ConfirmPower = v);
             Check(L.T("s.showrunning"), () => S.ShowRunning, v => S.ShowRunning = v);
+            Check(L.T("s.updatecheck"), () => S.UpdateCheck, v => S.UpdateCheck = v);
 
             Header(L.T("s.folders"));
             Choice(L.T("s.folderclick"), new[] { L.T("props.fmlist"), L.T("folder.open") },

@@ -216,6 +216,8 @@ namespace DragLaunch
             }
 
             if (admin ?? it.RunAsAdmin) psi.Verb = "runas";
+            if (it.Show == ShowMode.Minimized) psi.WindowStyle = ProcessWindowStyle.Minimized;
+            else if (it.Show == ShowMode.Maximized) psi.WindowStyle = ProcessWindowStyle.Maximized;
             Run(psi, p);
         }
 

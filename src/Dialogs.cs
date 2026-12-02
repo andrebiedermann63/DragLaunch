@@ -171,6 +171,7 @@ namespace DragLaunch
         private readonly CheckBox _admin;
         private readonly ComboBox _folderMode;
         private readonly ComboBox _confirm;
+        private readonly ComboBox _show;
         private readonly Grid _grid = new Grid();
 
         public ItemPropertiesWindow(ItemData it)
@@ -222,6 +223,15 @@ namespace DragLaunch
             };
             Place(L.T("props.confirm"), _confirm);
 
+            _show = new ComboBox
+            {
+                ItemsSource = new[] { L.T("props.wnormal"), L.T("props.wmin"), L.T("props.wmax") },
+                SelectedIndex = (int)it.Show,
+                HorizontalAlignment = HorizontalAlignment.Left,
+                MinWidth = 260
+            };
+            Place(L.T("props.window"), _show);
+
             var ok = new Button { Content = L.T("ok"), Width = 90, IsDefault = true, Margin = new Thickness(0, 0, 8, 0) };
             var cancel = new Button { Content = L.T("cancel"), Width = 90, IsCancel = true };
             ok.Click += (s, e) => Commit();
@@ -264,6 +274,7 @@ namespace DragLaunch
             _it.RunAsAdmin = _admin.IsChecked == true;
             _it.FolderMode = (FolderMode)Math.Max(0, _folderMode.SelectedIndex);
             _it.Confirm = (ConfirmMode)Math.Max(0, _confirm.SelectedIndex);
+            _it.Show = (ShowMode)Math.Max(0, _show.SelectedIndex);
             DialogResult = true;
         }
 

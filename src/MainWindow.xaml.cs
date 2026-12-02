@@ -173,6 +173,7 @@ namespace DragLaunch
             IconLoader.Init(Dispatcher);
             StartNetRetry();
             StartSmartTimer();
+            if (S.UpdateCheck) UpdateCheck.CheckSilent(this);   // still im Hintergrund, meldet sich nur bei neuer Version
             RenderTabs();
             RenderItems();
             PositionLater();
@@ -2111,6 +2112,7 @@ namespace DragLaunch
             cm.Items.Add(auto);
             cm.Items.Add(MI(L.T("main.appfolder"), () => Launcher.Open(ConfigStore.AppDir)));
             cm.Items.Add(new Separator());
+            cm.Items.Add(MI(L.T("main.update"), () => UpdateCheck.CheckManual(this)));
             cm.Items.Add(MI(L.T("main.about"), () => new AboutWindow { Owner = this }.ShowDialog()));
             cm.Items.Add(MI(L.T("main.exit"), Close));
 

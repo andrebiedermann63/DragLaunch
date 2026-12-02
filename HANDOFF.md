@@ -1,6 +1,6 @@
 # DragLaunch – Übergabe (HANDOFF)
 
-**Stand:** Version 37 · 01.12.2026
+**Stand:** Version 38 · 01.12.2026
 **Zweck:** Damit ein neuer Chat ohne Vorgeschichte nahtlos weiterarbeiten kann. Bei **jeder** neuen Version aktualisieren.
 
 ---
@@ -119,6 +119,7 @@ DragLaunch/
     EdgePreview.cs     Anzeige der Randzonen am Bildschirm, solange die Einstellungen offen sind
     SystemIcons\       Mitgelieferte Icons (Herunterfahren, Neu starten), werden nach App\SystemIcons kopiert
     DragGhost.cs       Schwebendes Kachel-Abbild beim Ziehen ausserhalb des Fensters
+    UpdateCheck.cs     Prüfung auf neue Version (GitHub-API releases/latest, Tag vNN), Ergebnisfenster
     SmartTiles.cs      Schlaue Kacheln: Papierkorb, Konsolen im Explorer-Ordner, Läuft-Erkennung, Zeit-Herunterfahren
     WindowsTools.cs    Listen für „Windows-Funktion hinzufügen“ (statisch, MMC, Steam, AppsFolder) + Fenster
     About.cs           AppInfo.Version (ganzzahlig), UiScale (Dialog-Vergrösserung), AboutWindow
@@ -169,6 +170,8 @@ EdgePauseApps=VPinballX_GL64, VPinballX64
 ShowRunning=1        ; laufende Programme mit Punkt markieren
 PowerTimer=          ; geplantes Herunterfahren/Neustarten (s|r + Zeitpunkt), leer = keins
 PowerTimerLast=60    ; zuletzt eingegebene eigene Zeit in Minuten
+UpdateCheck=0        ; 1 = beim Start (nach 15 s) auf GitHub nach neuer Version suchen
+UpdateSeen=0         ; zuletzt gemeldete neue Version, damit jede nur einmal gemeldet wird
 StartTab=            ; Tab nach dem Start (Name), leer = zuletzt verwendeter
 ConfirmPower=1       ; vor Herunterfahren/Neustart/Abmelden usw. nachfragen
 BackupFolder=        ; leer = App\Backup; sonst eigener Ordner (%Variablen%, relativ = ab App-Ordner)
@@ -197,6 +200,8 @@ Item1.Row=0          ; Kachel-Zeile, 0-basiert
 Item1.RunAsAdmin=1   ; optional
 Item1.FolderClick=Menu|Open   ; optional, sonst globaler Standard
 Item1.Color=#204060  ; optional, Kachelfarbe
+Item1.Confirm=Ask|Never     ; optional, Rückfrage vor dem Start
+Item1.Window=Minimized|Maximized   ; optional, Fensterart beim Start (ProcessStartInfo.WindowStyle)
 ; je Tab zusätzlich optional: Color=#RRGGBB (Tabfarbe)
 ```
 
@@ -304,6 +309,7 @@ Migrationen in `ConfigStore.Load()`:
 | 35 | Hinweis beim Ziehen in der Schriftgrösse der Kacheln (`FontSize`); Rechtsklick „Bearbeiten“ für Skripte (.bat .cmd .ps1 .vbs .reg; Windows-Verb „edit“, sonst Notepad) |
 | 36 | Zeitgesteuertes Herunterfahren/Neustarten wieder entfernt (gehört nicht zum Launcher-Zweck; dafür gibt es eigene Tools). `PowerTimer` wird nicht mehr gelesen/geschrieben, Timer der schlauen Kacheln läuft nur noch alle 3 s |
 | 37 | Zeitgesteuertes Herunterfahren/Neustarten wieder drin (Stand v35) plus „Andere Zeit …“: `TimeInputBox` in Dialogs.cs (Stunden 0–99, Minuten 0–59, Mausrad zählt, zeigt Endzeit an), letzte eigene Zeit in `PowerTimerLast` (Minuten) |
+| 38 | Fensterart pro Kachel (`ItemData.Show` = Normal/Minimized/Maximized, INI `ItemN.Window`, im Eigenschaften-Dialog „Fenster“, wirkt über `ProcessStartInfo.WindowStyle`; Windows-Terminal als Standardkonsole kann „Minimiert“ ignorieren). Update-Prüfung `UpdateCheck.cs`: `https://api.github.com/repos/andrebiedermann63/DragLaunch/releases/latest`, Zahl aus `tag_name` mit `AppInfo.Version` verglichen, Fenster mit Release-Text und „Download-Seite öffnen“ (lädt nichts selbst); Hauptmenü und Info-Fenster; Einstellung `UpdateCheck` (Standard aus) prüft 15 s nach dem Start still und meldet jede Version nur einmal (`UpdateSeen`). Info-Fenster: GitHub-Knopf und Lizenzzeile |
 
 ## 8. Offene Ideen / Backlog (nicht beauftragt, nur angeboten)
 

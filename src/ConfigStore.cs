@@ -89,6 +89,8 @@ namespace DragLaunch
             s.StartTab = S(g, "StartTab", s.StartTab);
             s.ShowRunning = B(g, "ShowRunning", s.ShowRunning);
             s.PowerTimer = S(g, "PowerTimer", s.PowerTimer);
+            s.UpdateCheck = B(g, "UpdateCheck", s.UpdateCheck);
+            s.UpdateSeen = I(g, "UpdateSeen", s.UpdateSeen, 0, 9999);
             s.PowerTimerLast = I(g, "PowerTimerLast", s.PowerTimerLast, 1, 99 * 60 + 59);
             s.Sound = S(g, "Sound", s.Sound);
             // Version 23: die drei alten Sounds wurden durch 01_Tick … 12_Tick ersetzt. Fehlt der gewählte alte Sound, den ersten neuen nehmen.
@@ -141,6 +143,10 @@ namespace DragLaunch
                     it.Confirm = cf.Equals("Ask", StringComparison.OrdinalIgnoreCase) ? ConfirmMode.Ask
                                : cf.Equals("Never", StringComparison.OrdinalIgnoreCase) ? ConfirmMode.Never
                                : ConfirmMode.Default;
+                    string sw = S(ts, p + "Window", "");
+                    it.Show = sw.StartsWith("Min", StringComparison.OrdinalIgnoreCase) ? ShowMode.Minimized
+                            : sw.StartsWith("Max", StringComparison.OrdinalIgnoreCase) ? ShowMode.Maximized
+                            : ShowMode.Normal;
                     tab.Items.Add(it);
                 }
                 Tabs.Add(tab);
@@ -280,6 +286,8 @@ namespace DragLaunch
             W(sb, "ShowRunning", s.ShowRunning);
             W(sb, "PowerTimer", s.PowerTimer);
             W(sb, "PowerTimerLast", s.PowerTimerLast);
+            W(sb, "UpdateCheck", s.UpdateCheck);
+            W(sb, "UpdateSeen", s.UpdateSeen);
             W(sb, "Sound", s.Sound);
             W(sb, "ContextFontSize", s.ContextFontSize);
             WriteEdge(sb, "Bottom", s.Bottom);
@@ -318,6 +326,7 @@ namespace DragLaunch
                     if (it.FolderMode != FolderMode.Default) W(sb, p + "FolderClick", it.FolderMode.ToString());
                     if (!string.IsNullOrEmpty(it.TileColor)) W(sb, p + "Color", it.TileColor);
                     if (it.Confirm != ConfirmMode.Default) W(sb, p + "Confirm", it.Confirm.ToString());
+                    if (it.Show != ShowMode.Normal) W(sb, p + "Window", it.Show.ToString());
                 }
                 sb.AppendLine();
             }
