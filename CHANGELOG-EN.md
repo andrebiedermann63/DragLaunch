@@ -2,6 +2,9 @@
 
 Newest version first. As of 1 Dec 2026
 
+## Version 43
+- All buttons in the About window are visible again; the “GitHub” button used to be cut off on the left.
+
 ## Version 42
 - Programs whose icon Windows cannot read (e.g. EventGhost) now show their real icon at full size instead of a small framed one. DragLaunch reads the icon from the program file itself in that case.
 

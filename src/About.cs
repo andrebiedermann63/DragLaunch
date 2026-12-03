@@ -10,7 +10,7 @@ namespace DragLaunch
     /// <summary>Programmversion: nur ganze Zahlen, angezeigt als 01, 02, 03 ...</summary>
     public static class AppInfo
     {
-        public const int Version = 42;
+        public const int Version = 43;
         public static string VersionText => L.F("about.version", Version.ToString("00"));
     }
 
@@ -84,12 +84,16 @@ namespace DragLaunch
             bUpd.Click += (s, e) => UpdateCheck.CheckManual(this);
             var bOk = new Button { Content = L.T("ok"), Width = 90, IsDefault = true, IsCancel = true };
             bOk.Click += (s, e) => Close();
-            var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 18, 0, 0) };
-            buttons.Children.Add(bGit);
-            buttons.Children.Add(bUpd);
-            buttons.Children.Add(bFolder);
-            buttons.Children.Add(bOk);
-            sp.Children.Add(buttons);
+            // Zwei Reihen: Links/Werkzeuge (brechen bei Bedarf um, damit nie ein Knopf abgeschnitten wird), darunter OK
+            foreach (var b in new[] { bGit, bUpd, bFolder }) b.Margin = new Thickness(0, 0, 8, 8);
+            var tools = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 18, 0, 0) };
+            tools.Children.Add(bGit);
+            tools.Children.Add(bUpd);
+            tools.Children.Add(bFolder);
+            sp.Children.Add(tools);
+            var okRow = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 6, 0, 0) };
+            okRow.Children.Add(bOk);
+            sp.Children.Add(okRow);
 
             Content = sp;
             UiScale.Apply(this);

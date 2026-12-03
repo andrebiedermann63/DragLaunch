@@ -1,6 +1,9 @@
 # DragLaunch – Versionshistorie
 
-Neueste Version zuoberst. Stand: 01.12.2026
+Neueste Version zuoberst. Stand: 03.12.2026
+
+## Version 43
+- Im Info-Fenster sind wieder alle Knöpfe sichtbar; vorher wurde der Knopf „GitHub“ links abgeschnitten.
 
 ## Version 42
 - Programme, deren Icon Windows nicht lesen kann (z. B. EventGhost), zeigen jetzt ihr echtes Icon in voller Grösse statt eines kleinen Icons mit Rahmen. DragLaunch liest das Icon in diesem Fall selbst aus der Programmdatei.
