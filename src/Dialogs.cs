@@ -203,6 +203,7 @@ namespace DragLaunch
             Hint(L.T("props.iconhint"));
 
             _admin = new CheckBox { Content = L.T("item.runadmin"), IsChecked = it.RunAsAdmin };
+            SettingsWindow.SetTip(_admin, L.T("item.runadmin"), null);
             Place(null, _admin);
 
             _folderMode = new ComboBox
@@ -296,6 +297,8 @@ namespace DragLaunch
                 var tb = new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 4, 8, 4) };
                 Grid.SetRow(tb, r);
                 _grid.Children.Add(tb);
+                SettingsWindow.SetTip(tb, label, "props.");
+                SettingsWindow.SetTip(control, label, "props.");
             }
             control.Margin = new Thickness(0, 4, 0, 4);
             Grid.SetRow(control, r);

@@ -30,6 +30,43 @@ namespace DragLaunch
             return key;
         }
 
+        private static Dictionary<string, List<(string Key, string Tip)>> _tips;   // angezeigter Text -> Tooltips (nach Sprachwechsel neu)
+
+        /// <summary>
+        /// Tooltip zu einem angezeigten Text: sucht den Schlüssel mit diesem Text und liefert "&lt;Schlüssel&gt;.tip", sonst null.
+        /// So bekommt jedes Menü, jede Einstellung und jedes Feld seinen Tooltip allein über die Sprachtabelle.
+        /// prefix (z. B. "s." für Einstellungen, "props." für Eigenschaften) bevorzugt den passenden Schlüssel,
+        /// wenn derselbe Text an mehreren Stellen mit anderer Bedeutung vorkommt.
+        /// </summary>
+        public static string TipFor(string shownText, string prefix = null)
+        {
+            if (string.IsNullOrEmpty(shownText)) return null;
+            if (_tips == null)
+            {
+                var d = new Dictionary<string, List<(string, string)>>();
+                foreach (var r in Raw)
+                {
+                    if (r.Key.EndsWith(".tip", StringComparison.Ordinal)) continue;
+                    string tipKey = r.Key + ".tip";
+                    if (!De.ContainsKey(tipKey)) continue;
+                    string text = T(r.Key);
+                    if (!d.TryGetValue(text, out var list)) d[text] = list = new List<(string, string)>();
+                    list.Add((r.Key, T(tipKey)));
+                }
+                _tips = d;
+            }
+            if (!_tips.TryGetValue(shownText, out var found)) return null;
+            if (prefix != null)
+            {
+                foreach (var (key, tip) in found) if (key.StartsWith(prefix, StringComparison.Ordinal)) return tip;
+                // derselbe Text gehört in diesem Bereich zu einem Schlüssel ohne Tooltip: lieber keinen als einen falschen
+                foreach (var r in Raw)
+                    if (r.Key.StartsWith(prefix, StringComparison.Ordinal) && !r.Key.EndsWith(".tip", StringComparison.Ordinal) && T(r.Key) == shownText)
+                        return null;
+            }
+            return found[0].Tip;
+        }
+
         public static string F(string key, params object[] args)
         {
             try { return string.Format(T(key), args); }
@@ -61,6 +98,7 @@ namespace DragLaunch
                      : name.Equals("Deutsch", StringComparison.OrdinalIgnoreCase) ? De
                      : En;   // unbekannte Sprache: fehlende Texte lieber englisch
             _file = Read(Path.Combine(Folder, name + ".ini"));
+            _tips = null;
         }
 
         /// <summary>Deutsch.ini / English.ini anlegen bzw. um neue Einträge ergänzen.</summary>
@@ -75,37 +113,79 @@ namespace DragLaunch
             catch { /* App-Ordner schreibgeschützt: dann eben nur eingebaute Texte */ }
         }
 
+        /// <summary>
+        /// Schlüssel, deren eingebauter Text sich geändert hat, bevor die Sprachdateien den Abschnitt [Original] kannten.
+        /// Bei solchen alten Dateien wird für diese Schlüssel der neue Text übernommen.
+        /// </summary>
+        private static readonly HashSet<string> ChangedBeforeOriginal = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "main.resolveapps"
+        };
+
+        /// <summary>
+        /// Sprachdatei schreiben bzw. nachführen. [Strings] = verwendete Texte, [Original] = eingebauter Text beim letzten Schreiben.
+        /// Neuer Schlüssel -> eingebauter Text. Eingebauter Text geändert und Datei-Text noch unverändert -> neuer Text.
+        /// Selbst angepasste Texte bleiben erhalten.
+        /// </summary>
         private static void Merge(string name, Dictionary<string, string> builtin, string header)
         {
             string path = Path.Combine(Folder, name + ".ini");
-            Dictionary<string, string> existing = File.Exists(path) ? Read(path) : new Dictionary<string, string>();
-            if (File.Exists(path) && builtin.Keys.All(existing.ContainsKey)) return;
+            bool exists = File.Exists(path);
+            var existing = exists ? Read(path, "Strings") : new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            var original = exists ? Read(path, "Original") : new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            bool hadOriginal = original.Count > 0;
+
+            bool changed = !exists || !hadOriginal;
+            var result = new List<KeyValuePair<string, string>>();
+            foreach (var kv in Texts)
+            {
+                string bi = builtin[kv.Key];
+                string val;
+                if (!existing.TryGetValue(kv.Key, out string cur)) { val = bi; changed = true; }
+                else if (hadOriginal && original.TryGetValue(kv.Key, out string orig))
+                {
+                    // nur übernehmen, wenn der Benutzer den Text nicht selbst geändert hat
+                    if (orig != bi && cur == orig) { val = bi; changed = true; } else val = cur;
+                    if (orig != bi) changed = true;
+                }
+                else if (!hadOriginal && ChangedBeforeOriginal.Contains(kv.Key) && cur != bi) { val = bi; changed = true; }
+                else val = cur;
+                result.Add(new KeyValuePair<string, string>(kv.Key, val));
+            }
+            if (!changed) return;
 
             var sb = new StringBuilder();
             sb.AppendLine(header);
             sb.AppendLine("; Zeilenumbruch / line break: \\n   Platzhalter / placeholders: {0}, {1}");
+            sb.AppendLine("; Eigene Texte in [Strings] ändern. [Original] nicht ändern: daran erkennt DragLaunch, welche Texte du angepasst hast.");
+            sb.AppendLine("; Edit your own texts in [Strings]. Do not edit [Original]: it tells DragLaunch which texts you changed.");
             sb.AppendLine("[Strings]");
-            foreach (var kv in Texts)
-            {
-                string val = existing.TryGetValue(kv.Key, out string v) ? v : builtin[kv.Key];
-                sb.Append(kv.Key).Append('=').AppendLine(Escape(val));
-            }
+            foreach (var kv in result) sb.Append(kv.Key).Append('=').AppendLine(Escape(kv.Value));
             // Eigene Zusatzschlüssel nicht verlieren
             foreach (var kv in existing.Where(k => !builtin.ContainsKey(k.Key)))
                 sb.Append(kv.Key).Append('=').AppendLine(Escape(kv.Value));
+            sb.AppendLine();
+            sb.AppendLine("[Original]");
+            foreach (var kv in Texts) sb.Append(kv.Key).Append('=').AppendLine(Escape(builtin[kv.Key]));
             File.WriteAllText(path, sb.ToString(), new UTF8Encoding(true));
         }
 
-        private static Dictionary<string, string> Read(string path)
+        private static Dictionary<string, string> Read(string path) => Read(path, "Strings");
+
+        /// <summary>Einen Abschnitt lesen. Zeilen vor dem ersten Abschnitt zählen zu [Strings] (alte Dateien).</summary>
+        private static Dictionary<string, string> Read(string path, string section)
         {
             var d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             try
             {
                 if (!File.Exists(path)) return d;
+                string cur = "Strings";
                 foreach (string raw in File.ReadAllLines(path, Encoding.UTF8))
                 {
                     string line = raw.TrimEnd();
-                    if (line.Length == 0 || line.StartsWith(";") || line.StartsWith("#") || line.StartsWith("[")) continue;
+                    if (line.StartsWith("[") && line.EndsWith("]")) { cur = line.Substring(1, line.Length - 2).Trim(); continue; }
+                    if (line.Length == 0 || line.StartsWith(";") || line.StartsWith("#")) continue;
+                    if (!cur.Equals(section, StringComparison.OrdinalIgnoreCase)) continue;
                     int eq = line.IndexOf('=');
                     if (eq <= 0) continue;
                     d[line.Substring(0, eq).Trim()] = Unescape(line.Substring(eq + 1));
@@ -179,9 +259,91 @@ namespace DragLaunch
             ("main.autostartfail", "Autostart konnte nicht geändert werden:\n{0}", "Autostart could not be changed:\n{0}"),
             ("main.appfolder", "App-Ordner öffnen", "Open app folder"),
             ("main.about", "Über DragLaunch…", "About DragLaunch…"),
-            ("main.resolveapps", "Startmenü-Adressen in Programmpfade umwandeln", "Convert Start menu addresses to program paths"),
+            ("main.resolveapps", "Startmenü-Kacheln auf echte Programmpfade umstellen…", "Switch Start menu tiles to real program paths…"),
             ("resolve.done", "{0} Kacheln umgewandelt (Backup angelegt)", "{0} tiles converted (backup created)"),
             ("resolve.none", "Keine Startmenü-Adressen zum Umwandeln gefunden", "No Start menu addresses to convert"),
+            ("main.help", "Hilfe… (F1)", "Help… (F1)"),
+            ("main.help.tip", "Ausführliche Hilfe zu allen Funktionen, mit Suche. F1 in einem Fenster öffnet gleich das passende Kapitel.", "Detailed help on all features, with search. F1 in a window opens the matching chapter right away."),
+            ("help.title", "DragLaunch – Hilfe", "DragLaunch – Help"),
+            ("help.search", "Suchen:", "Search:"),
+            ("help.nohits", "Kein Kapitel enthält alle Suchbegriffe.", "No chapter contains all search terms."),
+            ("help.missing", "Die Hilfedatei wurde nicht gefunden:\n{0}\n\nDie Hilfe ist auch auf GitHub lesbar:", "The help file was not found:\n{0}\n\nThe help can also be read on GitHub:"),
+            // ---- Tooltips: "<Schlüssel>.tip" gehört zum Text "<Schlüssel>" (L.TipFor) ----
+            ("main.settings.tip", "Alle Einstellungen: Aussehen, Position, Einblenden am Bildschirmrand, Farben, Sounds, Backups. Änderungen wirken sofort.", "All settings: appearance, position, showing at the screen edge, colours, sounds, backups. Changes apply immediately."),
+            ("main.wintools.tip", "Liste mit fertigen Einträgen: Windows-Einstellungen, Werkzeuge, Ordner, Energie-Funktionen, eingebaute Helfer und Store-Apps. Einträge auswählen und «Hinzufügen» klicken oder doppelklicken.", "List of ready-made entries: Windows settings, tools, folders, power functions, built-in helpers and Store apps. Select entries and click «Add», or double-click."),
+            ("main.newtab.tip", "Legt einen neuen, leeren Tab an.", "Creates a new, empty tab."),
+            ("main.compact.tip", "Schiebt die Icons im aktuellen Tab nach links oben zusammen, so dass keine leeren Kacheln dazwischen bleiben.", "Moves the icons in the current tab to the top left so there are no empty tiles between them."),
+            ("main.lock.tip", "Verhindert, dass das Fenster versehentlich verschoben wird.", "Prevents the window from being moved by accident."),
+            ("main.backup.tip", "Speichert die Einstellungen und alle eigenen Icons in einen Backup-Ordner mit Datum. Den Speicherort legst du in den Einstellungen fest.", "Saves the settings and all custom icons into a dated backup folder. You choose the location in the settings."),
+            ("main.restore.tip", "Zeigt die vorhandenen Backups an und stellt ein gewähltes wieder her.", "Shows the existing backups and restores the one you choose."),
+            ("main.resolveapps.tip", "Kacheln, die du aus dem Startmenü gezogen hast, zeigen oft auf eine lange «shell:AppsFolder»-Adresse. Das stellt sie auf den echten Programmpfad um, damit «Als Administrator», der Punkt für laufende Programme und das Öffnen von Dateien zuverlässig funktionieren. Vorher wird ein Backup angelegt. Store-Apps, Steam und Webseiten bleiben unverändert.", "Tiles dragged from the Start menu often point to a long «shell:AppsFolder» address. This switches them to the real program path so «Run as administrator», the running dot and opening files work reliably. A backup is created first. Store apps, Steam and websites stay unchanged."),
+            ("main.autostart.tip", "Startet DragLaunch automatisch, wenn du dich bei Windows anmeldest.", "Starts DragLaunch automatically when you sign in to Windows."),
+            ("main.appfolder.tip", "Öffnet den Ordner mit DragLaunch, der Einstellungsdatei DragLaunch.ini, den Icons und der Log-Datei.", "Opens the folder with DragLaunch, the settings file DragLaunch.ini, the icons and the log file."),
+            ("main.update.tip", "Fragt bei GitHub nach, ob es eine neuere Version gibt, und zeigt, was neu ist. Heruntergeladen wird nichts automatisch.", "Asks GitHub whether there is a newer version and shows what is new. Nothing is downloaded automatically."),
+            ("main.about.tip", "Version, Lizenz, Speicherorte und Link zur GitHub-Seite.", "Version, licence, storage locations and link to the GitHub page."),
+            ("main.toback.tip", "Schickt das Fenster hinter alle anderen Fenster. Taste: Esc.", "Sends the window behind all other windows. Key: Esc."),
+            ("main.exit.tip", "Beendet DragLaunch ganz.", "Quits DragLaunch completely."),
+            ("item.open.tip", "Startet das Programm bzw. öffnet die Datei, den Ordner oder die Webseite.", "Starts the program or opens the file, folder or website."),
+            ("item.runadmin.tip", "Startet mit Administratorrechten (Windows fragt nach). Nötig für Werkzeuge, die Systemeinstellungen ändern.", "Starts with administrator rights (Windows asks first). Needed for tools that change system settings."),
+            ("item.location.tip", "Öffnet den Ordner, in dem die Datei liegt, und markiert sie dort.", "Opens the folder containing the file and selects it there."),
+            ("item.properties.tip", "Beschriftung, Pfad, Argumente, Arbeitsordner, eigenes Icon und weitere Optionen dieser Kachel.", "Label, path, arguments, working folder, custom icon and further options of this tile."),
+            ("item.remove.tip", "Entfernt die Kachel aus DragLaunch. Das Programm bzw. die Datei selbst bleibt unverändert.", "Removes the tile from DragLaunch. The program or file itself stays unchanged."),
+            ("item.favicon.tip", "Holt das Symbol der Webseite neu, z. B. wenn es sich geändert hat.", "Fetches the website's icon again, e.g. if it has changed."),
+            ("item.color.tip", "Färbt den Hintergrund dieser Kachel, z. B. um Gruppen zu bilden.", "Colours the background of this tile, e.g. to form groups."),
+            ("item.colorremove.tip", "Entfernt die eigene Kachelfarbe wieder.", "Removes the custom tile colour again."),
+            ("item.edit.tip", "Öffnet das Skript zum Bearbeiten (normalerweise im Editor), statt es auszuführen.", "Opens the script for editing (usually in Notepad) instead of running it."),
+            ("item.showlist.tip", "Zeigt den Inhalt dieses Ordners als Liste zum direkten Öffnen.", "Shows the contents of this folder as a list for opening directly."),
+            ("rb.empty.tip", "Leert den Papierkorb endgültig.", "Empties the Recycle Bin permanently."),
+            ("pw.timed.tip", "Herunterfahren bzw. Neustart nach einer gewählten Zeit. Die Restzeit steht auf der Kachel und lässt sich jederzeit abbrechen.", "Shut down or restart after a chosen time. The time left is shown on the tile and can be cancelled at any time."),
+            ("pw.custom.tip", "Stunden und Minuten frei eingeben.", "Enter any hours and minutes."),
+            ("tab.rename.tip", "Gibt dem Tab einen neuen Namen.", "Gives the tab a new name."),
+            ("tab.newright.tip", "Legt einen neuen Tab rechts neben diesem an.", "Creates a new tab to the right of this one."),
+            ("tab.left.tip", "Verschiebt den Tab eine Stelle nach links. Tabs lassen sich auch mit der Maus ziehen.", "Moves the tab one place to the left. Tabs can also be dragged with the mouse."),
+            ("tab.right.tip", "Verschiebt den Tab eine Stelle nach rechts. Tabs lassen sich auch mit der Maus ziehen.", "Moves the tab one place to the right. Tabs can also be dragged with the mouse."),
+            ("tab.delete.tip", "Löscht den Tab mit allen Kacheln darin (mit Rückfrage, wenn er nicht leer ist).", "Deletes the tab with all its tiles (asks first if it is not empty)."),
+            ("tab.color.tip", "Eigene Farbe für diesen Tab.", "Custom colour for this tab."),
+            ("sel.startall.tip", "Startet bzw. öffnet alle ausgewählten Kacheln nacheinander.", "Starts or opens all selected tiles one after another."),
+            ("sel.remove.tip", "Entfernt alle ausgewählten Kacheln.", "Removes all selected tiles."),
+            ("sel.clear.tip", "Hebt die Auswahl auf. Taste: Esc.", "Clears the selection. Key: Esc."),
+            ("s.language.tip", "Sprache der Oberfläche. Weitere Sprachen: eigene .ini-Datei in den Ordner «Languages» legen.", "Interface language. More languages: put your own .ini file into the «Languages» folder."),
+            ("s.fontsize.tip", "Schriftgrösse der Beschriftung unter den Icons.", "Font size of the labels below the icons."),
+            ("s.tabfontsize.tip", "Schriftgrösse der Tab-Namen.", "Font size of the tab names."),
+            ("s.iconsize.tip", "Grösse der Icons auf den Kacheln.", "Size of the icons on the tiles."),
+            ("s.cellwidth.tip", "Breite einer Kachel. Die Höhe ergibt sich aus Icon und Textzeilen.", "Width of a tile. The height follows from icon and text lines."),
+            ("s.maxlines.tip", "Wie viele Zeilen Beschriftung höchstens unter einem Icon stehen. Längere Namen werden mit «…» gekürzt.", "Maximum number of label lines below an icon. Longer names are shortened with «…»."),
+            ("s.columns.tip", "Anzahl Kacheln nebeneinander.", "Number of tiles side by side."),
+            ("s.rows.tip", "Anzahl Kacheln übereinander.", "Number of tiles on top of each other."),
+            ("s.showtiles.tip", "Zeigt auch leere Kacheln als Rahmen an. Aus: nur belegte Kacheln sind sichtbar.", "Also shows empty tiles as frames. Off: only tiles in use are visible."),
+            ("s.contextfont.tip", "Schriftgrösse der Rechtsklick- und Hauptmenüs.", "Font size of the right-click and main menus."),
+            ("s.dialogscale.tip", "Vergrössert alle Dialogfenster (Schrift, Felder, Knöpfe) gemeinsam, z. B. 1.5 = 150 %.", "Enlarges all dialog windows (text, fields, buttons) together, e.g. 1.5 = 150 %."),
+            ("s.sound.tip", "Klick-Sound beim Starten, Ablegen und Tab-Wechsel.", "Click sound when launching, dropping and switching tabs."),
+            ("s.starttab.tip", "Welcher Tab nach dem Start von DragLaunch angezeigt wird.", "Which tab is shown after DragLaunch starts."),
+            ("s.offsetleft.tip", "Abstand des Fensters vom linken Bildschirmrand in Pixeln.", "Distance of the window from the left screen edge in pixels."),
+            ("s.offsetbottom.tip", "Abstand des Fensters vom unteren Rand in Pixeln.", "Distance of the window from the bottom edge in pixels."),
+            ("s.measured.tip", "Ob der Abstand ab dem Bildschirmrand oder ab der Taskleiste gemessen wird.", "Whether the distance is measured from the screen edge or from the taskbar."),
+            ("s.lock.tip", "Verhindert, dass das Fenster versehentlich verschoben wird.", "Prevents the window from being moved by accident."),
+            ("s.taskbar.tip", "Zeigt DragLaunch zusätzlich als Knopf in der Taskleiste.", "Also shows DragLaunch as a button on the taskbar."),
+            ("s.delay.tip", "Wie lange die Maus am Rand bleiben muss, bis DragLaunch erscheint. Verhindert versehentliches Einblenden.", "How long the mouse must stay at the edge before DragLaunch appears. Prevents showing it by accident."),
+            ("s.edgewidth.tip", "Wie breit der empfindliche Streifen am Bildschirmrand ist, in Pixeln.", "How wide the sensitive strip at the screen edge is, in pixels."),
+            ("s.focus.tip", "DragLaunch übernimmt beim Einblenden die Tastatur, z. B. für Esc. Aus: das bisherige Fenster behält die Tastatur.", "DragLaunch takes the keyboard when shown, e.g. for Esc. Off: the previous window keeps the keyboard."),
+            ("s.fullscreen.tip", "Blendet DragLaunch nicht ein, solange ein Spiel oder Video im Vollbild läuft.", "Does not show DragLaunch while a game or video runs in full screen."),
+            ("s.pauseapps.tip", "Solange eines dieser Programme läuft, reagiert der Bildschirmrand nicht.", "While one of these programs is running, the screen edge does not react."),
+            ("s.backafterlaunch.tip", "Schickt DragLaunch nach dem Starten eines Programms hinter die anderen Fenster.", "Sends DragLaunch behind the other windows after launching a program."),
+            ("s.confirmpower.tip", "Fragt vor Herunterfahren, Neustart, Abmelden, Ruhezustand und Energiesparen nach. Pro Kachel einstellbar in den Eigenschaften.", "Asks before shutting down, restarting, signing out, hibernating and sleeping. Adjustable per tile in the properties."),
+            ("s.showrunning.tip", "Ein kleiner Punkt unter der Kachel zeigt, dass das Programm gerade läuft.", "A small dot below the tile shows that the program is currently running."),
+            ("s.updatecheck.tip", "Prüft 15 Sekunden nach dem Start still bei GitHub, ob es eine neue Version gibt, und meldet jede Version nur einmal.", "Checks GitHub quietly 15 seconds after start for a new version and reports each version only once."),
+            ("s.folderclick.tip", "Was ein Klick auf eine Ordner-Kachel tut: Ordner im Explorer öffnen oder Inhalt als Liste zeigen. Pro Kachel änderbar.", "What a click on a folder tile does: open the folder in Explorer or show its contents as a list. Changeable per tile."),
+            ("s.menufont.tip", "Schriftgrösse der Ordnerliste.", "Font size of the folder list."),
+            ("s.menuicon.tip", "Icongrösse in der Ordnerliste.", "Icon size in the folder list."),
+            ("s.backupfolder.tip", "Ordner für die Backups. Leer = Standard neben DragLaunch. Ein Ordner, der ohnehin gesichert wird, ist sicherer.", "Folder for the backups. Empty = default next to DragLaunch. A folder that is backed up anyway is safer."),
+            ("props.label.tip", "Text unter dem Icon. Leer lassen geht auch.", "Text below the icon. Can also be left empty."),
+            ("props.path.tip", "Was gestartet wird: Programm, Datei, Ordner, Webseite oder Windows-Adresse wie ms-settings:… oder steam://…", "What is launched: program, file, folder, website or a Windows address like ms-settings:… or steam://…"),
+            ("props.args.tip", "Zusätzliche Angaben für das Programm, z. B. eine Datei zum Öffnen oder Schalter wie /min. Leer ist meist richtig.", "Extra information for the program, e.g. a file to open or switches like /min. Empty is usually right."),
+            ("props.workdir.tip", "Ordner, in dem das Programm startet. Manche Programme brauchen das, um ihre Dateien zu finden. Leer = Standard.", "Folder the program starts in. Some programs need it to find their files. Empty = default."),
+            ("props.icon.tip", "Eigenes Bild statt des Windows-Icons: .ico, .png, .exe oder «datei,nummer». Leer = Windows-Icon.", "Custom image instead of the Windows icon: .ico, .png, .exe or «file,number». Empty = Windows icon."),
+            ("props.folderclick.tip", "Nur für Ordner: Ordner im Explorer öffnen oder Inhalt als Liste zeigen.", "Folders only: open the folder in Explorer or show its contents as a list."),
+            ("props.confirm.tip", "Ob vor dem Start eine Rückfrage kommt. Standard: nur bei Herunterfahren, Neustart usw. (laut Einstellungen).", "Whether to ask before starting. Default: only for shut down, restart etc. (as set in the settings)."),
+            ("props.window.tip", "Wie das Programmfenster erscheint. «Minimiert» startet z. B. ein Skript gleich in der Taskleiste. Manche Programme halten sich nicht daran.", "How the program window appears. «Minimised» e.g. starts a script straight in the taskbar. Some programs ignore it."),
             ("main.update", "Nach neuer Version suchen…", "Check for new version…"),
             ("upd.title", "DragLaunch – Update", "DragLaunch – update"),
             ("upd.new", "Version {0} ist verfügbar (du hast {1}).", "Version {0} is available (you have {1})."),

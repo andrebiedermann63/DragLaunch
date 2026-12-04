@@ -104,6 +104,7 @@ namespace DragLaunch
             };
 
             Loaded += (s, e) => { Dbg.W("Loaded"); UpdatePosition(); _edge.Start(); StartTopmostGuard(); };
+            HelpWindow.RegisterF1();   // F1 in jedem Fenster = Hilfe beim passenden Kapitel
             // Esc = DragLaunch in den Hintergrund
             KeyDown += (s, e) =>
             {
@@ -1600,7 +1601,7 @@ namespace DragLaunch
             }
             if (SmartTiles.PowerKind(it) is char kind)
             {
-                var timed = new MenuItem { Header = L.T("pw.timed") };
+                var timed = Tip(new MenuItem { Header = L.T("pw.timed") });
                 foreach (int m in new[] { 15, 30, 60, 120, 180 })
                 {
                     int minutes = m;
@@ -2089,7 +2090,7 @@ namespace DragLaunch
             cm.Items.Add(new Separator());
 
             cm.Items.Add(MI(L.T("main.toback"), SendToBack));
-            var lockItem = new MenuItem { Header = L.T("main.lock"), IsCheckable = true, IsChecked = S.PositionLocked };
+            var lockItem = Tip(new MenuItem { Header = L.T("main.lock"), IsCheckable = true, IsChecked = S.PositionLocked });
             lockItem.Click += (s, e) => { S.PositionLocked = lockItem.IsChecked; ConfigStore.Save(); _settingsWindow?.RefreshValues(); };
             cm.Items.Add(lockItem);
             cm.Items.Add(new Separator());
@@ -2099,7 +2100,7 @@ namespace DragLaunch
             cm.Items.Add(MI(L.T("main.resolveapps"), ResolveAllStartMenuPaths));
             cm.Items.Add(new Separator());
 
-            var auto = new MenuItem { Header = L.T("main.autostart"), IsCheckable = true, IsChecked = Autostart.Exists };
+            var auto = Tip(new MenuItem { Header = L.T("main.autostart"), IsCheckable = true, IsChecked = Autostart.Exists });
             auto.Click += (s, e) =>
             {
                 try
@@ -2114,6 +2115,7 @@ namespace DragLaunch
             cm.Items.Add(auto);
             cm.Items.Add(MI(L.T("main.appfolder"), () => Launcher.Open(ConfigStore.AppDir)));
             cm.Items.Add(new Separator());
+            cm.Items.Add(MI(L.T("main.help"), () => HelpWindow.Open("start")));
             cm.Items.Add(MI(L.T("main.update"), () => UpdateCheck.CheckManual(this)));
             cm.Items.Add(MI(L.T("main.about"), () => new AboutWindow { Owner = this }.ShowDialog()));
             cm.Items.Add(MI(L.T("main.exit"), Close));
@@ -2264,7 +2266,24 @@ namespace DragLaunch
         {
             var m = new MenuItem { Header = header, IsEnabled = enabled };
             m.Click += (s, e) => action();
+            Tip(m);
             return m;
+        }
+
+        /// <summary>Tooltip aus der Sprachtabelle ("&lt;Schlüssel&gt;.tip"), falls vorhanden.</summary>
+        private static T Tip<T>(T element) where T : FrameworkElement
+        {
+            string text = element is HeaderedItemsControl h ? h.Header as string
+                        : element is ContentControl c ? c.Content as string
+                        : element is TextBlock tb ? tb.Text : null;
+            string tip = L.TipFor(text);
+            if (tip != null && element.ToolTip == null)
+            {
+                element.ToolTip = new TextBlock { Text = tip, TextWrapping = TextWrapping.Wrap, MaxWidth = 420 };
+                ToolTipService.SetShowOnDisabled(element, true);
+                ToolTipService.SetInitialShowDelay(element, 600);
+            }
+            return element;
         }
 
         private static SolidColorBrush BrushFrom(string hex, Color fallback)

@@ -236,6 +236,15 @@ namespace DragLaunch
 
         // ------------------------------------------------------------ Bausteine
 
+        /// <summary>Tooltip aus der Sprachtabelle ("&lt;Schlüssel&gt;.tip") für Beschriftung und Feld einer Zeile.</summary>
+        internal static void SetTip(FrameworkElement el, string label, string prefix = "s.")
+        {
+            string tip = L.TipFor(label, prefix);
+            if (tip == null || el.ToolTip != null) return;
+            el.ToolTip = new TextBlock { Text = tip, TextWrapping = TextWrapping.Wrap, MaxWidth = 420 };
+            ToolTipService.SetInitialShowDelay(el, 600);
+        }
+
         private void AddRow(string label, UIElement control)
         {
             _grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -245,6 +254,8 @@ namespace DragLaunch
                 var tb = new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 4, 8, 4), TextWrapping = TextWrapping.Wrap };
                 Grid.SetRow(tb, r);
                 _grid.Children.Add(tb);
+                SetTip(tb, label);
+                if (control is FrameworkElement fc) SetTip(fc, label);
             }
             if (control is FrameworkElement fe) fe.Margin = new Thickness(0, 4, 0, 4);
             Grid.SetRow(control, r);

@@ -24,6 +24,7 @@ Drag programs, folders, files, websites and Steam games into tiles, arrange them
 - **Smart tiles** – Recycle Bin shows full/empty and empties by right-click; drag cmd/PowerShell onto an Explorer window to open it there; a dot marks running programs; scheduled shut down/restart (any hours and minutes) with countdown.
 - **Network aware** – network computers, shares and drives show a globe while offline and their real icon once reachable.
 - **Portable** – everything in one INI file next to the program, with dated backups. English and German, more languages via language files.
+- **Help built in** – press F1 for a searchable help window; tooltips explain every menu entry and setting. Also readable here: [HELP-EN.md](HELP-EN.md).
 - **Built-in helpers** – restart Explorer or the Start menu, refresh the icon cache, flush DNS, turn off the display, clear the clipboard – no batch files needed.
 - **Per-tile window mode** – start a program or script normal, minimised or maximised.
 - **Update check** – main menu “Check for new version…” asks GitHub for the latest release; optional check at startup (off by default). Nothing is downloaded automatically.
@@ -59,6 +60,7 @@ Programme, Ordner, Dateien, Webseiten und Steam-Spiele in Kacheln ziehen, genau 
 - **Schlaue Kacheln** – Papierkorb zeigt voll/leer und leert per Rechtsklick; cmd/PowerShell auf ein Explorer-Fenster ziehen öffnet sie dort; ein Punkt markiert laufende Programme; zeitgesteuertes Herunterfahren/Neustarten (beliebige Stunden und Minuten) mit Restzeit.
 - **Netzwerk** – Netzwerk-Computer, Freigaben und Laufwerke zeigen offline eine Weltkugel und ihr echtes Icon, sobald sie erreichbar sind.
 - **Portabel** – alles in einer INI-Datei neben dem Programm, mit Backups. Deutsch und Englisch, weitere Sprachen über Sprachdateien.
+- **Hilfe eingebaut** – F1 öffnet eine durchsuchbare Hilfe; Tooltips erklären jeden Menüeintrag und jede Einstellung. Auch hier lesbar: [HELP-DE.md](HELP-DE.md).
 - **Eingebaute Helfer** – Explorer oder Startmenü neu starten, Icon-Cache erneuern, DNS-Cache leeren, Bildschirm aus, Zwischenablage leeren – ohne Batch-Dateien.
 - **Fensterart pro Kachel** – Programm oder Skript normal, minimiert oder maximiert starten.
 - **Update-Prüfung** – Hauptmenü „Nach neuer Version suchen…“ fragt bei GitHub die neueste Version ab; auf Wunsch auch beim Start (standardmässig aus). Heruntergeladen wird nichts automatisch.

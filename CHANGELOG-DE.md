@@ -2,6 +2,14 @@
 
 Neueste Version zuoberst. Stand: 04.12.2026
 
+## Version 47
+- **Hilfe:** Neues Hilfe-Fenster mit allen Funktionen, nach Themen geordnet und mit Suchfeld. Öffnen über Hauptmenü → «Hilfe… (F1)» oder die Taste **F1**. In den Einstellungen, den Eigenschaften einer Kachel oder den Windows-Funktionen zeigt F1 gleich das passende Kapitel. Die Hilfe funktioniert ohne Internet und ist auch auf GitHub lesbar (HELP-DE.md).
+
+## Version 46
+- **Tooltips:** Fährt man mit der Maus über einen Menüeintrag, eine Einstellung oder ein Feld in den Eigenschaften, erklärt ein kurzer Text, was es tut und wann man es braucht.
+- Der Menüeintrag zum Umwandeln von Startmenü-Kacheln heisst jetzt verständlicher «Startmenü-Kacheln auf echte Programmpfade umstellen…».
+- Geänderte Programmtexte kommen jetzt auch in schon vorhandenen Sprachdateien an. Texte, die du selbst angepasst hast, bleiben erhalten.
+
 ## Version 45
 - Neu in den Windows-Funktionen: **Datenträgerbereinigung mit Systemdateien**. Startet als Administrator und zeigt gleich alle Systemdateien an – ohne den Umweg über „Systemdateien bereinigen“.
 

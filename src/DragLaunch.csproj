@@ -9,7 +9,7 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <AssemblyName>DragLaunch</AssemblyName>
     <RootNamespace>DragLaunch</RootNamespace>
-    <Version>45.0.0</Version>
+    <Version>47.0.0</Version>
     <Product>DragLaunch</Product>
     <SatelliteResourceLanguages>de</SatelliteResourceLanguages>
     <ApplicationIcon>DragLaunch.ico</ApplicationIcon>
@@ -22,4 +22,9 @@
     <None Update="SystemIcons\*.ico" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Hilfe: liegt im Projektstamm (auf GitHub lesbar) und wird neben die EXE kopiert -->
+    <None Include="..\HELP-DE.md" Link="HELP-DE.md" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\HELP-EN.md" Link="HELP-EN.md" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

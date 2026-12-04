@@ -1,0 +1,161 @@
+# DragLaunch – Hilfe
+
+Diese Hilfe öffnet sich in DragLaunch mit **F1** oder über das Hauptmenü → «Hilfe…». In einem Fenster (Einstellungen, Eigenschaften, Windows-Funktionen) zeigt F1 gleich das passende Kapitel.
+
+## Erste Schritte {#start}
+
+DragLaunch ist eine Startleiste mit Kacheln und Tabs. Auf jede Kachel kommt ein Programm, ein Ordner, eine Datei, eine Webseite oder eine Windows-Funktion. Ein Klick startet es.
+
+- **Etwas hinzufügen:** Programm, Datei oder Ordner aus dem Explorer, dem Startmenü oder dem Browser auf eine Kachel ziehen.
+- **Fertige Einträge:** Hauptmenü → «Windows-Funktion hinzufügen…» bietet Windows-Einstellungen, Werkzeuge, Ordner, Steam-Spiele, Store-Apps und eingebaute Helfer.
+- **Hauptmenü:** der Menüknopf oben links (drei Striche) oder Rechtsklick auf eine leere Stelle.
+- **Einblenden:** DragLaunch erscheint, wenn du die Maus kurz an den Bildschirmrand hältst (Standard: unten). Siehe «Einblenden am Bildschirmrand».
+- **Wegschicken:** Taste **Esc** oder einfach in ein anderes Fenster klicken.
+
+Fährst du mit der Maus über einen Menüeintrag oder eine Einstellung, erklärt ein kurzer Text, was er tut.
+
+## Kacheln und Tabs {#tiles}
+
+- **Starten:** Klick auf die Kachel.
+- **Verschieben:** Kachel auf einen anderen Platz ziehen. Ist er belegt, tauschen die beiden.
+- **Duplizieren:** beim Ziehen **Shift** halten.
+- **In einen anderen Tab:** Kachel über einem Tab kurz halten (der Tab wechselt) oder direkt auf dem Tab loslassen.
+- **Mehrere auf einmal:** **Strg+Klick** wählt Kacheln aus, **Strg+A** alle im Tab. Ausgewählte Kacheln lassen sich gemeinsam ziehen, färben, starten, entfernen oder in einen anderen Tab verschieben (Rechtsklick). **Esc** hebt die Auswahl auf.
+- **Kachelfarbe:** Rechtsklick → «Kachelfarbe…», z. B. um Gruppen zu bilden.
+- **Lücken schliessen:** Hauptmenü → «Icons zusammenrücken (Lücken schliessen)».
+- **Spalten und Zeilen:** am rechten Fensterrand (Spalten) oder am oberen Rand (Zeilen) ziehen, oder in den Einstellungen.
+
+**Tabs**
+- Rechtsklick auf einen Tab: umbenennen, neuen Tab rechts davon, verschieben, Tabfarbe, löschen.
+- Tabs lassen sich mit der Maus an eine andere Stelle ziehen.
+- Welcher Tab nach dem Start erscheint, legst du in den Einstellungen fest.
+
+## Ziehen und Ablegen {#dragdrop}
+
+- **Hineinziehen:** aus Explorer, Startmenü, Desktop oder Browser. Die Kachel landet unter der Maus, sonst auf dem nächsten freien Platz.
+- **Verknüpfungen** (.lnk, .url) werden aufgelöst: Die Kachel zeigt direkt auf das Ziel und funktioniert auch, wenn die Verknüpfung gelöscht wird.
+- **Startmenü-Programme** werden mit ihrem echten Programmpfad eingetragen (z. B. `C:\Program Files\…\programm.exe`). Ältere Kacheln mit langen «shell:AppsFolder»-Adressen stellst du über Hauptmenü → «Startmenü-Kacheln auf echte Programmpfade umstellen…» um. Store-Apps, Steam und Webseiten bleiben unverändert.
+- **Datei auf ein Programm ziehen** öffnet sie mit diesem Programm. Mit **Shift** wird sie stattdessen als neue Kachel hinzugefügt.
+- **Webseiten** bekommen automatisch das Symbol der Seite (Favicon). Rechtsklick → «Favicon neu laden», falls es sich geändert hat.
+
+## Eigenschaften einer Kachel {#tile}
+
+Rechtsklick auf eine Kachel → «Eigenschaften…».
+
+- **Beschriftung:** Text unter dem Icon.
+- **Pfad / URL:** was gestartet wird. Auch Windows-Adressen wie `ms-settings:windowsupdate`, `shell:startup` oder `steam://…` sind möglich.
+- **Argumente:** zusätzliche Angaben für das Programm, meistens leer.
+- **Arbeitsordner:** Ordner, in dem das Programm startet. Manche Programme brauchen ihn.
+- **Eigenes Icon:** .ico, .png, .exe oder `datei,nummer`. Leer = Windows-Icon. Eigene Icons werden in den Ordner `Icons` kopiert.
+- **Als Administrator ausführen:** startet mit Administratorrechten (Windows fragt nach).
+- **Klick auf Ordner:** nur bei Ordnern: im Explorer öffnen oder Inhalt als Liste zeigen.
+- **Vor dem Starten nachfragen:** Standard = nur bei Herunterfahren, Neustart usw.; oder immer bzw. nie.
+- **Fenster:** Normal, Minimiert oder Maximiert. «Minimiert» startet z. B. ein Skript gleich in der Taskleiste.
+
+Weitere Einträge im Rechtsklick-Menü: «Dateispeicherort öffnen», «Bearbeiten» (bei .bat, .cmd, .ps1, .vbs, .reg), «Entfernen».
+
+## Einblenden am Bildschirmrand {#edge}
+
+DragLaunch liegt normalerweise hinter den anderen Fenstern und kommt nach vorne, wenn die Maus kurz in einer **Randzone** bleibt.
+
+- In den Einstellungen wählst du die Ränder (unten, oben, links, rechts) und pro Rand den Bereich in Prozent, z. B. 0–30 = nur das linke Drittel.
+- **Verzögerung:** wie lange die Maus am Rand bleiben muss. Verhindert versehentliches Einblenden.
+- **Breite der Randzone:** wie breit der empfindliche Streifen ist.
+- Solange die Einstellungen offen sind, zeigen lila-gelb gestreifte Balken die aktiven Zonen am Bildschirm.
+- **Nicht über Vollbild-Apps** und **Programme, bei denen nicht eingeblendet wird** (z. B. VR oder Spiele) verhindern Störungen.
+- **Nach dem Starten in den Hintergrund:** DragLaunch macht nach einem Start Platz für das gestartete Programm.
+
+**Position:** Abstand vom linken und unteren Rand in den Einstellungen. Verschieben auch mit **Strg+Ziehen** auf einer leeren Stelle oder am Rahmen. «Position sperren» verhindert versehentliches Verschieben.
+
+## Schlaue Kacheln {#smart}
+
+Manche Kacheln zeigen mehr als ein Icon:
+
+- **Papierkorb:** zeigt voll oder leer an, der Tooltip nennt Anzahl und Grösse. Rechtsklick → «Papierkorb leeren». Dateien darauf ziehen löscht sie in den Papierkorb.
+- **Eingabeaufforderung, PowerShell, Terminal:** auf ein Explorer-Fenster oder den Desktop ziehen öffnet sie direkt in diesem Ordner. Beim Ziehen zeigt ein Hinweis, welcher Ordner es wird.
+- **Laufende Programme** bekommen einen Punkt unter der Kachel (abschaltbar in den Einstellungen).
+- **Herunterfahren und Neu starten:** Rechtsklick → «Zeitgesteuert» für 15 Minuten bis 3 Stunden oder «Andere Zeit …» mit Stunden und Minuten. Die Restzeit steht auf der Kachel; abbrechen per Rechtsklick oder im Hauptmenü.
+
+## Windows-Funktionen {#wintools}
+
+Hauptmenü → «Windows-Funktion hinzufügen…» zeigt eine Liste fertiger Einträge in Gruppen:
+
+- **Einstellungen und Systemsteuerung** (Windows Update, Bluetooth, Speicher usw.)
+- **Verwaltung**, z. B. Datenträgerbereinigung, auch «mit Systemdateien» (startet als Administrator und zeigt die Systemdateien gleich an)
+- **Energie und Sitzung:** Herunterfahren, Neu starten (mit oder ohne Rückfrage), Abmelden, Sperren, Ruhezustand, Bildschirm aus
+- **Reparieren:** Explorer neu starten, Startmenü und Suche neu starten, Icon-Cache erneuern, DNS-Cache leeren
+- **Werkzeuge** (z. B. Eingabeaufforderung, auch als Administrator; Zwischenablage leeren), **Ordner**, **Steam-Spiele**, **Installierte Apps**
+
+Gruppen auf- und zuklappen per Klick auf die Überschrift. Das Suchfeld findet mehrere Begriffe gleichzeitig. Einträge auswählen (mehrere mit Strg oder Shift) und «Hinzufügen» klicken, oder einen Eintrag doppelklicken. Er landet auf dem nächsten freien Platz und lässt sich danach beliebig verschieben. «Eigener Eintrag…» legt eine leere Kachel an.
+
+Die Helfer unter «Reparieren» laufen ohne Batch-Dateien und ohne Konsolenfenster; danach erscheint kurz ein Hinweis beim Mauszeiger. Beim Neustart des Explorers gehen offene Explorer-Fenster zu.
+
+## Ordner-Kacheln {#folders}
+
+- Ein Klick öffnet den Ordner im Explorer **oder** zeigt seinen Inhalt als Liste zum direkten Öffnen. Die Wahl gilt für alle Ordner (Einstellungen) oder pro Kachel (Rechtsklick bzw. Eigenschaften).
+- In der Liste öffnet ein Klick auf einen Unterordner diesen.
+- Schrift- und Icongrösse der Liste sind einstellbar.
+- **Netzlaufwerke**, die gerade nicht erreichbar sind, zeigen eine Weltkugel. DragLaunch prüft regelmässig im Hintergrund und zeigt das richtige Icon, sobald sie wieder da sind.
+
+## Einstellungen {#settings}
+
+Hauptmenü → «Einstellungen…». Jede Änderung wirkt sofort und wird gleich gespeichert. Fährst du mit der Maus über eine Einstellung, erklärt ein Tooltip, was sie bewirkt.
+
+- **Darstellung:** Schrift- und Icongrössen, Zellenbreite, Spalten und Zeilen, Grösse der Dialogfenster, Schriftgrösse der Menüs.
+- **Sound** beim Klicken, Ablegen und Tab-Wechsel. Eigene .wav-Dateien in den Ordner `Sound` legen.
+- **Farben** von Rahmen, Hintergrund, Tabs und Beschriftung.
+- **Start:** Tab nach dem Start, Rückfrage vor Herunterfahren usw., Punkt für laufende Programme, Update-Prüfung beim Start.
+- **Position und Einblenden:** siehe «Einblenden am Bildschirmrand».
+- **Ordner:** siehe «Ordner-Kacheln».
+- **Backup:** Speicherort der Backups.
+- **Sprache:** Deutsch oder Englisch. Eigene Sprachen: eine .ini-Datei in den Ordner `Languages` legen.
+
+## Backups und Einstellungsdatei {#backup}
+
+- Alle Einstellungen und Kacheln stehen in **DragLaunch.ini** im App-Ordner (Hauptmenü → «App-Ordner öffnen»). Eigene Icons liegen im Ordner `Icons`.
+- **Backup erstellen:** Hauptmenü → «Backup der Einstellungen erstellen». Jedes Backup ist ein Ordner `DragLaunch_JJJJMMTTa` mit INI und Icons.
+- **Wiederherstellen:** Hauptmenü → «Backup wiederherstellen…».
+- Den Speicherort wählst du in den Einstellungen. Ein Ordner, der ohnehin gesichert wird, ist am sichersten.
+- Vor grösseren Umstellungen (z. B. «Startmenü-Kacheln auf echte Programmpfade umstellen…») legt DragLaunch selbst ein Backup an.
+- **Mit Windows starten:** Hauptmenü → «Mit Windows starten (Autostart)».
+
+## Updates {#update}
+
+- Hauptmenü oder Info-Fenster → «Nach neuer Version suchen…» fragt bei GitHub nach der neuesten Version und zeigt, was neu ist.
+- «Download-Seite öffnen» führt zur Release-Seite. Heruntergeladen wird nichts automatisch.
+- **Update einspielen:** die ZIP-Datei über den bisherigen DragLaunch-Ordner entpacken. Einstellungen, Icons und Backups bleiben erhalten.
+- In den Einstellungen lässt sich die Prüfung beim Start einschalten (standardmässig aus). Dann meldet sich DragLaunch nur bei einer neuen Version, und für jede Version nur einmal.
+
+## Tastatur und Maus {#keys}
+
+| Taste / Aktion | Wirkung |
+| --- | --- |
+| F1 | Hilfe, in einem Fenster gleich das passende Kapitel |
+| Esc | DragLaunch in den Hintergrund; hebt eine Auswahl auf |
+| Strg+Klick | Kachel auswählen (ohne zu starten) |
+| Strg+A | alle Kacheln im Tab auswählen |
+| Shift beim Ziehen | Kachel duplizieren |
+| Shift beim Ablegen auf ein Programm | als neue Kachel hinzufügen statt öffnen |
+| Strg+Ziehen auf leerer Stelle | Fenster verschieben |
+| Kachel über einem Tab halten | Tab wechseln |
+| Rechtsklick auf leere Stelle | Hauptmenü |
+
+## Fragen und Probleme {#faq}
+
+**DragLaunch erscheint nicht am Bildschirmrand.**
+Prüfe in den Einstellungen, ob ein Rand aktiv ist und die Maus im eingestellten Bereich liegt. Läuft ein Programm aus der Liste «Nicht einblenden, solange diese Programme laufen» oder eine Vollbild-App?
+
+**Ein Icon hat einen weissen Rahmen oder ist unscharf.**
+DragLaunch holt Icons wenn möglich direkt aus der Programmdatei. Wo Windows nur ein kleines Icon hat, kann man in den Eigenschaften ein eigenes Icon setzen. Hauptmenü → Windows-Funktionen → «Icon-Cache erneuern» hilft, wenn Icons veraltet sind.
+
+**«Als Administrator» oder der Punkt für laufende Programme funktioniert bei einer Kachel nicht.**
+Vermutlich stammt sie aus dem Startmenü. Hauptmenü → «Startmenü-Kacheln auf echte Programmpfade umstellen…».
+
+**Ein Netzlaufwerk zeigt eine Weltkugel.**
+Der Rechner oder das Laufwerk ist gerade nicht erreichbar. Sobald es wieder da ist, erscheint das richtige Icon von selbst.
+
+**Windows Defender meldet DragLaunch als Bedrohung.**
+Selbst gebaute, nicht signierte Programme werden manchmal fälschlich erkannt. Im Windows-Sicherheitscenter unter «Schutzverlauf» den Eintrag öffnen und «Zulassen» bzw. «Wiederherstellen» wählen. Fehlalarme kannst du Microsoft melden: https://www.microsoft.com/wdsi/filesubmission
+
+**Etwas funktioniert nicht wie erwartet.**
+Im App-Ordner liegt die Datei `DragLaunch.log` mit Fehlermeldungen. Bitte bei einer Rückmeldung auf GitHub mitschicken.

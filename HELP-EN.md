@@ -1,0 +1,161 @@
+# DragLaunch – Help
+
+This help opens in DragLaunch with **F1** or via the main menu → «Help…». In a window (settings, properties, Windows features) F1 shows the matching chapter right away.
+
+## Getting started {#start}
+
+DragLaunch is a launcher with tiles and tabs. Each tile holds a program, a folder, a file, a website or a Windows function. One click starts it.
+
+- **Add something:** drag a program, file or folder from Explorer, the Start menu or the browser onto a tile.
+- **Ready-made entries:** main menu → «Add Windows feature…» offers Windows settings, tools, folders, Steam games, Store apps and built-in helpers.
+- **Main menu:** the menu button at the top left (three lines) or right-click on an empty spot.
+- **Showing:** DragLaunch appears when you hold the mouse at the screen edge for a moment (default: bottom). See «Showing at the screen edge».
+- **Sending away:** press **Esc** or simply click into another window.
+
+Hovering over a menu entry or a setting shows a short text explaining what it does.
+
+## Tiles and tabs {#tiles}
+
+- **Start:** click the tile.
+- **Move:** drag the tile to another place. If it is taken, the two swap.
+- **Duplicate:** hold **Shift** while dragging.
+- **To another tab:** hold the tile over a tab for a moment (the tab switches) or drop it right on the tab.
+- **Several at once:** **Ctrl+click** selects tiles, **Ctrl+A** all in the tab. Selected tiles can be dragged, coloured, started, removed or moved to another tab together (right-click). **Esc** clears the selection.
+- **Tile colour:** right-click → «Tile colour…», e.g. to form groups.
+- **Close gaps:** main menu → «Compact icons (close gaps)».
+- **Columns and rows:** drag the right window edge (columns) or the top edge (rows), or use the settings.
+
+**Tabs**
+- Right-click a tab: rename, new tab to the right, move, tab colour, delete.
+- Tabs can be dragged to another position with the mouse.
+- Which tab appears after starting is set in the settings.
+
+## Drag and drop {#dragdrop}
+
+- **Drag in:** from Explorer, Start menu, desktop or browser. The tile lands under the mouse, otherwise on the next free spot.
+- **Shortcuts** (.lnk, .url) are resolved: the tile points straight at the target and keeps working if the shortcut is deleted.
+- **Start menu programs** are stored with their real program path (e.g. `C:\Program Files\…\program.exe`). Switch older tiles with long «shell:AppsFolder» addresses via main menu → «Switch Start menu tiles to real program paths…». Store apps, Steam and websites stay unchanged.
+- **Dropping a file on a program** opens it with that program. With **Shift** it is added as a new tile instead.
+- **Websites** get the site's icon (favicon) automatically. Right-click → «Reload favicon» if it has changed.
+
+## Tile properties {#tile}
+
+Right-click a tile → «Properties…».
+
+- **Label:** text below the icon.
+- **Path / URL:** what is launched. Windows addresses like `ms-settings:windowsupdate`, `shell:startup` or `steam://…` work too.
+- **Arguments:** extra information for the program, usually empty.
+- **Working folder:** folder the program starts in. Some programs need it.
+- **Custom icon:** .ico, .png, .exe or `file,number`. Empty = Windows icon. Custom icons are copied into the `Icons` folder.
+- **Run as administrator:** starts with administrator rights (Windows asks first).
+- **Folder click:** folders only: open in Explorer or show the contents as a list.
+- **Ask before starting:** default = only for shut down, restart etc.; or always or never.
+- **Window:** Normal, Minimised or Maximised. «Minimised» e.g. starts a script straight in the taskbar.
+
+More entries in the right-click menu: «Open file location», «Edit» (for .bat, .cmd, .ps1, .vbs, .reg), «Remove».
+
+## Showing at the screen edge {#edge}
+
+DragLaunch normally sits behind the other windows and comes to the front when the mouse stays in an **edge zone** for a moment.
+
+- In the settings you choose the edges (bottom, top, left, right) and, per edge, the range in percent, e.g. 0–30 = only the left third.
+- **Delay:** how long the mouse must stay at the edge. Prevents showing by accident.
+- **Edge zone width:** how wide the sensitive strip is.
+- While the settings are open, purple-yellow striped bars show the active zones on screen.
+- **Not over full-screen apps** and **programs during which it does not show** (e.g. VR or games) prevent interruptions.
+- **Send to back after launching:** DragLaunch makes room for the program it started.
+
+**Position:** distance from the left and bottom edge in the settings. Move it also with **Ctrl+drag** on an empty spot or by the frame. «Lock position» prevents moving it by accident.
+
+## Smart tiles {#smart}
+
+Some tiles show more than an icon:
+
+- **Recycle Bin:** shows full or empty, the tooltip gives count and size. Right-click → «Empty Recycle Bin». Dragging files onto it deletes them to the Recycle Bin.
+- **Command Prompt, PowerShell, Terminal:** dragging onto an Explorer window or the desktop opens them right in that folder. While dragging, a note shows which folder it will be.
+- **Running programs** get a dot below the tile (can be turned off in the settings).
+- **Shut down and restart:** right-click → «Scheduled» for 15 minutes to 3 hours or «Other time …» with hours and minutes. The time left is shown on the tile; cancel via right-click or the main menu.
+
+## Windows features {#wintools}
+
+Main menu → «Add Windows feature…» shows a list of ready-made entries in groups:
+
+- **Settings and Control Panel** (Windows Update, Bluetooth, storage etc.)
+- **Administration**, e.g. Disk Cleanup, also «with system files» (starts as administrator and shows the system files right away)
+- **Power & session:** shut down, restart (with or without confirmation), sign out, lock, hibernate, turn off display
+- **Repair:** restart Explorer, restart Start menu and search, refresh icon cache, flush DNS cache
+- **Tools** (e.g. Command Prompt, also as administrator; clear clipboard), **Folders**, **Steam games**, **Installed apps**
+
+Expand and collapse groups by clicking the heading. The search box finds several terms at once. Select entries (several with Ctrl or Shift) and click «Add», or double-click an entry. It lands on the next free spot and can then be moved anywhere. «Custom entry…» creates an empty tile.
+
+The helpers under «Repair» run without batch files or console windows; afterwards a short note appears at the mouse pointer. Restarting Explorer closes open Explorer windows.
+
+## Folder tiles {#folders}
+
+- A click opens the folder in Explorer **or** shows its contents as a list for opening directly. The choice applies to all folders (settings) or per tile (right-click or properties).
+- In the list, clicking a subfolder opens it.
+- Font and icon size of the list can be set.
+- **Network drives** that are currently unreachable show a globe. DragLaunch checks regularly in the background and shows the right icon as soon as they are back.
+
+## Settings {#settings}
+
+Main menu → «Settings…». Every change applies immediately and is saved right away. Hovering over a setting shows a tooltip explaining what it does.
+
+- **Appearance:** font and icon sizes, cell width, columns and rows, size of dialog windows, font size of menus.
+- **Sound** when clicking, dropping and switching tabs. Put your own .wav files into the `Sound` folder.
+- **Colours** of frame, background, tabs and labels.
+- **Start:** tab after starting, confirmation before shutting down etc., running dot, update check at startup.
+- **Position and showing:** see «Showing at the screen edge».
+- **Folders:** see «Folder tiles».
+- **Backup:** location of the backups.
+- **Language:** German or English. Own languages: put an .ini file into the `Languages` folder.
+
+## Backups and settings file {#backup}
+
+- All settings and tiles are stored in **DragLaunch.ini** in the app folder (main menu → «Open app folder»). Custom icons are in the `Icons` folder.
+- **Create a backup:** main menu → «Create settings backup». Each backup is a folder `DragLaunch_YYYYMMDDa` with INI and icons.
+- **Restore:** main menu → «Restore backup…».
+- Choose the location in the settings. A folder that is backed up anyway is safest.
+- Before bigger changes (e.g. «Switch Start menu tiles to real program paths…») DragLaunch creates a backup itself.
+- **Start with Windows:** main menu → «Start with Windows (autostart)».
+
+## Updates {#update}
+
+- Main menu or About window → «Check for new version…» asks GitHub for the latest version and shows what is new.
+- «Open download page» takes you to the release page. Nothing is downloaded automatically.
+- **Installing an update:** unzip the ZIP file over the existing DragLaunch folder. Settings, icons and backups are kept.
+- In the settings the check can be turned on at startup (off by default). DragLaunch then only speaks up when there is a new version, and only once per version.
+
+## Keyboard and mouse {#keys}
+
+| Key / action | Effect |
+| --- | --- |
+| F1 | Help; in a window the matching chapter |
+| Esc | send DragLaunch to the back; clears a selection |
+| Ctrl+click | select a tile (without starting it) |
+| Ctrl+A | select all tiles in the tab |
+| Shift while dragging | duplicate a tile |
+| Shift when dropping on a program | add as a new tile instead of opening |
+| Ctrl+drag on an empty spot | move the window |
+| Hold a tile over a tab | switch tab |
+| Right-click on an empty spot | main menu |
+
+## Questions and problems {#faq}
+
+**DragLaunch does not appear at the screen edge.**
+Check in the settings whether an edge is active and the mouse is in the set range. Is a program from the list «Do not show while these programs are running» or a full-screen app running?
+
+**An icon has a white frame or is blurry.**
+DragLaunch takes icons directly from the program file where possible. Where Windows only has a small icon, you can set a custom icon in the properties. Main menu → Windows features → «Refresh icon cache» helps when icons are outdated.
+
+**«Run as administrator» or the running dot does not work for a tile.**
+It probably comes from the Start menu. Main menu → «Switch Start menu tiles to real program paths…».
+
+**A network drive shows a globe.**
+The computer or drive is currently unreachable. As soon as it is back, the right icon appears by itself.
+
+**Windows Defender reports DragLaunch as a threat.**
+Self-built, unsigned programs are sometimes detected by mistake. In Windows Security under «Protection history», open the entry and choose «Allow» or «Restore». You can report false positives to Microsoft: https://www.microsoft.com/wdsi/filesubmission
+
+**Something does not work as expected.**
+The app folder contains `DragLaunch.log` with error messages. Please include it when reporting on GitHub.
