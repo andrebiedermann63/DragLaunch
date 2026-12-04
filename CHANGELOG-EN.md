@@ -1,6 +1,14 @@
 # DragLaunch – Version history
 
-Newest version first. As of 1 Dec 2026
+Newest version first. As of 4 Dec 2026
+
+## Version 45
+- New in the Windows features: **Disk Cleanup with system files**. Starts as administrator and shows the system files right away – no detour via “Clean up system files”.
+
+## Version 44
+- Programs dragged from the Start menu onto a tile are now stored with their real program path (e.g. `C:\Program Files\PhotoCraft\photocraft.exe` instead of a long `shell:AppsFolder\{…}` address). This makes “Run as administrator”, the running dot and opening files by drag & drop work reliably.
+- For existing tiles: main menu → “Convert Start menu addresses to program paths”. A backup is created automatically first. Store apps, Steam games and websites stay unchanged.
+- The README now names both inspirations: DragThing and CoolTabs by Alerma.
 
 ## Version 43
 - All buttons in the About window are visible again; the “GitHub” button used to be cut off on the left.

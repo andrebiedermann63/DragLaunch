@@ -271,6 +271,8 @@ namespace DragLaunch
             E(L.T("grp.admin"), L.T("wt.regedit"), @"%SystemRoot%\regedit.exe"),
             E(L.T("grp.admin"), L.T("wt.msinfo"), Sys + "msinfo32.exe"),
             E(L.T("grp.admin"), L.T("wt.cleanmgr"), Sys + "cleanmgr.exe"),
+            // als Administrator gestartet öffnet sie direkt im Modus "Systemdateien bereinigen"
+            A(E(L.T("grp.admin"), L.T("wt.cleanmgrsys"), Sys + "cleanmgr.exe")),
             E(L.T("grp.admin"), L.T("wt.msconfig"), Sys + "msconfig.exe"),
             E(L.T("grp.admin"), L.T("wt.rstrui"), Sys + "rstrui.exe"),
             E(L.T("grp.admin"), L.T("wt.dxdiag"), Sys + "dxdiag.exe"),

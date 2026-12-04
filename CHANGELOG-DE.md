@@ -1,6 +1,14 @@
 # DragLaunch – Versionshistorie
 
-Neueste Version zuoberst. Stand: 03.12.2026
+Neueste Version zuoberst. Stand: 04.12.2026
+
+## Version 45
+- Neu in den Windows-Funktionen: **Datenträgerbereinigung mit Systemdateien**. Startet als Administrator und zeigt gleich alle Systemdateien an – ohne den Umweg über „Systemdateien bereinigen“.
+
+## Version 44
+- Programme aus dem Startmenü, die man auf eine Kachel zieht, werden jetzt mit ihrem echten Programmpfad eingetragen (z. B. `C:\Program Files\PhotoCraft\photocraft.exe` statt einer langen `shell:AppsFolder\{…}`-Adresse). Dadurch funktionieren „Als Administrator ausführen“, der Punkt für laufende Programme und das Öffnen von Dateien per Drag & Drop zuverlässig.
+- Für bestehende Kacheln: Hauptmenü → „Startmenü-Adressen in Programmpfade umwandeln“. Vorher wird automatisch ein Backup angelegt. Store-Apps, Steam-Spiele und Webseiten bleiben unverändert.
+- Im README sind jetzt beide Vorbilder genannt: DragThing und CoolTabs von Alerma.
 
 ## Version 43
 - Im Info-Fenster sind wieder alle Knöpfe sichtbar; vorher wurde der Knopf „GitHub“ links abgeschnitten.

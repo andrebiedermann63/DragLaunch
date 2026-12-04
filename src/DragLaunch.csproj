@@ -9,7 +9,7 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <AssemblyName>DragLaunch</AssemblyName>
     <RootNamespace>DragLaunch</RootNamespace>
-    <Version>43.0.0</Version>
+    <Version>45.0.0</Version>
     <Product>DragLaunch</Product>
     <SatelliteResourceLanguages>de</SatelliteResourceLanguages>
     <ApplicationIcon>DragLaunch.ico</ApplicationIcon>

@@ -2,8 +2,8 @@
 
 # DragLaunch
 
-**The freely arrangeable launcher for Windows 11 – inspired by the classic Mac app DragThing.**
-**Die frei belegbare Startleiste für Windows 11 – inspiriert vom Mac-Klassiker DragThing.**
+**The freely arrangeable launcher for Windows 11 – inspired by the classic Mac app DragThing and CoolTabs by Alerma.**
+**Die frei belegbare Startleiste für Windows 11 – inspiriert vom Mac-Klassiker DragThing und von CoolTabs von Alerma.**
 
 ![DragLaunch](docs/assets/screenshot.png)
 

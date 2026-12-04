@@ -1960,6 +1960,7 @@ namespace DragLaunch
                     Path = paths[i],
                     Label = shellNames.TryGetValue(paths[i], out string sn) ? sn : Launcher.MakeLabel(paths[i])
                 };
+                Launcher.ResolveStartMenuPath(it);   // Startmenü-Eintrag -> echter Programmpfad
                 tab.Items.Add(it);
                 PlaceNear(tab, it, startC + i, startR);
                 if (FaviconFetcher.IsWebUrl(it.Path) && string.IsNullOrEmpty(it.IconFile)) FetchFavicon(it, false);
@@ -2095,6 +2096,7 @@ namespace DragLaunch
 
             cm.Items.Add(MI(L.T("main.backup"), DoBackup));
             cm.Items.Add(MI(L.T("main.restore"), OpenRestore));
+            cm.Items.Add(MI(L.T("main.resolveapps"), ResolveAllStartMenuPaths));
             cm.Items.Add(new Separator());
 
             var auto = new MenuItem { Header = L.T("main.autostart"), IsCheckable = true, IsChecked = Autostart.Exists };
@@ -2144,6 +2146,33 @@ namespace DragLaunch
             _settingsWindow = new SettingsWindow(this) { Owner = this };
             _settingsWindow.Closed += (s, e) => _settingsWindow = null;
             _settingsWindow.Show();
+        }
+
+        /// <summary>Alle Kacheln mit Startmenü-Adresse auf den echten Programmpfad umstellen (vorher Backup).</summary>
+        private void ResolveAllStartMenuPaths()
+        {
+            try
+            {
+                int found = 0;
+                foreach (var t in Tabs)
+                    foreach (var it in t.Items)
+                        if (ShellIcons.ResolveAppsFolderFile(it.Path) != null) found++;
+                if (found == 0) { SystemActions.Toast(L.T("resolve.none")); return; }
+
+                ConfigStore.CreateBackup();   // damit man zurück kann
+                int n = 0;
+                foreach (var t in Tabs)
+                    foreach (var it in t.Items)
+                        if (Launcher.ResolveStartMenuPath(it)) n++;
+                ConfigStore.Save();
+                ReloadAll();
+                SystemActions.Toast(L.F("resolve.done", n));
+            }
+            catch (Exception ex)
+            {
+                Log.Write("Startmenü-Adressen umwandeln", ex);
+                SystemActions.Toast(L.T("sa.failed"));
+            }
         }
 
         private void DoBackup()
