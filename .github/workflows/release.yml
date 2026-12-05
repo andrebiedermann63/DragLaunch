@@ -1,6 +1,6 @@
 # DragLaunch – Release automatisch erstellen / create release automatically
 #
-# Läuft bei jedem Push auf main, der src/DragLaunch.csproj ändert (also bei jeder neuen Versionsnummer),
+# Läuft bei jedem Push auf main, der src/DragLaunch.csproj (neue Versionsnummer), RELEASE-NOTES.md oder diese Datei ändert,
 # oder von Hand unter "Actions" -> "Release" -> "Run workflow".
 # Gibt es den Release vNN noch nicht, baut GitHub die App, erstellt DragLaunch-NN-Windows.zip
 # (wie make_release.bat) und veröffentlicht den Release mit dem Text aus RELEASE-NOTES.md.
@@ -13,7 +13,10 @@ name: Release
 on:
   push:
     branches: [main]
-    paths: ['src/DragLaunch.csproj']
+    paths:
+      - 'src/DragLaunch.csproj'
+      - 'RELEASE-NOTES.md'
+      - '.github/workflows/release.yml'
   workflow_dispatch:
 
 permissions:
