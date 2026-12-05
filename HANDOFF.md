@@ -1,6 +1,6 @@
 # DragLaunch – Übergabe (HANDOFF)
 
-**Stand:** Version 47 · 04.12.2026
+**Stand:** Version 48 · 05.12.2026
 **Zweck:** Damit ein neuer Chat ohne Vorgeschichte nahtlos weiterarbeiten kann. Bei **jeder** neuen Version aktualisieren.
 
 ---
@@ -120,6 +120,7 @@ DragLaunch/
     SystemIcons\       Mitgelieferte Icons (Herunterfahren, Neu starten), werden nach App\SystemIcons kopiert
     DragGhost.cs       Schwebendes Kachel-Abbild beim Ziehen ausserhalb des Fensters
     PeIcons.cs         Icons selbst aus Programmdateien lesen (PE-Ressourcen -> .ico im Speicher), Rückfall wenn PrivateExtractIcons scheitert
+    (Projektstamm) RELEASE-NOTES.md = Text des nächsten Releases; .github/workflows/release.yml = Release-Automatik
     HelpWindow.cs      Hilfe-Fenster (HELP-DE/EN.md, Themen + Suche, kleiner Markdown-Leser), F1 in allen Fenstern (RegisterClassHandler)
     SystemActions.cs   Eingebaute Funktionen "draglaunch:…" (Explorer/Startmenü neu starten, Icon-Cache, Bildschirm aus, DNS, Zwischenablage) + Toast
     UpdateCheck.cs     Prüfung auf neue Version (GitHub-API releases/latest, Tag vNN), Ergebnisfenster
@@ -232,7 +233,7 @@ Migrationen in `ConfigStore.Load()`:
 - Beim Entfernen von Icons gibt es **keine** Rückfrage (Benutzerwunsch).
 
 **Auslieferung**
-- Immer die ganze ZIP (`DragLaunch.zip`) mit `src/`, `build.bat`, `README.md`, `HANDOFF.md`, `PROMPT.md`, `docs/`.
+- Immer die ganze ZIP mit Versionsnummer im Namen (`DragLaunch-NN.zip`, z. B. `DragLaunch-47.zip`) mit `src/`, `build.bat`, `README.md`, `HANDOFF.md`, `PROMPT.md`, `docs/`.
 - **Ablauf neuer Versionen:** Claude schreibt den Projektstand direkt in den GitHub-Repository-Ordner des Benutzers (`G:\Daten\=WORK-USER\Dokumente\GitHub\DragLaunch`). Der Benutzer testet, startet `make_release.bat`, committet und pusht in GitHub Desktop und legt den Release `vNN` mit der ZIP an.
 - **Veröffentlichung auf GitHub** (quelloffen, nicht kommerziell): README.md ist die zweisprachige Startseite (EN/DE). Jeder baut selbst mit `build.bat` (prüft .NET 10 SDK, Meldungen DE/EN); Updates = neue ZIP über den Ordner entpacken + `build.bat`, der Ordner `App` mit den Benutzerdaten bleibt unberührt. Keine persönlichen Daten (Rechnernamen, Benutzerpfade) in Code, Kommentaren und Doku.
 - HANDOFF.md, PROMPT.md, INSTALL-DE/EN (falls Installation betroffen) und beide CHANGELOG-Dateien (DE/EN, benutzerfreundlich formuliert, neueste Version oben) bei jeder Version nachführen.
@@ -326,8 +327,11 @@ Migrationen in `ConfigStore.Load()`:
 | 45 | Windows-Funktionen: „Datenträgerbereinigung mit Systemdateien“ = `cleanmgr.exe` mit `A()` (als Administrator); elevated öffnet cleanmgr direkt im Modus „Systemdateien bereinigen“. Bewusst ohne `/LOWDISK`/`/VERYLOWDISK` (hakt alles an, je nach Windows auch „Downloads“) |
 | 46 | Tooltips für Hauptmenü, Kachel-, Tab- und Auswahlmenü, Einstellungen und Eigenschaften (rund 80 `.tip`-Einträge, `L.TipFor`). „Startmenü-Adressen in Programmpfade umwandeln“ heisst jetzt „Startmenü-Kacheln auf echte Programmpfade umstellen…“. Sprachdateien mit Abschnitt `[Original]`, damit geänderte eingebaute Texte ankommen |
 | 47 | Hilfe-Fenster (`HelpWindow.cs`): Hauptmenü „Hilfe… (F1)“ und F1 in jedem Fenster (Kapitel nach Fenstertyp), Themenliste mit Suche (alle Wörter), Inhalt aus `HELP-DE.md`/`HELP-EN.md` (13 Kapitel). Fehlt die Datei, Hinweis mit GitHub-Link. Tooltip „Windows-Funktion hinzufügen“ korrigiert (Einträge werden mit „Hinzufügen“/Doppelklick übernommen, nicht gezogen) |
+| 48 | Dateien auf eine Ordner-Kachel ziehen = dorthin verschieben/kopieren wie im Explorer (`SmartTiles.DropFolder/ShouldMove/CopyOrMove`, SHFileOperation FO_MOVE/FO_COPY mit FOF_ALLOWUNDO). Ohne Taste: gleiches Laufwerk = verschieben, sonst kopieren; Shift = verschieben, Strg = kopieren. Hinweis-Popup unter der Kachel („Verschieben nach: …“). Nicht erreichbarer Netzordner: nichts tun, Hinweis. Dateien, die schon im Zielordner liegen, werden übersprungen. Als Kachel hinzufügen = auf leeren Platz ziehen (bewusst keine Alt-Taste) |
 
 ## 8. Offene Ideen / Backlog (nicht beauftragt, nur angeboten)
+
+**Release-Automatik (ab v48):** `.github/workflows/release.yml` baut bei jedem Push auf `main`, der `src/DragLaunch.csproj` ändert, auf `windows-latest` mit .NET 10, erstellt `DragLaunch-NN-Windows.zip` (wie `make_release.bat`) und veröffentlicht `vNN` mit dem Text aus `RELEASE-NOTES.md`. Erste Zeile dort muss `<!-- DragLaunch NN -->` sein = Freigabe; passt sie nicht, wird still übersprungen (Version hochgeladen, aber nicht veröffentlicht). Gibt es `vNN` schon, passiert nichts. Bei jeder Version, die veröffentlicht werden soll: RELEASE-NOTES.md neu schreiben (Änderungen seit dem letzten Release laut GitHub). **Noch offen:** Schreibzugriff für Claude (GitHub-Konto in Claude verbinden, dann `add_repo` mit push); bis dahin schreibt Claude in den lokalen Repository-Ordner und der Benutzer macht Commit + Push in GitHub Desktop.
 
 - Rückgängig (Strg+Z) für Entfernen/Verschieben.
 - `build-portable.bat` (self-contained). Braucht `dotnet nuget add source https://api.nuget.org/v3/index.json -n nuget.org`.

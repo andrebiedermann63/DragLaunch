@@ -85,6 +85,79 @@ namespace DragLaunch
             catch (Exception ex) { Log.Write("In Papierkorb", ex); }
         }
 
+        // ================================================================ Dateien auf eine Ordner-Kachel ziehen
+
+        /// <summary>
+        /// Zielordner einer Ordner-Kachel (echter Pfad, auch Netzlaufwerke), sonst null.
+        /// reachable = false, wenn der Ordner im Netz liegt und gerade nicht antwortet (dann nichts tun).
+        /// </summary>
+        public static string DropFolder(ItemData it, out bool reachable)
+        {
+            reachable = true;
+            if (it == null || Launcher.IsUrl(it.Path) || IsRecycleBin(it)) return null;
+            string p = Launcher.Expand(it.Path);
+            if (string.IsNullOrEmpty(p) || p.StartsWith("::") || p.StartsWith("shell:", StringComparison.OrdinalIgnoreCase)) return null;
+            if (Launcher.IsServerPath(p)) return null;            // \\Rechner allein ist kein Ordner zum Ablegen
+            if (!ShellIcons.Reachable(p)) { reachable = false; return Launcher.FolderOf(it) != null ? p : null; }
+            // DragOver kommt bei jeder Mausbewegung: Ergebnis kurz zwischenspeichern
+            lock (DirCache)
+                if (DirCache.TryGetValue(p, out var c) && (DateTime.UtcNow - c.At).TotalSeconds < 5) return c.IsDir ? p : null;
+            bool isDir;
+            try { isDir = Directory.Exists(p); } catch { isDir = false; }
+            lock (DirCache) DirCache[p] = (isDir, DateTime.UtcNow);
+            return isDir ? p : null;
+        }
+
+        private static readonly Dictionary<string, (bool IsDir, DateTime At)> DirCache =
+            new Dictionary<string, (bool, DateTime)>(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>Windows-Regel ohne Taste: gleiches Laufwerk = verschieben, sonst kopieren. Shift = verschieben, Strg = kopieren.</summary>
+        public static bool ShouldMove(IEnumerable<string> files, string dest, bool shift, bool ctrl)
+        {
+            if (shift) return true;
+            if (ctrl) return false;
+            string root = Root(dest);
+            return files.All(f => string.Equals(Root(f), root, StringComparison.OrdinalIgnoreCase));
+        }
+
+        private static string Root(string path)
+        {
+            try { return (Path.GetPathRoot(Path.GetFullPath(path)) ?? "").TrimEnd('\\'); } catch { return ""; }
+        }
+
+        /// <summary>Kopieren oder verschieben mit Windows-Fortschritt, Rückfrage bei gleichen Namen und Rückgängig (Strg+Z im Explorer).</summary>
+        public static void CopyOrMove(IntPtr owner, IEnumerable<string> files, string dest, bool move)
+        {
+            string destFull;
+            try { destFull = Path.GetFullPath(dest).TrimEnd('\\'); } catch { return; }
+            // Dateien, die schon in diesem Ordner liegen, und den Zielordner selbst überspringen
+            var list = files.Where(f =>
+            {
+                try
+                {
+                    string full = Path.GetFullPath(f).TrimEnd('\\');
+                    string parent = (Path.GetDirectoryName(full) ?? "").TrimEnd('\\');
+                    return (File.Exists(full) || Directory.Exists(full))
+                           && !string.Equals(parent, destFull, StringComparison.OrdinalIgnoreCase)
+                           && !string.Equals(full, destFull, StringComparison.OrdinalIgnoreCase);
+                }
+                catch { return false; }
+            }).ToList();
+            if (list.Count == 0) return;
+            const uint FO_MOVE = 1, FO_COPY = 2;
+            const ushort FOF_ALLOWUNDO = 0x40;
+            var op = new SHFILEOPSTRUCT
+            {
+                hwnd = owner,
+                wFunc = move ? FO_MOVE : FO_COPY,
+                pFrom = string.Join("\0", list) + "\0\0",
+                pTo = destFull + "\0\0",
+                fFlags = FOF_ALLOWUNDO
+            };
+            try { SHFileOperation(ref op); }
+            catch (Exception ex) { Log.Write(move ? "Verschieben" : "Kopieren", ex); }
+        }
+
         [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
         private struct SHSTOCKICONINFO
         {

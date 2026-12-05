@@ -2,6 +2,9 @@
 
 Newest version first. As of 4 Dec 2026
 
+## Version 48
+- **Dropping files on a folder tile** now puts them into that folder, like in Explorer: moved on the same drive, otherwise copied. Shift always moves, Ctrl always copies. A note below the tile shows what will happen; Windows shows the progress and asks about equal names. To add a tile instead, drop on an empty spot.
+
 ## Version 47
 - **Help:** New help window covering all features, organised by topic and with a search box. Open it via main menu → «Help… (F1)» or the **F1** key. In the settings, a tile's properties or the Windows features, F1 shows the matching chapter right away. The help works offline and can also be read on GitHub (HELP-EN.md).
 

@@ -36,6 +36,8 @@ Hovering over a menu entry or a setting shows a short text explaining what it do
 - **Shortcuts** (.lnk, .url) are resolved: the tile points straight at the target and keeps working if the shortcut is deleted.
 - **Start menu programs** are stored with their real program path (e.g. `C:\Program Files\…\program.exe`). Switch older tiles with long «shell:AppsFolder» addresses via main menu → «Switch Start menu tiles to real program paths…». Store apps, Steam and websites stay unchanged.
 - **Dropping a file on a program** opens it with that program. With **Shift** it is added as a new tile instead.
+- **Dropping files on a folder tile** puts them into that folder, like in Explorer: on the same drive they are **moved**, to another drive or the network they are **copied**. With **Shift** they are always moved, with **Ctrl** always copied. A note below the tile shows what will happen before you let go. Windows shows the progress, asks about equal names, and everything can be undone in Explorer with Ctrl+Z.
+- To **add something as a tile**, always drop it on an **empty spot**.
 - **Websites** get the site's icon (favicon) automatically. Right-click → «Reload favicon» if it has changed.
 
 ## Tile properties {#tile}
@@ -94,6 +96,7 @@ The helpers under «Repair» run without batch files or console windows; afterwa
 
 - A click opens the folder in Explorer **or** shows its contents as a list for opening directly. The choice applies to all folders (settings) or per tile (right-click or properties).
 - In the list, clicking a subfolder opens it.
+- Dropping files on a folder tile moves or copies them there (see «Drag and drop»). If the folder is currently unreachable, nothing happens.
 - Font and icon size of the list can be set.
 - **Network drives** that are currently unreachable show a globe. DragLaunch checks regularly in the background and shows the right icon as soon as they are back.
 
@@ -136,6 +139,7 @@ Main menu → «Settings…». Every change applies immediately and is saved rig
 | Ctrl+A | select all tiles in the tab |
 | Shift while dragging | duplicate a tile |
 | Shift when dropping on a program | add as a new tile instead of opening |
+| Dropping files on a folder tile | move (same drive) or copy; Shift = move, Ctrl = copy |
 | Ctrl+drag on an empty spot | move the window |
 | Hold a tile over a tab | switch tab |
 | Right-click on an empty spot | main menu |

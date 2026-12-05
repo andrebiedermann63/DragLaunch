@@ -1,0 +1,89 @@
+# DragLaunch – Release automatisch erstellen / create release automatically
+#
+# Läuft bei jedem Push auf main, der src/DragLaunch.csproj ändert (also bei jeder neuen Versionsnummer),
+# oder von Hand unter "Actions" -> "Release" -> "Run workflow".
+# Gibt es den Release vNN noch nicht, baut GitHub die App, erstellt DragLaunch-NN-Windows.zip
+# (wie make_release.bat) und veröffentlicht den Release mit dem Text aus RELEASE-NOTES.md.
+# Freigabe: Die erste Zeile von RELEASE-NOTES.md muss "<!-- DragLaunch NN -->" lauten. Passt sie nicht
+# zur Version, wird still übersprungen (Version hochgeladen, aber noch nicht zur Veröffentlichung freigegeben),
+# so wird nie ein alter Text mit einer neuen Version veröffentlicht.
+
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths: ['src/DragLaunch.csproj']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Version lesen / read version
+        id: ver
+        shell: pwsh
+        run: |
+          $v = ([xml](Get-Content src/DragLaunch.csproj)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+          $n = $v.Split('.')[0]
+          "num=$n" >> $env:GITHUB_OUTPUT
+          gh release view "v$n" *> $null
+          if ($LASTEXITCODE -eq 0) {
+            Write-Host "Release v$n gibt es schon - nichts zu tun. / Release v$n already exists - nothing to do."
+            "exists=true" >> $env:GITHUB_OUTPUT
+          } else {
+            "exists=false" >> $env:GITHUB_OUTPUT
+          }
+          exit 0
+
+      - name: Freigabe prüfen / check release notes
+        id: notes
+        if: steps.ver.outputs.exists == 'false'
+        shell: pwsh
+        run: |
+          $n = '${{ steps.ver.outputs.num }}'
+          $first = if (Test-Path RELEASE-NOTES.md) { (Get-Content RELEASE-NOTES.md -TotalCount 1).Trim() } else { '' }
+          if ($first -eq "<!-- DragLaunch $n -->") {
+            "ok=true" >> $env:GITHUB_OUTPUT
+          } else {
+            Write-Host "Version $n ist noch nicht freigegeben (RELEASE-NOTES.md: '$first') - kein Release. / Version $n not released yet."
+            "ok=false" >> $env:GITHUB_OUTPUT
+          }
+
+      - uses: actions/setup-dotnet@v4
+        if: steps.notes.outputs.ok == 'true'
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Bauen / build
+        if: steps.notes.outputs.ok == 'true'
+        shell: pwsh
+        run: dotnet build src/DragLaunch.csproj -c Release -o out/DragLaunch
+
+      - name: ZIP erstellen / create ZIP
+        if: steps.notes.outputs.ok == 'true'
+        shell: pwsh
+        run: |
+          $n = '${{ steps.ver.outputs.num }}'
+          $out = 'out/DragLaunch'
+          Remove-Item "$out/*.pdb" -ErrorAction SilentlyContinue
+          Copy-Item LIESMICH-README.txt "$out/LIESMICH-README.txt"
+          Copy-Item LICENSE "$out/LICENSE.txt"
+          Copy-Item CHANGELOG-DE.md, CHANGELOG-EN.md $out
+          if (-not (Test-Path "$out/DragLaunch.exe")) { Write-Error "DragLaunch.exe fehlt nach dem Bauen"; exit 1 }
+          Compress-Archive -Path $out -DestinationPath "DragLaunch-$n-Windows.zip" -Force
+          Get-Item "DragLaunch-$n-Windows.zip" | Format-List Name, Length
+
+      - name: Release veröffentlichen / publish release
+        if: steps.notes.outputs.ok == 'true'
+        shell: pwsh
+        run: |
+          $n = '${{ steps.ver.outputs.num }}'
+          gh release create "v$n" "DragLaunch-$n-Windows.zip" --title "DragLaunch $n" --notes-file RELEASE-NOTES.md --target "${{ github.sha }}" --latest

@@ -833,6 +833,7 @@ namespace DragLaunch
                 e.Handled = true;
             };
             b.DragOver += Item_DragOver;
+            b.DragLeave += Item_DragLeave;
             b.Drop += Item_Drop;
 
             b.Height = s.CellHeight - 2 * TileInset;
@@ -1973,10 +1974,59 @@ namespace DragLaunch
             if (ReferenceEquals(tab, ActiveTab)) RenderLater();
         }
 
+        // Hinweis beim Ziehen von Dateien auf eine Ordner-Kachel ("Verschieben nach: …")
+        private System.Windows.Controls.Primitives.Popup _dropHint;
+
+        private void ShowDropHint(FrameworkElement target, string text)
+        {
+            if (_dropHint == null)
+            {
+                _dropHint = new System.Windows.Controls.Primitives.Popup
+                {
+                    AllowsTransparency = true, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom,
+                    IsHitTestVisible = false, Focusable = false
+                };
+                _dropHint.Child = new Border
+                {
+                    Background = new SolidColorBrush(Color.FromArgb(0xF0, 0x20, 0x20, 0x20)), BorderBrush = Brushes.Gray,
+                    BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(5), Padding = new Thickness(8, 3, 8, 4),
+                    Child = new TextBlock { Foreground = Brushes.White, FontSize = Math.Max(12, S.FontSize) }
+                };
+            }
+            ((TextBlock)((Border)_dropHint.Child).Child).Text = text;
+            _dropHint.PlacementTarget = target;
+            _dropHint.IsOpen = true;
+        }
+
+        private void HideDropHint() { if (_dropHint != null) _dropHint.IsOpen = false; }
+
+        private void Item_DragLeave(object sender, DragEventArgs e) => HideDropHint();
+
         // Dateien auf ein Programm-Icon ziehen = damit öffnen (Shift gedrückt = stattdessen als Icon hinzufügen)
+        // Dateien auf eine Ordner-Kachel ziehen = dorthin verschieben/kopieren wie im Explorer (Shift = verschieben, Strg = kopieren)
         private void Item_DragOver(object sender, DragEventArgs e)
         {
             var it = (ItemData)((FrameworkElement)sender).Tag;
+            if (e.Data.GetDataPresent(DataFormats.FileDrop) && e.Data.GetData(DataFormats.FileDrop) is string[] dragged
+                && SmartTiles.DropFolder(it, out bool reachable) is string destDir)
+            {
+                bool shift = (e.KeyStates & DragDropKeyStates.ShiftKey) != 0, ctrl = (e.KeyStates & DragDropKeyStates.ControlKey) != 0;
+                string name = string.IsNullOrWhiteSpace(it.Label) ? Path.GetFileName(destDir.TrimEnd('\\')) : it.Label;
+                if (!reachable)
+                {
+                    e.Effects = DragDropEffects.None;
+                    ShowDropHint((FrameworkElement)sender, L.F("drop.offline", name));
+                }
+                else
+                {
+                    bool move = SmartTiles.ShouldMove(dragged, destDir, shift, ctrl);
+                    e.Effects = move ? DragDropEffects.Move : DragDropEffects.Copy;
+                    ShowDropHint((FrameworkElement)sender, L.F(move ? "drop.move" : "drop.copy", name));
+                }
+                e.Handled = true;
+                return;
+            }
+            HideDropHint();
             if (e.Data.GetDataPresent(DataFormats.FileDrop) && (e.KeyStates & DragDropKeyStates.ShiftKey) == 0
                 && SmartTiles.IsRecycleBin(it))
             {
@@ -1995,6 +2045,22 @@ namespace DragLaunch
         private void Item_Drop(object sender, DragEventArgs e)
         {
             var it = (ItemData)((FrameworkElement)sender).Tag;
+            HideDropHint();
+            // Ordner-Kachel: Dateien hinein verschieben oder kopieren (wie im Explorer)
+            if (e.Data.GetDataPresent(DataFormats.FileDrop) && e.Data.GetData(DataFormats.FileDrop) is string[] toFolder
+                && SmartTiles.DropFolder(it, out bool folderOk) is string destDir)
+            {
+                e.Handled = true;
+                if (!folderOk) { SystemActions.Toast(L.F("drop.offline", it.Label)); return; }
+                bool move = SmartTiles.ShouldMove(toFolder, destDir,
+                    (e.KeyStates & DragDropKeyStates.ShiftKey) != 0, (e.KeyStates & DragDropKeyStates.ControlKey) != 0);
+                e.Effects = move ? DragDropEffects.Move : DragDropEffects.Copy;
+                Sounds.Play();
+                var hwnd = new WindowInteropHelper(this).Handle;
+                // erst nach dem Drop ausführen, damit der Explorer nicht auf uns warten muss
+                Dispatcher.BeginInvoke(new Action(() => SmartTiles.CopyOrMove(hwnd, toFolder, destDir, move)));
+                return;
+            }
             if (e.Data.GetDataPresent(DataFormats.FileDrop) && (e.KeyStates & DragDropKeyStates.ShiftKey) == 0
                 && e.Data.GetData(DataFormats.FileDrop) is string[] dropped)
             {

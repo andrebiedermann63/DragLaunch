@@ -2,6 +2,9 @@
 
 Neueste Version zuoberst. Stand: 04.12.2026
 
+## Version 48
+- **Dateien auf eine Ordner-Kachel ziehen** legt sie jetzt in diesen Ordner, wie im Explorer: auf demselben Laufwerk verschieben, sonst kopieren. Mit Shift wird immer verschoben, mit Strg immer kopiert. Ein Hinweis unter der Kachel zeigt vorher, was passiert; Windows zeigt den Fortschritt und fragt bei gleichen Namen nach. Als Kachel hinzufügen: auf einen leeren Platz ziehen.
+
 ## Version 47
 - **Hilfe:** Neues Hilfe-Fenster mit allen Funktionen, nach Themen geordnet und mit Suchfeld. Öffnen über Hauptmenü → «Hilfe… (F1)» oder die Taste **F1**. In den Einstellungen, den Eigenschaften einer Kachel oder den Windows-Funktionen zeigt F1 gleich das passende Kapitel. Die Hilfe funktioniert ohne Internet und ist auch auf GitHub lesbar (HELP-DE.md).
 

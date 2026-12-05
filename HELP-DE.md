@@ -36,6 +36,8 @@ Fährst du mit der Maus über einen Menüeintrag oder eine Einstellung, erklärt
 - **Verknüpfungen** (.lnk, .url) werden aufgelöst: Die Kachel zeigt direkt auf das Ziel und funktioniert auch, wenn die Verknüpfung gelöscht wird.
 - **Startmenü-Programme** werden mit ihrem echten Programmpfad eingetragen (z. B. `C:\Program Files\…\programm.exe`). Ältere Kacheln mit langen «shell:AppsFolder»-Adressen stellst du über Hauptmenü → «Startmenü-Kacheln auf echte Programmpfade umstellen…» um. Store-Apps, Steam und Webseiten bleiben unverändert.
 - **Datei auf ein Programm ziehen** öffnet sie mit diesem Programm. Mit **Shift** wird sie stattdessen als neue Kachel hinzugefügt.
+- **Dateien auf eine Ordner-Kachel ziehen** legt sie in diesen Ordner, wie im Explorer: auf demselben Laufwerk **verschieben**, auf ein anderes Laufwerk oder ins Netz **kopieren**. Mit **Shift** wird immer verschoben, mit **Strg** immer kopiert. Ein Hinweis unter der Kachel zeigt vor dem Loslassen, was passiert. Windows zeigt den Fortschritt, fragt bei gleichen Namen nach, und im Explorer lässt sich alles mit Strg+Z rückgängig machen.
+- **Als Kachel hinzufügen** will man etwas immer auf einem **leeren Platz**.
 - **Webseiten** bekommen automatisch das Symbol der Seite (Favicon). Rechtsklick → «Favicon neu laden», falls es sich geändert hat.
 
 ## Eigenschaften einer Kachel {#tile}
@@ -94,6 +96,7 @@ Die Helfer unter «Reparieren» laufen ohne Batch-Dateien und ohne Konsolenfenst
 
 - Ein Klick öffnet den Ordner im Explorer **oder** zeigt seinen Inhalt als Liste zum direkten Öffnen. Die Wahl gilt für alle Ordner (Einstellungen) oder pro Kachel (Rechtsklick bzw. Eigenschaften).
 - In der Liste öffnet ein Klick auf einen Unterordner diesen.
+- Dateien auf eine Ordner-Kachel ziehen verschiebt oder kopiert sie dorthin (siehe «Ziehen und Ablegen»). Ist der Ordner gerade nicht erreichbar, passiert nichts.
 - Schrift- und Icongrösse der Liste sind einstellbar.
 - **Netzlaufwerke**, die gerade nicht erreichbar sind, zeigen eine Weltkugel. DragLaunch prüft regelmässig im Hintergrund und zeigt das richtige Icon, sobald sie wieder da sind.
 
@@ -136,6 +139,7 @@ Hauptmenü → «Einstellungen…». Jede Änderung wirkt sofort und wird gleich
 | Strg+A | alle Kacheln im Tab auswählen |
 | Shift beim Ziehen | Kachel duplizieren |
 | Shift beim Ablegen auf ein Programm | als neue Kachel hinzufügen statt öffnen |
+| Dateien auf eine Ordner-Kachel ablegen | verschieben (gleiches Laufwerk) oder kopieren; Shift = verschieben, Strg = kopieren |
 | Strg+Ziehen auf leerer Stelle | Fenster verschieben |
 | Kachel über einem Tab halten | Tab wechseln |
 | Rechtsklick auf leere Stelle | Hauptmenü |
