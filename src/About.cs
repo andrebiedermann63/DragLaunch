@@ -10,7 +10,7 @@ namespace DragLaunch
     /// <summary>Programmversion: nur ganze Zahlen, angezeigt als 01, 02, 03 ...</summary>
     public static class AppInfo
     {
-        public const int Version = 48;
+        public const int Version = 50;
         public static string VersionText => L.F("about.version", Version.ToString("00"));
     }
 

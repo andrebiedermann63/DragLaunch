@@ -19,7 +19,7 @@ Drag programs, folders, files, websites and Steam games into tiles, arrange them
 - **Drag & drop for everything** – programs, folders, files, shortcuts, web links (with favicon). Move, swap, duplicate with Shift.
 - **Several tiles at once** – Ctrl+click to select, then drag together or right-click to colour, move to another tab or remove.
 - **Pops up at the screen edge** – adjustable zones on every edge; striped bars show them while you set them. Can be paused for VR and games.
-- **Folders as pull-down lists** – open a folder directly or browse its contents as a nested list.
+- **Folders as pull-down lists** – open a folder directly or browse its contents as a nested list. An already open Explorer window is brought to the front (or a new one opens, as you prefer).
 - **Windows functions** – about 65 settings pages, Control Panel, management consoles, Store apps and installed Steam games in a searchable list.
 - **Smart tiles** – Recycle Bin shows full/empty and empties by right-click; drag cmd/PowerShell onto an Explorer window to open it there; a dot marks running programs; scheduled shut down/restart (any hours and minutes) with countdown.
 - **Network aware** – network computers, shares and drives show a globe while offline and their real icon once reachable.
@@ -55,7 +55,7 @@ Programme, Ordner, Dateien, Webseiten und Steam-Spiele in Kacheln ziehen, genau 
 - **Drag & Drop für alles** – Programme, Ordner, Dateien, Verknüpfungen, Weblinks (mit Favicon). Verschieben, tauschen, mit Shift duplizieren.
 - **Mehrere Kacheln auf einmal** – mit Strg+Klick wählen, gemeinsam ziehen oder per Rechtsklick einfärben, in einen anderen Tab verschieben oder entfernen.
 - **Einblenden am Bildschirmrand** – einstellbare Zonen an jedem Rand; gestreifte Balken zeigen sie beim Einstellen. Bei VR und Spielen pausierbar.
-- **Ordner als Pulldown-Liste** – Ordner direkt öffnen oder den Inhalt als verschachtelte Liste zeigen.
+- **Ordner als Pulldown-Liste** – Ordner direkt öffnen oder den Inhalt als verschachtelte Liste zeigen. Ein schon offenes Explorer-Fenster kommt nach vorne (oder es öffnet sich ein neues, nach Wahl).
 - **Windows-Funktionen** – rund 65 Einstellungsseiten, Systemsteuerung, Verwaltungskonsolen, Store-Apps und installierte Steam-Spiele in einer durchsuchbaren Liste.
 - **Schlaue Kacheln** – Papierkorb zeigt voll/leer und leert per Rechtsklick; cmd/PowerShell auf ein Explorer-Fenster ziehen öffnet sie dort; ein Punkt markiert laufende Programme; zeitgesteuertes Herunterfahren/Neustarten (beliebige Stunden und Minuten) mit Restzeit.
 - **Netzwerk** – Netzwerk-Computer, Freigaben und Laufwerke zeigen offline eine Weltkugel und ihr echtes Icon, sobald sie erreichbar sind.

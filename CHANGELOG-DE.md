@@ -1,6 +1,13 @@
 # DragLaunch – Versionshistorie
 
-Neueste Version zuoberst. Stand: 04.12.2026
+Neueste Version zuoberst. Stand: 11.12.2026
+
+## Version 50
+- **Ordner schon offen:** Ein Klick auf eine Ordner-Kachel holt ein bereits offenes Explorer-Fenster dieses Ordners nach vorne, statt ein zweites zu öffnen. In den Einstellungen (Bereich «Ordner») lässt sich stattdessen «Immer neues Fenster öffnen» wählen, und pro Kachel geht es über Rechtsklick oder die Eigenschaften.
+- **Shift+Klick** auf eine Ordner-Kachel öffnet den Ordner immer in einem neuen Fenster.
+
+## Version 49
+- Dateien, die man direkt aus einem Archiv (z. B. 7-Zip, WinRAR) auf eine Ordner-Kachel zieht, werden jetzt dorthin kopiert. Bisher passierte nach dem Auspacken nichts.
 
 ## Version 48
 - **Dateien auf eine Ordner-Kachel ziehen** legt sie jetzt in diesen Ordner, wie im Explorer: auf demselben Laufwerk verschieben, sonst kopieren. Mit Shift wird immer verschoben, mit Strg immer kopiert. Ein Hinweis unter der Kachel zeigt vorher, was passiert; Windows zeigt den Fortschritt und fragt bei gleichen Namen nach. Als Kachel hinzufügen: auf einen leeren Platz ziehen.

@@ -36,7 +36,7 @@ Hovering over a menu entry or a setting shows a short text explaining what it do
 - **Shortcuts** (.lnk, .url) are resolved: the tile points straight at the target and keeps working if the shortcut is deleted.
 - **Start menu programs** are stored with their real program path (e.g. `C:\Program Files\…\program.exe`). Switch older tiles with long «shell:AppsFolder» addresses via main menu → «Switch Start menu tiles to real program paths…». Store apps, Steam and websites stay unchanged.
 - **Dropping a file on a program** opens it with that program. With **Shift** it is added as a new tile instead.
-- **Dropping files on a folder tile** puts them into that folder, like in Explorer: on the same drive they are **moved**, to another drive or the network they are **copied**. With **Shift** they are always moved, with **Ctrl** always copied. A note below the tile shows what will happen before you let go. Windows shows the progress, asks about equal names, and everything can be undone in Explorer with Ctrl+Z.
+- **Dropping files on a folder tile** puts them into that folder, like in Explorer: on the same drive they are **moved**, to another drive or the network they are **copied**. With **Shift** they are always moved, with **Ctrl** always copied. A note below the tile shows what will happen before you let go. Windows shows the progress, asks about equal names, and everything can be undone in Explorer with Ctrl+Z. Files dragged straight out of an archive (e.g. from 7-Zip or WinRAR) are always copied.
 - To **add something as a tile**, always drop it on an **empty spot**.
 - **Websites** get the site's icon (favicon) automatically. Right-click → «Reload favicon» if it has changed.
 
@@ -51,6 +51,7 @@ Right-click a tile → «Properties…».
 - **Custom icon:** .ico, .png, .exe or `file,number`. Empty = Windows icon. Custom icons are copied into the `Icons` folder.
 - **Run as administrator:** starts with administrator rights (Windows asks first).
 - **Folder click:** folders only: open in Explorer or show the contents as a list.
+- **Folder already open:** folders only: bring the existing Explorer window to the front or always open a new one. Default = as in the settings.
 - **Ask before starting:** default = only for shut down, restart etc.; or always or never.
 - **Window:** Normal, Minimised or Maximised. «Minimised» e.g. starts a script straight in the taskbar.
 
@@ -95,6 +96,8 @@ The helpers under «Repair» run without batch files or console windows; afterwa
 ## Folder tiles {#folders}
 
 - A click opens the folder in Explorer **or** shows its contents as a list for opening directly. The choice applies to all folders (settings) or per tile (right-click or properties).
+- **Folder already open:** If the folder is already open in an Explorer window, DragLaunch brings that window to the front (even when minimised) instead of opening a second one. If you prefer a new window every time, change this in the settings, for all folders or per tile (right-click → «If the folder is already open» or properties). If the folder sits in an Explorer tab that is not currently shown, a new window opens.
+- **Shift+click** on a folder tile always opens the folder in a new Explorer window, whatever is set (also for tiles that otherwise show the list).
 - In the list, clicking a subfolder opens it.
 - Dropping files on a folder tile moves or copies them there (see «Drag and drop»). If the folder is currently unreachable, nothing happens.
 - Font and icon size of the list can be set.
@@ -137,6 +140,7 @@ Main menu → «Settings…». Every change applies immediately and is saved rig
 | Esc | send DragLaunch to the back; clears a selection |
 | Ctrl+click | select a tile (without starting it) |
 | Ctrl+A | select all tiles in the tab |
+| Shift+click on a folder tile | always open the folder in a new Explorer window |
 | Shift while dragging | duplicate a tile |
 | Shift when dropping on a program | add as a new tile instead of opening |
 | Dropping files on a folder tile | move (same drive) or copy; Shift = move, Ctrl = copy |

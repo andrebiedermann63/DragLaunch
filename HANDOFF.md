@@ -1,6 +1,6 @@
 # DragLaunch – Übergabe (HANDOFF)
 
-**Stand:** Version 48 · 05.12.2026
+**Stand:** Version 50 · 11.12.2026
 **Zweck:** Damit ein neuer Chat ohne Vorgeschichte nahtlos weiterarbeiten kann. Bei **jeder** neuen Version aktualisieren.
 
 ---
@@ -44,6 +44,7 @@ Der Benutzer schreibt Deutsch (Schweiz, also „ss“ statt „ß“). Er baut u
 
 **Ordner**
 - Klick öffnet den Ordner **oder** zeigt eine verschachtelte Pulldown-Liste. Die Wahl gilt global (Standard) oder pro Icon (Rechtsklick).
+- Ordner schon offen (v50): `ExplorerWindows.Activate` holt ein vorhandenes Explorer-Fenster nach vorne, sonst neues Fenster. Global `FolderReuseWindow`, pro Kachel `FolderWindow` (Default/Reuse/New). Shift+Klick = immer neues Fenster (`Launcher.NewFolderWindow`). Alle Ordner-Öffnungen laufen über `Launcher.OpenFolder`.
 - In der Liste öffnet ein Klick auf einen Unterordner diesen.
 - **Netzwerk (nur teilweise):** Netzwerk-Computer wie `\\SERVER` lassen sich reinziehen und öffnen. Laut Test des Benutzers (Version 14) funktionieren **nicht**: „Netzwerk“ selbst reinziehen, und die Wahl „Liste anzeigen“ für `\\SERVER`. Der Benutzer verzichtet darauf. **Ersatz:** „Netzwerk“ steht in „Windows-Funktion hinzufügen“ unter Ordner (`shell:NetworkPlacesFolder`). Der Code (`ReadShellIdList`, `IsShellContainer`, `FillShell`) ist vorhanden, aber ungeprüft und nicht weiter verfolgen, ausser der Benutzer wünscht es.
 - Schrift- und Icongrösse der Liste sind einstellbar.
@@ -124,6 +125,7 @@ DragLaunch/
     HelpWindow.cs      Hilfe-Fenster (HELP-DE/EN.md, Themen + Suche, kleiner Markdown-Leser), F1 in allen Fenstern (RegisterClassHandler)
     SystemActions.cs   Eingebaute Funktionen "draglaunch:…" (Explorer/Startmenü neu starten, Icon-Cache, Bildschirm aus, DNS, Zwischenablage) + Toast
     UpdateCheck.cs     Prüfung auf neue Version (GitHub-API releases/latest, Tag vNN), Ergebnisfenster
+    ExplorerWindows.cs Offene Explorer-Fenster finden (Shell.Application.Windows) und nach vorne holen, nur sichtbarer Tab
     SmartTiles.cs      Schlaue Kacheln: Papierkorb, Konsolen im Explorer-Ordner, Läuft-Erkennung, Zeit-Herunterfahren
     WindowsTools.cs    Listen für „Windows-Funktion hinzufügen“ (statisch, MMC, Steam, AppsFolder) + Fenster
     About.cs           AppInfo.Version (ganzzahlig), UiScale (Dialog-Vergrösserung), AboutWindow
@@ -183,6 +185,7 @@ BackAfterLaunch=1
 Sound=01 Tick.wav    ; leer = kein Sound
 ContextFontSize=14   ; Schrift der Menüs
 FolderClick=Open|Menu
+FolderWindow=Reuse|New   ; Ordner schon offen: Fenster nach vorne holen oder neues
 MenuFontSize=18
 MenuIconSize=32
 Debug=1              ; optional
@@ -203,6 +206,7 @@ Item1.Col=0          ; Kachel-Spalte, 0-basiert
 Item1.Row=0          ; Kachel-Zeile, 0-basiert
 Item1.RunAsAdmin=1   ; optional
 Item1.FolderClick=Menu|Open   ; optional, sonst globaler Standard
+Item1.FolderWindow=Reuse|New  ; optional, sonst globaler Standard
 Item1.Color=#204060  ; optional, Kachelfarbe
 Item1.Confirm=Ask|Never     ; optional, Rückfrage vor dem Start
 Item1.Window=Minimized|Maximized   ; optional, Fensterart beim Start (ProcessStartInfo.WindowStyle)
@@ -252,6 +256,9 @@ Migrationen in `ConfigStore.Load()`:
 - **Sprachdateien nachführen:** `Languages\<Sprache>.ini` hat `[Strings]` (verwendete Texte) und `[Original]` (eingebauter Text beim letzten Schreiben). Ändert sich ein eingebauter Text und der Datei-Text ist noch der alte Original-Text, wird der neue übernommen; selbst angepasste Texte bleiben. Alte Dateien ohne `[Original]`: nur Schlüssel in `ChangedBeforeOriginal` werden ersetzt.
 
 ## 6. Stolpersteine, die schon einmal Probleme gemacht haben
+
+- **Explorer-Tabs (Windows 11):** `Shell.Application.Windows()` liefert jeden Tab als eigenen Eintrag mit dem HWND des ganzen Fensters. Einen bestimmten Tab auswählen geht nicht sauber; deshalb nur sichtbare Tabs als „offen“ werten.
+- **Ablegen aus Archivprogrammen:** 7-Zip & Co. liefern Pfade im Temp-Ordner und löschen die Dateien, sobald `Drop` zurückkehrt. Solche Dateien im Drop-Handler selbst verarbeiten, nie per `Dispatcher.BeginInvoke` verschieben.
 
 1. **`DpiChanged` ist ein Routed Event.** Jedes neue `Image` löst es aus, auch ohne echte Änderung. Ohne Filter (`OriginalSource == this` und tatsächlich geänderter DPI-Wert) entsteht eine **Endlosschleife**: Die Oberfläche friert ein.
 2. **Nie** innerhalb von Layout- oder Größen-Ereignissen Kinder neu aufbauen oder das Fenster verschieben. Stattdessen `RenderLater()` / `PositionLater()` verwenden (Dispatcher, Priorität Loaded). Sonst kommt „Der Enumerator ist ungültig…“.
@@ -328,6 +335,8 @@ Migrationen in `ConfigStore.Load()`:
 | 46 | Tooltips für Hauptmenü, Kachel-, Tab- und Auswahlmenü, Einstellungen und Eigenschaften (rund 80 `.tip`-Einträge, `L.TipFor`). „Startmenü-Adressen in Programmpfade umwandeln“ heisst jetzt „Startmenü-Kacheln auf echte Programmpfade umstellen…“. Sprachdateien mit Abschnitt `[Original]`, damit geänderte eingebaute Texte ankommen |
 | 47 | Hilfe-Fenster (`HelpWindow.cs`): Hauptmenü „Hilfe… (F1)“ und F1 in jedem Fenster (Kapitel nach Fenstertyp), Themenliste mit Suche (alle Wörter), Inhalt aus `HELP-DE.md`/`HELP-EN.md` (13 Kapitel). Fehlt die Datei, Hinweis mit GitHub-Link. Tooltip „Windows-Funktion hinzufügen“ korrigiert (Einträge werden mit „Hinzufügen“/Doppelklick übernommen, nicht gezogen) |
 | 48 | Dateien auf eine Ordner-Kachel ziehen = dorthin verschieben/kopieren wie im Explorer (`SmartTiles.DropFolder/ShouldMove/CopyOrMove`, SHFileOperation FO_MOVE/FO_COPY mit FOF_ALLOWUNDO). Ohne Taste: gleiches Laufwerk = verschieben, sonst kopieren; Shift = verschieben, Strg = kopieren. Hinweis-Popup unter der Kachel („Verschieben nach: …“). Nicht erreichbarer Netzordner: nichts tun, Hinweis. Dateien, die schon im Zielordner liegen, werden übersprungen. Als Kachel hinzufügen = auf leeren Platz ziehen (bewusst keine Alt-Taste) |
+| 49 | Ordner-Kachel: Dateien aus dem Temp-Ordner (Archivprogramme wie 7-Zip/WinRAR packen beim Ziehen dorthin aus und löschen nach dem Drop wieder) werden sofort und synchron im Drop kopiert (`SmartTiles.FromTempFolder`), immer Kopieren, auch im Hinweis. Vorher: verzögerte Ausführung per BeginInvoke → Dateien schon weg → nichts passierte |
+| 50 | Ordner schon offen: `ExplorerWindows.Activate` sucht in `Shell.Application.Windows()` (nur explorer.exe) nach `Document.Folder.Self.Path` (normalisiert, ohne End-Backslash) und holt das Fenster nach vorne (`SW_RESTORE` falls minimiert, `SetForegroundWindow`). Windows-11-Tabs: nur der sichtbare Tab zählt (`IServiceProvider.QueryService(SID_STopLevelBrowser, IShellBrowser)` → `GetWindow` → `IsWindowVisible`); verdeckter Tab = gilt als nicht offen. Neues Fenster = `explorer.exe "pfad"`. Einstellung `FolderWindow=Reuse|New`, pro Kachel `ItemN.FolderWindow`, Rechtsklickmenü und Eigenschaften. Shift+Klick = immer neues Fenster (auch bei Listen-Kacheln). Ordnerliste nutzt den globalen Standard |
 
 ## 8. Offene Ideen / Backlog (nicht beauftragt, nur angeboten)
 

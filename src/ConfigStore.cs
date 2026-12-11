@@ -106,6 +106,7 @@ namespace DragLaunch
             s.MenuFontSize = D(g, "MenuFontSize", s.MenuFontSize, 8, 40);
             s.MenuIconSize = I(g, "MenuIconSize", s.MenuIconSize, 16, 64);
             s.FolderOpensMenu = !string.Equals(S(g, "FolderClick", "Menu"), "Open", StringComparison.OrdinalIgnoreCase);
+            s.FolderReuseWindow = !string.Equals(S(g, "FolderWindow", "Reuse"), "New", StringComparison.OrdinalIgnoreCase);
 
             Dictionary<string, string> t = Sec(ini, "Tabs");
             int count = I(t, "Count", 0, 0, 200);
@@ -139,6 +140,10 @@ namespace DragLaunch
                     it.FolderMode = fm.Equals("Menu", StringComparison.OrdinalIgnoreCase) ? FolderMode.Menu
                                   : fm.Equals("Open", StringComparison.OrdinalIgnoreCase) ? FolderMode.Open
                                   : FolderMode.Default;
+                    string fw = S(ts, p + "FolderWindow", "Default");
+                    it.FolderWindow = fw.Equals("Reuse", StringComparison.OrdinalIgnoreCase) ? FolderWindowMode.Reuse
+                                    : fw.Equals("New", StringComparison.OrdinalIgnoreCase) ? FolderWindowMode.New
+                                    : FolderWindowMode.Default;
                     string cf = S(ts, p + "Confirm", "");
                     it.Confirm = cf.Equals("Ask", StringComparison.OrdinalIgnoreCase) ? ConfirmMode.Ask
                                : cf.Equals("Never", StringComparison.OrdinalIgnoreCase) ? ConfirmMode.Never
@@ -295,6 +300,7 @@ namespace DragLaunch
             WriteEdge(sb, "Left", s.Left);
             WriteEdge(sb, "Right", s.Right);
             W(sb, "FolderClick", s.FolderOpensMenu ? "Menu" : "Open");
+            W(sb, "FolderWindow", s.FolderReuseWindow ? "Reuse" : "New");
             W(sb, "MenuFontSize", s.MenuFontSize);
             W(sb, "MenuIconSize", s.MenuIconSize);
             sb.AppendLine();
@@ -324,6 +330,7 @@ namespace DragLaunch
                     W(sb, p + "Row", it.Row);
                     if (it.RunAsAdmin) W(sb, p + "RunAsAdmin", true);
                     if (it.FolderMode != FolderMode.Default) W(sb, p + "FolderClick", it.FolderMode.ToString());
+                    if (it.FolderWindow != FolderWindowMode.Default) W(sb, p + "FolderWindow", it.FolderWindow.ToString());
                     if (!string.IsNullOrEmpty(it.TileColor)) W(sb, p + "Color", it.TileColor);
                     if (it.Confirm != ConfirmMode.Default) W(sb, p + "Confirm", it.Confirm.ToString());
                     if (it.Show != ShowMode.Normal) W(sb, p + "Window", it.Show.ToString());

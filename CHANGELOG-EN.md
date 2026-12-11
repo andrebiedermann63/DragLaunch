@@ -1,6 +1,13 @@
 # DragLaunch – Version history
 
-Newest version first. As of 4 Dec 2026
+Newest version first. As of 11 Dec 2026
+
+## Version 50
+- **Folder already open:** Clicking a folder tile brings an Explorer window that already shows this folder to the front instead of opening a second one. In the settings («Folders») you can choose «Always open a new window» instead, and per tile via right-click or the properties.
+- **Shift+click** on a folder tile always opens the folder in a new window.
+
+## Version 49
+- Files dragged straight out of an archive (e.g. 7-Zip, WinRAR) onto a folder tile are now copied there. Before, nothing happened after unpacking.
 
 ## Version 48
 - **Dropping files on a folder tile** now puts them into that folder, like in Explorer: moved on the same drive, otherwise copied. Shift always moves, Ctrl always copies. A note below the tile shows what will happen; Windows shows the progress and asks about equal names. To add a tile instead, drop on an empty spot.

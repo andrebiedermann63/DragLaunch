@@ -36,7 +36,7 @@ Fährst du mit der Maus über einen Menüeintrag oder eine Einstellung, erklärt
 - **Verknüpfungen** (.lnk, .url) werden aufgelöst: Die Kachel zeigt direkt auf das Ziel und funktioniert auch, wenn die Verknüpfung gelöscht wird.
 - **Startmenü-Programme** werden mit ihrem echten Programmpfad eingetragen (z. B. `C:\Program Files\…\programm.exe`). Ältere Kacheln mit langen «shell:AppsFolder»-Adressen stellst du über Hauptmenü → «Startmenü-Kacheln auf echte Programmpfade umstellen…» um. Store-Apps, Steam und Webseiten bleiben unverändert.
 - **Datei auf ein Programm ziehen** öffnet sie mit diesem Programm. Mit **Shift** wird sie stattdessen als neue Kachel hinzugefügt.
-- **Dateien auf eine Ordner-Kachel ziehen** legt sie in diesen Ordner, wie im Explorer: auf demselben Laufwerk **verschieben**, auf ein anderes Laufwerk oder ins Netz **kopieren**. Mit **Shift** wird immer verschoben, mit **Strg** immer kopiert. Ein Hinweis unter der Kachel zeigt vor dem Loslassen, was passiert. Windows zeigt den Fortschritt, fragt bei gleichen Namen nach, und im Explorer lässt sich alles mit Strg+Z rückgängig machen.
+- **Dateien auf eine Ordner-Kachel ziehen** legt sie in diesen Ordner, wie im Explorer: auf demselben Laufwerk **verschieben**, auf ein anderes Laufwerk oder ins Netz **kopieren**. Mit **Shift** wird immer verschoben, mit **Strg** immer kopiert. Ein Hinweis unter der Kachel zeigt vor dem Loslassen, was passiert. Windows zeigt den Fortschritt, fragt bei gleichen Namen nach, und im Explorer lässt sich alles mit Strg+Z rückgängig machen. Dateien direkt aus einem Archiv (z. B. aus 7-Zip oder WinRAR gezogen) werden immer kopiert.
 - **Als Kachel hinzufügen** will man etwas immer auf einem **leeren Platz**.
 - **Webseiten** bekommen automatisch das Symbol der Seite (Favicon). Rechtsklick → «Favicon neu laden», falls es sich geändert hat.
 
@@ -51,6 +51,7 @@ Rechtsklick auf eine Kachel → «Eigenschaften…».
 - **Eigenes Icon:** .ico, .png, .exe oder `datei,nummer`. Leer = Windows-Icon. Eigene Icons werden in den Ordner `Icons` kopiert.
 - **Als Administrator ausführen:** startet mit Administratorrechten (Windows fragt nach).
 - **Klick auf Ordner:** nur bei Ordnern: im Explorer öffnen oder Inhalt als Liste zeigen.
+- **Ordner schon offen:** nur bei Ordnern: vorhandenes Explorer-Fenster nach vorne holen oder immer ein neues öffnen. Standard = wie in den Einstellungen.
 - **Vor dem Starten nachfragen:** Standard = nur bei Herunterfahren, Neustart usw.; oder immer bzw. nie.
 - **Fenster:** Normal, Minimiert oder Maximiert. «Minimiert» startet z. B. ein Skript gleich in der Taskleiste.
 
@@ -95,6 +96,8 @@ Die Helfer unter «Reparieren» laufen ohne Batch-Dateien und ohne Konsolenfenst
 ## Ordner-Kacheln {#folders}
 
 - Ein Klick öffnet den Ordner im Explorer **oder** zeigt seinen Inhalt als Liste zum direkten Öffnen. Die Wahl gilt für alle Ordner (Einstellungen) oder pro Kachel (Rechtsklick bzw. Eigenschaften).
+- **Ordner schon offen:** Ist der Ordner bereits in einem Explorer-Fenster offen, holt DragLaunch dieses Fenster nach vorne (auch wenn es minimiert ist), statt ein zweites zu öffnen. Wer lieber jedes Mal ein neues Fenster will, stellt das in den Einstellungen um, für alle Ordner oder pro Kachel (Rechtsklick → «Wenn der Ordner schon offen ist» bzw. Eigenschaften). Liegt der Ordner in einem Explorer-Tab, der gerade nicht angezeigt wird, öffnet sich ein neues Fenster.
+- **Shift+Klick** auf eine Ordner-Kachel öffnet den Ordner immer in einem neuen Explorer-Fenster, egal was eingestellt ist (auch bei Kacheln, die sonst die Liste zeigen).
 - In der Liste öffnet ein Klick auf einen Unterordner diesen.
 - Dateien auf eine Ordner-Kachel ziehen verschiebt oder kopiert sie dorthin (siehe «Ziehen und Ablegen»). Ist der Ordner gerade nicht erreichbar, passiert nichts.
 - Schrift- und Icongrösse der Liste sind einstellbar.
@@ -137,6 +140,7 @@ Hauptmenü → «Einstellungen…». Jede Änderung wirkt sofort und wird gleich
 | Esc | DragLaunch in den Hintergrund; hebt eine Auswahl auf |
 | Strg+Klick | Kachel auswählen (ohne zu starten) |
 | Strg+A | alle Kacheln im Tab auswählen |
+| Shift+Klick auf eine Ordner-Kachel | Ordner immer in einem neuen Explorer-Fenster öffnen |
 | Shift beim Ziehen | Kachel duplizieren |
 | Shift beim Ablegen auf ein Programm | als neue Kachel hinzufügen statt öffnen |
 | Dateien auf eine Ordner-Kachel ablegen | verschieben (gleiches Laufwerk) oder kopieren; Shift = verschieben, Strg = kopieren |

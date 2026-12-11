@@ -890,7 +890,12 @@ namespace DragLaunch
             if (folder != null)
             {
                 bool menu = it.FolderMode == FolderMode.Default ? S.FolderOpensMenu : it.FolderMode == FolderMode.Menu;
-                if (menu) { ShowFolderMenu(folder, element); return; }
+                if (menu && (Keyboard.Modifiers & ModifierKeys.Shift) == 0) { ShowFolderMenu(folder, element); return; }
+                if (!SystemActions.IsAction(it.Path))
+                {
+                    Launcher.OpenFolder(folder, Launcher.NewFolderWindow(it), it.Show);
+                    return;
+                }
             }
             Launcher.Start(it);
         }
@@ -912,13 +917,17 @@ namespace DragLaunch
 
             if (folder != null)
             {
-                cm.Items.Add(MI(L.T("folder.open"), () => Launcher.Open(folder)));
+                cm.Items.Add(MI(L.T("folder.open"), () => Launcher.OpenFolder(folder, Launcher.NewFolderWindow(it))));
                 cm.Items.Add(MI(L.T("item.showlist"), () => ShowFolderMenu(folder, el)));
                 cm.Items.Add(new Separator());
                 bool showsList = it.FolderMode == FolderMode.Default ? S.FolderOpensMenu : it.FolderMode == FolderMode.Menu;
                 cm.Items.Add(new MenuItem { Header = L.T("item.clickheader"), IsEnabled = false, FontWeight = FontWeights.SemiBold });
                 cm.Items.Add(ModeItem(it, FolderMode.Menu, L.T("item.clicklist"), showsList));
                 cm.Items.Add(ModeItem(it, FolderMode.Open, L.T("item.clickopen"), !showsList));
+                bool reuse = it.FolderWindow == FolderWindowMode.Default ? S.FolderReuseWindow : it.FolderWindow == FolderWindowMode.Reuse;
+                cm.Items.Add(new MenuItem { Header = L.T("item.winheader"), IsEnabled = false, FontWeight = FontWeights.SemiBold });
+                cm.Items.Add(WinItem(it, FolderWindowMode.Reuse, L.T("item.winreuse"), reuse));
+                cm.Items.Add(WinItem(it, FolderWindowMode.New, L.T("item.winnew"), !reuse));
             }
             else
             {
@@ -945,6 +954,14 @@ namespace DragLaunch
             cm.Items.Add(MI(L.T("item.remove"), () => RemoveItem(it)));
             cm.PlacementTarget = el;
             cm.IsOpen = true;
+        }
+
+        private MenuItem WinItem(ItemData it, FolderWindowMode mode, string text, bool isChecked)
+        {
+            var mi = new MenuItem { Header = text, IsCheckable = true, IsChecked = isChecked };
+            Tip(mi);
+            mi.Click += (s, e) => { it.FolderWindow = mode; ConfigStore.Save(); };
+            return mi;
         }
 
         private MenuItem ModeItem(ItemData it, FolderMode mode, string text, bool isChecked)
@@ -1763,7 +1780,7 @@ namespace DragLaunch
                 foreach (ItemData it in items)
                 {
                     string folder = Launcher.FolderOf(it);
-                    if (folder != null) Launcher.Open(folder); else Launcher.Start(it);
+                    if (folder != null) Launcher.OpenFolder(folder, Launcher.NewFolderWindow(it)); else Launcher.Start(it);
                 }
             }));
             cm.Items.Add(new Separator());
@@ -2057,8 +2074,12 @@ namespace DragLaunch
                 e.Effects = move ? DragDropEffects.Move : DragDropEffects.Copy;
                 Sounds.Play();
                 var hwnd = new WindowInteropHelper(this).Handle;
-                // erst nach dem Drop ausführen, damit der Explorer nicht auf uns warten muss
-                Dispatcher.BeginInvoke(new Action(() => SmartTiles.CopyOrMove(hwnd, toFolder, destDir, move)));
+                if (SmartTiles.FromTempFolder(toFolder))
+                    // aus einem Archivprogramm (7-Zip …): sofort kopieren, solange die ausgepackten Dateien noch existieren
+                    SmartTiles.CopyOrMove(hwnd, toFolder, destDir, false);
+                else
+                    // sonst erst nach dem Drop ausführen, damit der Explorer nicht auf uns warten muss
+                    Dispatcher.BeginInvoke(new Action(() => SmartTiles.CopyOrMove(hwnd, toFolder, destDir, move)));
                 return;
             }
             if (e.Data.GetDataPresent(DataFormats.FileDrop) && (e.KeyStates & DragDropKeyStates.ShiftKey) == 0

@@ -170,6 +170,7 @@ namespace DragLaunch
         private readonly TextBox _label, _path, _args, _workDir, _icon;
         private readonly CheckBox _admin;
         private readonly ComboBox _folderMode;
+        private readonly ComboBox _folderWin;
         private readonly ComboBox _confirm;
         private readonly ComboBox _show;
         private readonly Grid _grid = new Grid();
@@ -214,6 +215,15 @@ namespace DragLaunch
                 MinWidth = 260
             };
             Place(L.T("props.folderclick"), _folderMode);
+
+            _folderWin = new ComboBox
+            {
+                ItemsSource = new[] { L.T("props.fmdefault"), L.T("folderwin.reuse"), L.T("folderwin.new") },
+                SelectedIndex = (int)it.FolderWindow,
+                HorizontalAlignment = HorizontalAlignment.Left,
+                MinWidth = 260
+            };
+            Place(L.T("props.folderwin"), _folderWin);
 
             _confirm = new ComboBox
             {
@@ -274,6 +284,7 @@ namespace DragLaunch
             _it.IconFile = icon;
             _it.RunAsAdmin = _admin.IsChecked == true;
             _it.FolderMode = (FolderMode)Math.Max(0, _folderMode.SelectedIndex);
+            _it.FolderWindow = (FolderWindowMode)Math.Max(0, _folderWin.SelectedIndex);
             _it.Confirm = (ConfirmMode)Math.Max(0, _confirm.SelectedIndex);
             _it.Show = (ShowMode)Math.Max(0, _show.SelectedIndex);
             DialogResult = true;

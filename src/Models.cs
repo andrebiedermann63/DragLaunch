@@ -4,6 +4,9 @@ namespace DragLaunch
 {
     public enum FolderMode { Default = 0, Menu = 1, Open = 2 }
 
+    /// <summary>Ordner schon im Explorer offen: Standard (aus den Einstellungen), vorhandenes Fenster nach vorne, immer neues Fenster.</summary>
+    public enum FolderWindowMode { Default = 0, Reuse = 1, New = 2 }
+
     public class ItemData
     {
         public string Path = "";
@@ -17,6 +20,7 @@ namespace DragLaunch
         public double Y;
         public bool RunAsAdmin;
         public FolderMode FolderMode = FolderMode.Default;
+        public FolderWindowMode FolderWindow = FolderWindowMode.Default;   // Ordner schon offen: nach vorne holen oder neues Fenster
         public string TileColor = "";   // Hintergrundfarbe der Kachel (#RRGGBB), leer = keine
         public ConfirmMode Confirm = ConfirmMode.Default;   // Rückfrage vor dem Starten
         public ShowMode Show = ShowMode.Normal;              // Fenster beim Starten: normal, minimiert, maximiert
@@ -105,6 +109,7 @@ namespace DragLaunch
 
         // Ordner
         public bool FolderOpensMenu = true;
+        public bool FolderReuseWindow = true;   // Ordner schon offen: vorhandenes Explorer-Fenster nach vorne holen (false = immer neues Fenster)
         public double MenuFontSize = 14;      // Schriftgrösse der Ordnerliste
         public int MenuIconSize = 24;         // Icongrösse der Ordnerliste   // Standard für Ordner: true = Pulldown-Liste, false = öffnen
 

@@ -157,6 +157,8 @@ namespace DragLaunch
             Header(L.T("s.folders"));
             Choice(L.T("s.folderclick"), new[] { L.T("props.fmlist"), L.T("folder.open") },
                 () => S.FolderOpensMenu ? 0 : 1, i => S.FolderOpensMenu = i == 0);
+            Choice(L.T("s.folderwin"), new[] { L.T("folderwin.reuse"), L.T("folderwin.new") },
+                () => S.FolderReuseWindow ? 0 : 1, i => S.FolderReuseWindow = i == 0);
             Note(L.T("s.foldernote"));
             Num(L.T("s.menufont"), () => S.MenuFontSize, v => S.MenuFontSize = v, 8, 40, "pt", false);
             Num(L.T("s.menuicon"), () => S.MenuIconSize, v => S.MenuIconSize = (int)v, 16, 64, "px");

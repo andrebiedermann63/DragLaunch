@@ -111,9 +111,27 @@ namespace DragLaunch
         private static readonly Dictionary<string, (bool IsDir, DateTime At)> DirCache =
             new Dictionary<string, (bool, DateTime)>(StringComparer.OrdinalIgnoreCase);
 
-        /// <summary>Windows-Regel ohne Taste: gleiches Laufwerk = verschieben, sonst kopieren. Shift = verschieben, Strg = kopieren.</summary>
+        /// <summary>
+        /// Dateien aus dem temporären Ordner von Windows: so liefern Archivprogramme (7-Zip, WinRAR …) ausgepackte Dateien.
+        /// Sie löschen sie wieder, sobald das Ablegen beendet ist; also sofort und nur kopieren.
+        /// </summary>
+        public static bool FromTempFolder(IEnumerable<string> files)
+        {
+            string temp;
+            try { temp = Path.GetFullPath(Path.GetTempPath()).TrimEnd('\\') + "\\"; } catch { return false; }
+            return files.Any(f =>
+            {
+                try { return Path.GetFullPath(f).StartsWith(temp, StringComparison.OrdinalIgnoreCase); } catch { return false; }
+            });
+        }
+
+        /// <summary>
+        /// Windows-Regel ohne Taste: gleiches Laufwerk = verschieben, sonst kopieren. Shift = verschieben, Strg = kopieren.
+        /// Dateien aus dem temporären Ordner (Archivprogramme) werden immer kopiert.
+        /// </summary>
         public static bool ShouldMove(IEnumerable<string> files, string dest, bool shift, bool ctrl)
         {
+            if (FromTempFolder(files)) return false;
             if (shift) return true;
             if (ctrl) return false;
             string root = Root(dest);

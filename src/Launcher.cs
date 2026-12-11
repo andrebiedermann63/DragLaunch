@@ -272,6 +272,37 @@ namespace DragLaunch
                 Run(new ProcessStartInfo(path) { UseShellExecute = true }, path);
         }
 
+        /// <summary>Soll ein Ordner in einem neuen Explorer-Fenster aufgehen? Shift = immer neu, sonst Kachel-Wahl bzw. Einstellung.</summary>
+        public static bool NewFolderWindow(ItemData it)
+        {
+            if ((System.Windows.Input.Keyboard.Modifiers & System.Windows.Input.ModifierKeys.Shift) != 0) return true;
+            FolderWindowMode m = it?.FolderWindow ?? FolderWindowMode.Default;
+            return m == FolderWindowMode.Default ? !ConfigStore.Settings.FolderReuseWindow : m == FolderWindowMode.New;
+        }
+
+        /// <summary>Ordner öffnen nach Standard-Einstellung (Ordnerliste, ohne eigene Kachel-Wahl).</summary>
+        public static void OpenFolder(string folder) => OpenFolder(folder, NewFolderWindow(null));
+
+        /// <summary>Ordner im Explorer öffnen. newWindow=false: ist er schon offen (sichtbar), dieses Fenster nach vorne holen.</summary>
+        public static void OpenFolder(string folder, bool newWindow, ShowMode show = ShowMode.Normal)
+        {
+            if (string.IsNullOrEmpty(folder)) return;
+            bool special = folder.StartsWith("::") || IsUrl(folder);   // Shell-Ordner wie "Netzwerk", shell:...
+            if (!newWindow && !special && ExplorerWindows.Activate(folder)) { Launched?.Invoke(); return; }
+            if (newWindow || special)
+            {
+                var psi = new ProcessStartInfo("explorer.exe", "\"" + folder + "\"") { UseShellExecute = true };
+                if (show == ShowMode.Minimized) psi.WindowStyle = ProcessWindowStyle.Minimized;
+                else if (show == ShowMode.Maximized) psi.WindowStyle = ProcessWindowStyle.Maximized;
+                Run(psi, folder);
+                return;
+            }
+            var p2 = new ProcessStartInfo(folder) { UseShellExecute = true };
+            if (show == ShowMode.Minimized) p2.WindowStyle = ProcessWindowStyle.Minimized;
+            else if (show == ShowMode.Maximized) p2.WindowStyle = ProcessWindowStyle.Maximized;
+            Run(p2, folder);
+        }
+
         public static void ShowInExplorer(string path)
         {
             path = Expand(path);
@@ -349,7 +380,7 @@ namespace DragLaunch
         {
             parent.Items.Clear();
             var open = new MenuItem { Header = L.T("folder.open"), FontWeight = FontWeights.SemiBold };
-            open.Click += (s, e) => { Open(folder); e.Handled = true; };
+            open.Click += (s, e) => { OpenFolder(folder); e.Handled = true; };
             parent.Items.Add(open);
             parent.Items.Add(new Separator());
 
@@ -400,7 +431,7 @@ namespace DragLaunch
                     if (!ReferenceEquals(OwningMenuItem(e.OriginalSource as DependencyObject), mi)) return;
                     e.Handled = true;
                     root.IsOpen = false;
-                    Open(path);
+                    OpenFolder(path);
                 };
                 parent.Items.Add(mi);
             }
@@ -480,7 +511,7 @@ namespace DragLaunch
                         if (!ReferenceEquals(OwningMenuItem(e.OriginalSource as DependencyObject), mi)) return;
                         e.Handled = true;
                         root.IsOpen = false;
-                        Open(path);
+                        OpenFolder(path);
                     };
                 }
                 else mi.Click += (s, e) => { Open(path); e.Handled = true; };
