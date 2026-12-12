@@ -26,8 +26,10 @@ namespace DragLaunch
         public const string MonitorOff = Prefix + "monitor-off";
         public const string FlushDns = Prefix + "flush-dns";
         public const string ClearClipboard = Prefix + "clear-clipboard";
+        public const string Volume = Prefix + "volume";   // Lautstärke: Klick = stumm, Mausrad = lauter/leiser
 
         public static bool IsAction(string path) => path != null && path.StartsWith(Prefix, StringComparison.OrdinalIgnoreCase);
+        public static bool IsVolume(string path) => string.Equals(path?.Trim(), Volume, StringComparison.OrdinalIgnoreCase);
 
         /// <summary>Führt die Funktion aus. Langsame Teile laufen im Hintergrund, die Oberfläche bleibt bedienbar.</summary>
         public static void Run(string path)
@@ -43,6 +45,7 @@ namespace DragLaunch
                     case MonitorOff: DoMonitorOff(); break;
                     case FlushDns: Task.Run(DoFlushDns); break;
                     case ClearClipboard: DoClearClipboard(); break;
+                    case Volume: AudioVolume.ToggleMute(); break;
                     default: Log.Note("Unbekannte Funktion: " + path); break;
                 }
             }

@@ -16,11 +16,12 @@ Fährst du mit der Maus über einen Menüeintrag oder eine Einstellung, erklärt
 
 ## Kacheln und Tabs {#tiles}
 
-- **Starten:** Klick auf die Kachel.
+- **Starten:** Klick auf die Kachel. Läuft das Programm schon, holt der Klick sein Fenster nach vorne (auch wenn es minimiert ist), statt es nochmals zu starten. **Shift+Klick** startet immer neu. Das gilt für Programm-Kacheln ohne Argumente; Einstellung für alle Kacheln in den Einstellungen, pro Kachel per Rechtsklick → «Wenn das Programm schon läuft» oder in den Eigenschaften.
 - **Verschieben:** Kachel auf einen anderen Platz ziehen. Ist er belegt, tauschen die beiden.
 - **Duplizieren:** beim Ziehen **Shift** halten.
 - **In einen anderen Tab:** Kachel über einem Tab kurz halten (der Tab wechselt) oder direkt auf dem Tab loslassen.
 - **Mehrere auf einmal:** **Strg+Klick** wählt Kacheln aus, **Strg+A** alle im Tab. Ausgewählte Kacheln lassen sich gemeinsam ziehen, färben, starten, entfernen oder in einen anderen Tab verschieben (Rechtsklick). **Esc** hebt die Auswahl auf.
+- **Pfad kopieren:** Rechtsklick → «Pfad kopieren» legt den vollständigen Pfad bzw. die Webadresse in die Zwischenablage.
 - **Kachelfarbe:** Rechtsklick → «Kachelfarbe…», z. B. um Gruppen zu bilden.
 - **Lücken schliessen:** Hauptmenü → «Icons zusammenrücken (Lücken schliessen)».
 - **Spalten und Zeilen:** am rechten Fensterrand (Spalten) oder am oberen Rand (Zeilen) ziehen, oder in den Einstellungen.
@@ -51,7 +52,7 @@ Rechtsklick auf eine Kachel → «Eigenschaften…».
 - **Eigenes Icon:** .ico, .png, .exe oder `datei,nummer`. Leer = Windows-Icon. Eigene Icons werden in den Ordner `Icons` kopiert.
 - **Als Administrator ausführen:** startet mit Administratorrechten (Windows fragt nach).
 - **Klick auf Ordner:** nur bei Ordnern: im Explorer öffnen oder Inhalt als Liste zeigen.
-- **Ordner schon offen:** nur bei Ordnern: vorhandenes Explorer-Fenster nach vorne holen oder immer ein neues öffnen. Standard = wie in den Einstellungen.
+- **Schon offen / läuft schon:** bei Ordnern: vorhandenes Explorer-Fenster nach vorne holen oder immer ein neues öffnen. Bei Programmen (ohne Argumente): laufendes Fenster nach vorne holen oder neu starten. Standard = wie in den Einstellungen.
 - **Vor dem Starten nachfragen:** Standard = nur bei Herunterfahren, Neustart usw.; oder immer bzw. nie.
 - **Fenster:** Normal, Minimiert oder Maximiert. «Minimiert» startet z. B. ein Skript gleich in der Taskleiste.
 
@@ -76,7 +77,8 @@ Manche Kacheln zeigen mehr als ein Icon:
 
 - **Papierkorb:** zeigt voll oder leer an, der Tooltip nennt Anzahl und Grösse. Rechtsklick → «Papierkorb leeren». Dateien darauf ziehen löscht sie in den Papierkorb.
 - **Eingabeaufforderung, PowerShell, Terminal:** auf ein Explorer-Fenster oder den Desktop ziehen öffnet sie direkt in diesem Ordner. Beim Ziehen zeigt ein Hinweis, welcher Ordner es wird.
-- **Laufende Programme** bekommen einen Punkt unter der Kachel (abschaltbar in den Einstellungen).
+- **Laufende Programme** bekommen einen Punkt unter der Kachel (abschaltbar in den Einstellungen). Ein Klick holt ihr Fenster nach vorne (siehe «Kacheln und Tabs»).
+- **Lautstärke:** zeigt oben die aktuelle Lautstärke bzw. «stumm». Mausrad über der Kachel = lauter/leiser (2 % pro Raste), Klick = stumm schalten bzw. wieder ein. Gilt für das Standard-Ausgabegerät von Windows. Zu finden in den Windows-Funktionen unter «Werkzeuge».
 - **Herunterfahren und Neu starten:** Rechtsklick → «Zeitgesteuert» für 15 Minuten bis 3 Stunden oder «Andere Zeit …» mit Stunden und Minuten. Die Restzeit steht auf der Kachel; abbrechen per Rechtsklick oder im Hauptmenü.
 
 ## Windows-Funktionen {#wintools}
@@ -87,7 +89,7 @@ Hauptmenü → «Windows-Funktion hinzufügen…» zeigt eine Liste fertiger Ein
 - **Verwaltung**, z. B. Datenträgerbereinigung, auch «mit Systemdateien» (startet als Administrator und zeigt die Systemdateien gleich an)
 - **Energie und Sitzung:** Herunterfahren, Neu starten (mit oder ohne Rückfrage), Abmelden, Sperren, Ruhezustand, Bildschirm aus
 - **Reparieren:** Explorer neu starten, Startmenü und Suche neu starten, Icon-Cache erneuern, DNS-Cache leeren
-- **Werkzeuge** (z. B. Eingabeaufforderung, auch als Administrator; Zwischenablage leeren), **Ordner**, **Steam-Spiele**, **Installierte Apps**
+- **Werkzeuge** (z. B. Eingabeaufforderung, auch als Administrator; Zwischenablage leeren; Lautstärke), **Ordner**, **Steam-Spiele**, **Installierte Apps**
 
 Gruppen auf- und zuklappen per Klick auf die Überschrift. Das Suchfeld findet mehrere Begriffe gleichzeitig. Einträge auswählen (mehrere mit Strg oder Shift) und «Hinzufügen» klicken, oder einen Eintrag doppelklicken. Er landet auf dem nächsten freien Platz und lässt sich danach beliebig verschieben. «Eigener Eintrag…» legt eine leere Kachel an.
 
@@ -141,6 +143,8 @@ Hauptmenü → «Einstellungen…». Jede Änderung wirkt sofort und wird gleich
 | Strg+Klick | Kachel auswählen (ohne zu starten) |
 | Strg+A | alle Kacheln im Tab auswählen |
 | Shift+Klick auf eine Ordner-Kachel | Ordner immer in einem neuen Explorer-Fenster öffnen |
+| Shift+Klick auf eine Programm-Kachel | Programm immer neu starten, auch wenn es schon läuft |
+| Mausrad über der Lautstärke-Kachel | lauter / leiser |
 | Shift beim Ziehen | Kachel duplizieren |
 | Shift beim Ablegen auf ein Programm | als neue Kachel hinzufügen statt öffnen |
 | Dateien auf eine Ordner-Kachel ablegen | verschieben (gleiches Laufwerk) oder kopieren; Shift = verschieben, Strg = kopieren |
@@ -161,6 +165,9 @@ Vermutlich stammt sie aus dem Startmenü. Hauptmenü → «Startmenü-Kacheln au
 
 **Ein Netzlaufwerk zeigt eine Weltkugel.**
 Der Rechner oder das Laufwerk ist gerade nicht erreichbar. Sobald es wieder da ist, erscheint das richtige Icon von selbst.
+
+**DragLaunch ist nach dem Einschalten des Monitors zu schmal.**
+Startet Windows mit ausgeschaltetem Monitor, gilt kurz eine kleinere Auflösung. DragLaunch passt sich an, sobald die richtige Auflösung da ist. Sonst einmal am rechten Rand ziehen.
 
 **Windows Defender meldet DragLaunch als Bedrohung.**
 Selbst gebaute, nicht signierte Programme werden manchmal fälschlich erkannt. Im Windows-Sicherheitscenter unter «Schutzverlauf» den Eintrag öffnen und «Zulassen» bzw. «Wiederherstellen» wählen. Fehlalarme kannst du Microsoft melden: https://www.microsoft.com/wdsi/filesubmission

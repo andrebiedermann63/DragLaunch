@@ -107,6 +107,7 @@ namespace DragLaunch
             s.MenuIconSize = I(g, "MenuIconSize", s.MenuIconSize, 16, 64);
             s.FolderOpensMenu = !string.Equals(S(g, "FolderClick", "Menu"), "Open", StringComparison.OrdinalIgnoreCase);
             s.FolderReuseWindow = !string.Equals(S(g, "FolderWindow", "Reuse"), "New", StringComparison.OrdinalIgnoreCase);
+            s.AppReuseWindow = !string.Equals(S(g, "AppWindow", "Reuse"), "New", StringComparison.OrdinalIgnoreCase);
 
             Dictionary<string, string> t = Sec(ini, "Tabs");
             int count = I(t, "Count", 0, 0, 200);
@@ -301,6 +302,7 @@ namespace DragLaunch
             WriteEdge(sb, "Right", s.Right);
             W(sb, "FolderClick", s.FolderOpensMenu ? "Menu" : "Open");
             W(sb, "FolderWindow", s.FolderReuseWindow ? "Reuse" : "New");
+            W(sb, "AppWindow", s.AppReuseWindow ? "Reuse" : "New");
             W(sb, "MenuFontSize", s.MenuFontSize);
             W(sb, "MenuIconSize", s.MenuIconSize);
             sb.AppendLine();

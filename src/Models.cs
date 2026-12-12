@@ -4,7 +4,7 @@ namespace DragLaunch
 {
     public enum FolderMode { Default = 0, Menu = 1, Open = 2 }
 
-    /// <summary>Ordner schon im Explorer offen: Standard (aus den Einstellungen), vorhandenes Fenster nach vorne, immer neues Fenster.</summary>
+    /// <summary>Ordner schon offen bzw. Programm läuft schon: Standard (aus den Einstellungen), vorhandenes Fenster nach vorne, immer neu.</summary>
     public enum FolderWindowMode { Default = 0, Reuse = 1, New = 2 }
 
     public class ItemData
@@ -109,6 +109,7 @@ namespace DragLaunch
 
         // Ordner
         public bool FolderOpensMenu = true;
+        public bool AppReuseWindow = true;      // Programm läuft schon: vorhandenes Fenster nach vorne holen (false = neu starten)
         public bool FolderReuseWindow = true;   // Ordner schon offen: vorhandenes Explorer-Fenster nach vorne holen (false = immer neues Fenster)
         public double MenuFontSize = 14;      // Schriftgrösse der Ordnerliste
         public int MenuIconSize = 24;         // Icongrösse der Ordnerliste   // Standard für Ordner: true = Pulldown-Liste, false = öffnen

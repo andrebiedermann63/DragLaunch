@@ -1,6 +1,15 @@
 # DragLaunch – Version history
 
-Newest version first. As of 11 Dec 2026
+Newest version first. As of 12 Dec 2026
+
+## Version 52
+- **Bring a running program to the front:** If a tile's program is already running, a click brings its window to the front (even when minimised) instead of starting it again. Shift+click always starts anew. Set it for all tiles (settings) or per tile (right-click or properties). Applies to program tiles without arguments.
+- **Volume tile:** new in the Windows features under «Tools». Shows the current volume, mouse wheel = louder/quieter, click = mute.
+- **Copy path** in a tile's right-click menu.
+- Long labels and hints in the properties window are no longer cut off.
+
+## Version 51
+- If Windows starts with a smaller resolution (e.g. because the monitor was still off while booting), DragLaunch is shown at full width again once the proper resolution is back, and can be dragged larger as usual. Before, only restarting DragLaunch helped.
 
 ## Version 50
 - **Folder already open:** Clicking a folder tile brings an Explorer window that already shows this folder to the front instead of opening a second one. In the settings («Folders») you can choose «Always open a new window» instead, and per tile via right-click or the properties.

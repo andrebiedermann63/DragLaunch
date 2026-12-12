@@ -100,6 +100,7 @@ namespace DragLaunch
                 Dbg.DpiChanges++;
                 Dbg.W($"DpiChanged {e.OldDpi.PixelsPerDip:0.##} -> {e.NewDpi.PixelsPerDip:0.##}");
                 ShellIcons.ClearCache();
+                RefreshSizeLimit();
                 RenderLater();
             };
 
@@ -224,17 +225,47 @@ namespace DragLaunch
         private void OnDisplaySettingsChanged(object sender, EventArgs e)
         {
             EdgePreview.Refresh();   // Randzonen-Anzeige an neue Auflösung anpassen (nur sichtbar bei offenen Einstellungen)
-            // Auflösung oder Ausrichtung geändert: sofort und nochmals verzögert neu positionieren
-            Dispatcher.BeginInvoke(new Action(UpdatePosition));
+            // Auflösung oder Ausrichtung geändert: Grössengrenze erneuern, sofort und nochmals verzögert neu positionieren
+            Dispatcher.BeginInvoke(new Action(() => { RefreshSizeLimit(); UpdatePosition(); }));
             var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(800) };
-            t.Tick += (s, a) => { t.Stop(); UpdatePosition(); };
+            t.Tick += (s, a) => { t.Stop(); RefreshSizeLimit(); UpdatePosition(); };
             t.Start();
         }
 
         private void OnSystemParametersChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
         {
             if (e.PropertyName == "WorkArea" || e.PropertyName == "PrimaryScreenHeight" || e.PropertyName == "PrimaryScreenWidth")
-                Dispatcher.BeginInvoke(new Action(UpdatePosition));
+                Dispatcher.BeginInvoke(new Action(() => { RefreshSizeLimit(); UpdatePosition(); }));
+        }
+
+        /// <summary>
+        /// WPF merkt sich die grösstmögliche Fenstergrösse (WM_GETMINMAXINFO) beim Erstellen des Fensters. Ein randloses
+        /// Fenster bekommt diese Nachricht danach nie wieder: Startet Windows mit einer kleineren Auflösung (z. B. Monitor
+        /// noch aus), bleibt DragLaunch sonst schmal und lässt sich nicht mehr breiter ziehen. Darum die Nachricht mit den
+        /// aktuellen Werten selbst schicken und neu ausmessen.
+        /// </summary>
+        private void RefreshSizeLimit()
+        {
+            IntPtr hwnd = new WindowInteropHelper(this).Handle;
+            if (hwnd == IntPtr.Zero) return;
+            var mmi = new Native.MINMAXINFO
+            {
+                ptMaxSize = new Native.POINT { X = Native.GetSystemMetrics(Native.SM_CXMAXIMIZED), Y = Native.GetSystemMetrics(Native.SM_CYMAXIMIZED) },
+                ptMinTrackSize = new Native.POINT { X = Native.GetSystemMetrics(Native.SM_CXMINTRACK), Y = Native.GetSystemMetrics(Native.SM_CYMINTRACK) },
+                ptMaxTrackSize = new Native.POINT { X = Native.GetSystemMetrics(Native.SM_CXMAXTRACK), Y = Native.GetSystemMetrics(Native.SM_CYMAXTRACK) },
+            };
+            if (mmi.ptMaxTrackSize.X <= 0 || mmi.ptMaxTrackSize.Y <= 0) return;
+            IntPtr p = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Runtime.InteropServices.Marshal.SizeOf<Native.MINMAXINFO>());
+            try
+            {
+                System.Runtime.InteropServices.Marshal.StructureToPtr(mmi, p, false);
+                Native.SendMessage(hwnd, Native.WM_GETMINMAXINFO, IntPtr.Zero, p);
+            }
+            catch { }
+            finally { System.Runtime.InteropServices.Marshal.FreeHGlobal(p); }
+            Dbg.W($"RefreshSizeLimit max={mmi.ptMaxTrackSize.X}x{mmi.ptMaxTrackSize.Y}");
+            InvalidateMeasure();
+            RootGrid.InvalidateMeasure();
         }
 
         /// <summary>Fenster über alle anderen bringen (ohne dauerhaft "immer im Vordergrund" zu sein).</summary>
@@ -693,6 +724,7 @@ namespace DragLaunch
             _runDots.Clear();
             _recycleImgs.Clear();
             _powerBadges.Clear();
+            _volBadges.Clear();
             if (_mode != Mode.ItemDrag) _sel.RemoveWhere(x => !ActiveTab.Items.Contains(x));
             int gen = IconLoader.NextGeneration();
             double dpi = Dpi;
@@ -826,6 +858,13 @@ namespace DragLaunch
             b.MouseEnter += (o, e) => { if (_mode == Mode.None) b.Background = hoverBrush; };
             b.MouseLeave += (o, e) => b.Background = baseBrush;
             b.MouseLeftButtonDown += Item_MouseDown;
+            if (SystemActions.IsVolume(it.Path))
+                b.MouseWheel += (o, e) =>
+                {
+                    AudioVolume.Change(Math.Sign(e.Delta) * Math.Max(1, Math.Abs(e.Delta) / 60));   // 2 % pro Rasterschritt
+                    UpdateVolumeBadges();
+                    e.Handled = true;
+                };
             b.MouseRightButtonUp += (o, e) =>
             {
                 if (_sel.Contains(it) && _sel.Count > 1) ShowGroupMenu(b);
@@ -897,7 +936,8 @@ namespace DragLaunch
                     return;
                 }
             }
-            Launcher.Start(it);
+            if (SystemActions.IsVolume(it.Path)) { AudioVolume.ToggleMute(); UpdateVolumeBadges(); return; }
+            Launcher.StartOrActivate(it);
         }
 
         private void ShowFolderMenu(string folder, FrameworkElement element)
@@ -931,12 +971,23 @@ namespace DragLaunch
             }
             else
             {
-                cm.Items.Add(MI(L.T("item.open"), () => Launcher.Start(it)));
+                cm.Items.Add(MI(L.T("item.open"), () => Launcher.StartOrActivate(it)));
                 cm.Items.Add(MI(L.T("item.runadmin"), () => Launcher.Start(it, null, true), !isUrl));
                 if (Launcher.IsEditableScript(it))
                     cm.Items.Add(MI(L.T("item.edit"), () => Launcher.EditScript(it)));
+                if (Launcher.CanActivate(it))
+                {
+                    cm.Items.Add(new Separator());
+                    bool reuseApp = it.FolderWindow == FolderWindowMode.Default ? S.AppReuseWindow : it.FolderWindow == FolderWindowMode.Reuse;
+                    cm.Items.Add(new MenuItem { Header = L.T("item.appheader"), IsEnabled = false, FontWeight = FontWeights.SemiBold });
+                    cm.Items.Add(WinItem(it, FolderWindowMode.Reuse, L.T("item.appreuse"), reuseApp));
+                    cm.Items.Add(WinItem(it, FolderWindowMode.New, L.T("item.appnew"), !reuseApp));
+                    cm.Items.Add(new Separator());
+                }
             }
             cm.Items.Add(MI(L.T("item.location"), () => Launcher.ShowInExplorer(it.Path), !isUrl));
+            if (!SystemActions.IsAction(it.Path))
+                cm.Items.Add(MI(L.T("item.copypath"), () => CopyPath(it)));
             if (FaviconFetcher.IsWebUrl(it.Path))
                 cm.Items.Add(MI(L.T("item.favicon"), () => FetchFavicon(it, true)));
             cm.Items.Add(new Separator());
@@ -954,6 +1005,20 @@ namespace DragLaunch
             cm.Items.Add(MI(L.T("item.remove"), () => RemoveItem(it)));
             cm.PlacementTarget = el;
             cm.IsOpen = true;
+        }
+
+        /// <summary>Vollständigen Pfad (bzw. die Adresse) der Kachel in die Zwischenablage kopieren.</summary>
+        private void CopyPath(ItemData it)
+        {
+            string p = Launcher.Expand(it.Path);
+            if (string.IsNullOrEmpty(p)) return;
+            for (int i = 0; i < 5; i++)   // Zwischenablage kann kurz von einem anderen Programm belegt sein
+            {
+                try { System.Windows.Clipboard.SetText(p); SystemActions.Toast(L.T("copypath.done")); return; }
+                catch (System.Runtime.InteropServices.COMException) { System.Threading.Thread.Sleep(60); }
+                catch (Exception ex) { Log.Write("Pfad kopieren", ex); break; }
+            }
+            SystemActions.Toast(L.T("sa.failed"));
         }
 
         private MenuItem WinItem(ItemData it, FolderWindowMode mode, string text, bool isChecked)
@@ -1187,6 +1252,7 @@ namespace DragLaunch
             _resizeStart = ScreenDip(e);
             _startCols = S.Columns;
             _startRows = S.Rows;
+            RefreshSizeLimit();   // falls sich der Bildschirm seit dem Start geändert hat
             _mode = Mode.Resize;
             ShowTiles(true);
             RootGrid.CaptureMouse();
@@ -1487,6 +1553,7 @@ namespace DragLaunch
         private readonly List<(ItemData Item, Image Img, FrameworkElement Tile)> _recycleImgs = new List<(ItemData, Image, FrameworkElement)>();
         private readonly List<(char Kind, Border Badge, TextBlock Text)> _powerBadges = new List<(char, Border, TextBlock)>();
         private HashSet<string> _running = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private readonly List<TextBlock> _volBadges = new List<TextBlock>();
         private bool? _recycleFull;
         private string _recycleTip = "";
         private DispatcherTimer _smartTimer;
@@ -1500,6 +1567,7 @@ namespace DragLaunch
             _smartTimer.Tick += (s, e) =>
             {
                 UpdatePowerBadges();
+                UpdateVolumeBadges();
                 if (++_smartTicks % 3 == 0) UpdateSmartTiles(false);   // Papierkorb und laufende Programme alle 3 s
             };
             _smartTimer.Start();
@@ -1534,6 +1602,23 @@ namespace DragLaunch
                     img.Source = ShellIcons.Get(src, S.IconSize, dpi);
             }
 
+            // Lautstärke: aktueller Stand bzw. "stumm"
+            if (SystemActions.IsVolume(it.Path))
+            {
+                var vt = new TextBlock { Foreground = Brushes.White, FontWeight = FontWeights.Bold, FontSize = Math.Max(11, S.FontSize * 0.85) };
+                grid.Children.Add(new Border
+                {
+                    Child = vt,
+                    Background = new SolidColorBrush(Color.FromArgb(0xE0, 0x10, 0x10, 0x10)),
+                    BorderBrush = Brushes.DeepSkyBlue, BorderThickness = new Thickness(1),
+                    CornerRadius = new CornerRadius(4), Padding = new Thickness(4, 0, 4, 1),
+                    HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top,
+                    Margin = new Thickness(0, 2, 0, 0), IsHitTestVisible = false
+                });
+                _volBadges.Add(vt);
+                UpdateVolumeBadges();
+            }
+
             // Herunterfahren / Neu starten: Restzeit eines geplanten Vorgangs
             if (SmartTiles.PowerKind(it) is char kind)
             {
@@ -1550,6 +1635,13 @@ namespace DragLaunch
                 grid.Children.Add(badge);
                 _powerBadges.Add((kind, badge, text));
             }
+        }
+
+        private void UpdateVolumeBadges()
+        {
+            if (_volBadges.Count == 0) return;
+            string text = AudioVolume.TryGet(out int pct, out bool muted) ? (muted ? L.T("vol.muted") : pct + " %") : "–";
+            foreach (TextBlock t in _volBadges) t.Text = text;
         }
 
         private void UpdatePowerBadges()
@@ -1780,7 +1872,7 @@ namespace DragLaunch
                 foreach (ItemData it in items)
                 {
                     string folder = Launcher.FolderOf(it);
-                    if (folder != null) Launcher.OpenFolder(folder, Launcher.NewFolderWindow(it)); else Launcher.Start(it);
+                    if (folder != null) Launcher.OpenFolder(folder, Launcher.NewFolderWindow(it)); else Launcher.StartOrActivate(it);
                 }
             }));
             cm.Items.Add(new Separator());

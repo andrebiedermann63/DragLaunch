@@ -152,6 +152,9 @@ namespace DragLaunch
             Check(L.T("s.backafterlaunch"), () => S.BackAfterLaunch, v => S.BackAfterLaunch = v);
             Check(L.T("s.confirmpower"), () => S.ConfirmPower, v => S.ConfirmPower = v);
             Check(L.T("s.showrunning"), () => S.ShowRunning, v => S.ShowRunning = v);
+            Choice(L.T("s.appwin"), new[] { L.T("folderwin.reuse"), L.T("appwin.new") },
+                () => S.AppReuseWindow ? 0 : 1, i => S.AppReuseWindow = i == 0);
+            Note(L.T("s.appnote"));
             Check(L.T("s.updatecheck"), () => S.UpdateCheck, v => S.UpdateCheck = v);
 
             Header(L.T("s.folders"));

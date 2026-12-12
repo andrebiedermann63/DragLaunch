@@ -1,6 +1,15 @@
 # DragLaunch – Versionshistorie
 
-Neueste Version zuoberst. Stand: 11.12.2026
+Neueste Version zuoberst. Stand: 12.12.2026
+
+## Version 52
+- **Laufendes Programm nach vorne holen:** Läuft das Programm einer Kachel schon, holt ein Klick sein Fenster nach vorne (auch wenn es minimiert ist), statt es nochmals zu starten. Shift+Klick startet immer neu. Einstellbar für alle Kacheln (Einstellungen) oder pro Kachel (Rechtsklick bzw. Eigenschaften). Gilt für Programm-Kacheln ohne Argumente.
+- **Lautstärke-Kachel:** neu in den Windows-Funktionen unter «Werkzeuge». Zeigt die aktuelle Lautstärke, Mausrad = lauter/leiser, Klick = stumm.
+- **Pfad kopieren** im Rechtsklick-Menü einer Kachel.
+- Im Eigenschaften-Fenster werden lange Bezeichnungen und Hinweise nicht mehr abgeschnitten.
+
+## Version 51
+- Startet Windows mit einer kleineren Auflösung (z. B. weil der Monitor beim Hochfahren noch aus war), wird DragLaunch nach dem Umschalten auf die richtige Auflösung wieder in voller Breite angezeigt und lässt sich wie gewohnt grösser ziehen. Bisher half nur ein Neustart von DragLaunch.
 
 ## Version 50
 - **Ordner schon offen:** Ein Klick auf eine Ordner-Kachel holt ein bereits offenes Explorer-Fenster dieses Ordners nach vorne, statt ein zweites zu öffnen. In den Einstellungen (Bereich «Ordner») lässt sich stattdessen «Immer neues Fenster öffnen» wählen, und pro Kachel geht es über Rechtsklick oder die Eigenschaften.

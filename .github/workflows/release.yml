@@ -28,7 +28,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Version lesen / read version
         id: ver
@@ -60,7 +60,7 @@ jobs:
             "ok=false" >> $env:GITHUB_OUTPUT
           }
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         if: steps.notes.outputs.ok == 'true'
         with:
           dotnet-version: '10.0.x'

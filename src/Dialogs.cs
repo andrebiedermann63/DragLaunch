@@ -179,7 +179,7 @@ namespace DragLaunch
         {
             _it = it;
             Title = L.F("props.title", it.Label);
-            Width = 600;
+            Width = 680;
             SizeToContent = SizeToContent.Height;
             ResizeMode = ResizeMode.NoResize;
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
@@ -188,7 +188,8 @@ namespace DragLaunch
             FontSize = 13;
 
             _grid.Margin = new Thickness(14);
-            _grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(130) });
+            // Bezeichnungen: so breit wie nötig (höchstens 240, dann Umbruch), damit nichts abgeschnitten wird
+            _grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto, MinWidth = 110 });
             _grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             _grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
@@ -218,7 +219,7 @@ namespace DragLaunch
 
             _folderWin = new ComboBox
             {
-                ItemsSource = new[] { L.T("props.fmdefault"), L.T("folderwin.reuse"), L.T("folderwin.new") },
+                ItemsSource = new[] { L.T("props.fmdefault"), L.T("folderwin.reuse"), L.T("props.fwnew") },
                 SelectedIndex = (int)it.FolderWindow,
                 HorizontalAlignment = HorizontalAlignment.Left,
                 MinWidth = 260
@@ -305,7 +306,8 @@ namespace DragLaunch
             int r = _grid.RowDefinitions.Count - 1;
             if (label != null)
             {
-                var tb = new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 4, 8, 4) };
+                var tb = new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 4, 12, 4),
+                                         TextWrapping = TextWrapping.Wrap, MaxWidth = 240 };
                 Grid.SetRow(tb, r);
                 _grid.Children.Add(tb);
                 SettingsWindow.SetTip(tb, label, "props.");
@@ -327,9 +329,10 @@ namespace DragLaunch
         private void Hint(string text)
         {
             _grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            var tb = new TextBlock { Text = text, Foreground = Brushes.Gray, FontSize = 12, Margin = new Thickness(0, 0, 0, 4) };
+            var tb = new TextBlock { Text = text, Foreground = Brushes.Gray, FontSize = 12, Margin = new Thickness(0, 0, 0, 4), TextWrapping = TextWrapping.Wrap };
             Grid.SetRow(tb, _grid.RowDefinitions.Count - 1);
             Grid.SetColumn(tb, 1);
+            Grid.SetColumnSpan(tb, 2);   // Hinweis darf bis unter die Knöpfe reichen und bricht um
             _grid.Children.Add(tb);
         }
 

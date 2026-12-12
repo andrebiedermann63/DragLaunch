@@ -272,6 +272,29 @@ namespace DragLaunch
                 Run(new ProcessStartInfo(path) { UseShellExecute = true }, path);
         }
 
+        /// <summary>Programm-Kachel, deren laufendes Fenster sich nach vorne holen lässt (Programmdatei bekannt, keine Argumente).</summary>
+        public static bool CanActivate(ItemData it)
+            => it != null && string.IsNullOrWhiteSpace(it.Arguments) && !SystemActions.IsAction(it.Path) && SmartTiles.TargetExe(it) != null;
+
+        /// <summary>Programm neu starten statt ein laufendes Fenster nach vorne holen? Shift = immer neu, sonst Kachel-Wahl bzw. Einstellung.</summary>
+        public static bool NewAppInstance(ItemData it)
+        {
+            if ((System.Windows.Input.Keyboard.Modifiers & System.Windows.Input.ModifierKeys.Shift) != 0) return true;
+            FolderWindowMode m = it?.FolderWindow ?? FolderWindowMode.Default;
+            return m == FolderWindowMode.Default ? !ConfigStore.Settings.AppReuseWindow : m == FolderWindowMode.New;
+        }
+
+        /// <summary>Kachel starten; läuft das Programm schon mit eigenem Fenster, dieses nach vorne holen (je nach Einstellung).</summary>
+        public static void StartOrActivate(ItemData it)
+        {
+            if (CanActivate(it) && !NewAppInstance(it) && AppWindows.Activate(SmartTiles.TargetExe(it)))
+            {
+                Launched?.Invoke();
+                return;
+            }
+            Start(it);
+        }
+
         /// <summary>Soll ein Ordner in einem neuen Explorer-Fenster aufgehen? Shift = immer neu, sonst Kachel-Wahl bzw. Einstellung.</summary>
         public static bool NewFolderWindow(ItemData it)
         {

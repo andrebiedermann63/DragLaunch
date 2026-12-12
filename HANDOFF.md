@@ -1,6 +1,6 @@
 # DragLaunch – Übergabe (HANDOFF)
 
-**Stand:** Version 50 · 11.12.2026
+**Stand:** Version 52 · 12.12.2026
 **Zweck:** Damit ein neuer Chat ohne Vorgeschichte nahtlos weiterarbeiten kann. Bei **jeder** neuen Version aktualisieren.
 
 ---
@@ -125,6 +125,8 @@ DragLaunch/
     HelpWindow.cs      Hilfe-Fenster (HELP-DE/EN.md, Themen + Suche, kleiner Markdown-Leser), F1 in allen Fenstern (RegisterClassHandler)
     SystemActions.cs   Eingebaute Funktionen "draglaunch:…" (Explorer/Startmenü neu starten, Icon-Cache, Bildschirm aus, DNS, Zwischenablage) + Toast
     UpdateCheck.cs     Prüfung auf neue Version (GitHub-API releases/latest, Tag vNN), Ergebnisfenster
+    AppWindows.cs      Hauptfenster eines laufenden Programms finden und nach vorne holen
+    AudioVolume.cs     Lautstärke/Stumm des Standard-Ausgabegeräts (Core Audio)
     ExplorerWindows.cs Offene Explorer-Fenster finden (Shell.Application.Windows) und nach vorne holen, nur sichtbarer Tab
     SmartTiles.cs      Schlaue Kacheln: Papierkorb, Konsolen im Explorer-Ordner, Läuft-Erkennung, Zeit-Herunterfahren
     WindowsTools.cs    Listen für „Windows-Funktion hinzufügen“ (statisch, MMC, Steam, AppsFolder) + Fenster
@@ -186,6 +188,7 @@ Sound=01 Tick.wav    ; leer = kein Sound
 ContextFontSize=14   ; Schrift der Menüs
 FolderClick=Open|Menu
 FolderWindow=Reuse|New   ; Ordner schon offen: Fenster nach vorne holen oder neues
+AppWindow=Reuse|New      ; Programm läuft schon: Fenster nach vorne holen oder neu starten
 MenuFontSize=18
 MenuIconSize=32
 Debug=1              ; optional
@@ -206,7 +209,7 @@ Item1.Col=0          ; Kachel-Spalte, 0-basiert
 Item1.Row=0          ; Kachel-Zeile, 0-basiert
 Item1.RunAsAdmin=1   ; optional
 Item1.FolderClick=Menu|Open   ; optional, sonst globaler Standard
-Item1.FolderWindow=Reuse|New  ; optional, sonst globaler Standard
+Item1.FolderWindow=Reuse|New  ; optional, sonst globaler Standard (gilt für Ordner und Programme)
 Item1.Color=#204060  ; optional, Kachelfarbe
 Item1.Confirm=Ask|Never     ; optional, Rückfrage vor dem Start
 Item1.Window=Minimized|Maximized   ; optional, Fensterart beim Start (ProcessStartInfo.WindowStyle)
@@ -257,6 +260,7 @@ Migrationen in `ConfigStore.Load()`:
 
 ## 6. Stolpersteine, die schon einmal Probleme gemacht haben
 
+- **Randloses WPF-Fenster und Auflösungswechsel:** WPF merkt sich die maximale Fenstergrösse aus `WM_GETMINMAXINFO` beim Erstellen. Ein Fenster mit `WindowStyle=None` (WS_POPUP, kein Rahmen) bekommt die Nachricht danach nie wieder, also bleibt `SizeToContent` auf die alte Bildschirmbreite begrenzt. Lösung: `RefreshSizeLimit` (Nachricht selbst senden).
 - **Explorer-Tabs (Windows 11):** `Shell.Application.Windows()` liefert jeden Tab als eigenen Eintrag mit dem HWND des ganzen Fensters. Einen bestimmten Tab auswählen geht nicht sauber; deshalb nur sichtbare Tabs als „offen“ werten.
 - **Ablegen aus Archivprogrammen:** 7-Zip & Co. liefern Pfade im Temp-Ordner und löschen die Dateien, sobald `Drop` zurückkehrt. Solche Dateien im Drop-Handler selbst verarbeiten, nie per `Dispatcher.BeginInvoke` verschieben.
 
@@ -337,6 +341,8 @@ Migrationen in `ConfigStore.Load()`:
 | 48 | Dateien auf eine Ordner-Kachel ziehen = dorthin verschieben/kopieren wie im Explorer (`SmartTiles.DropFolder/ShouldMove/CopyOrMove`, SHFileOperation FO_MOVE/FO_COPY mit FOF_ALLOWUNDO). Ohne Taste: gleiches Laufwerk = verschieben, sonst kopieren; Shift = verschieben, Strg = kopieren. Hinweis-Popup unter der Kachel („Verschieben nach: …“). Nicht erreichbarer Netzordner: nichts tun, Hinweis. Dateien, die schon im Zielordner liegen, werden übersprungen. Als Kachel hinzufügen = auf leeren Platz ziehen (bewusst keine Alt-Taste) |
 | 49 | Ordner-Kachel: Dateien aus dem Temp-Ordner (Archivprogramme wie 7-Zip/WinRAR packen beim Ziehen dorthin aus und löschen nach dem Drop wieder) werden sofort und synchron im Drop kopiert (`SmartTiles.FromTempFolder`), immer Kopieren, auch im Hinweis. Vorher: verzögerte Ausführung per BeginInvoke → Dateien schon weg → nichts passierte |
 | 50 | Ordner schon offen: `ExplorerWindows.Activate` sucht in `Shell.Application.Windows()` (nur explorer.exe) nach `Document.Folder.Self.Path` (normalisiert, ohne End-Backslash) und holt das Fenster nach vorne (`SW_RESTORE` falls minimiert, `SetForegroundWindow`). Windows-11-Tabs: nur der sichtbare Tab zählt (`IServiceProvider.QueryService(SID_STopLevelBrowser, IShellBrowser)` → `GetWindow` → `IsWindowVisible`); verdeckter Tab = gilt als nicht offen. Neues Fenster = `explorer.exe "pfad"`. Einstellung `FolderWindow=Reuse|New`, pro Kachel `ItemN.FolderWindow`, Rechtsklickmenü und Eigenschaften. Shift+Klick = immer neues Fenster (auch bei Listen-Kacheln). Ordnerliste nutzt den globalen Standard |
+| 51 | Fenster nach Auflösungswechsel zu schmal (Booten mit ausgeschaltetem 4K-Monitor): `RefreshSizeLimit` schickt `WM_GETMINMAXINFO` mit aktuellen `SM_CX/CYMAXTRACK`-Werten selbst ans Fenster und misst neu aus; aufgerufen bei `DisplaySettingsChanged` (sofort + 800 ms), WorkArea-/Bildschirmgrösse-Änderung, echter DPI-Änderung und beim Start des Grösserziehens |
+| 52 | Laufendes Programm nach vorne: `Launcher.StartOrActivate` (Klick, Kontext „Öffnen“, Gruppe „Alle starten“) → `AppWindows.Activate(SmartTiles.TargetExe)`: PIDs per `GetProcessesByName` + `QueryFullProcessImageName`, `EnumWindows` (sichtbar, ohne Owner, kein Toolwindow, Titel, nicht DWM-cloaked), erstes = zuletzt benutzt; `SW_RESTORE` + `SetForegroundWindow` (Rückfall `AttachThreadInput`). Nur ohne Argumente (`CanActivate`), sonst würde z. B. steam.exe -applaunch Steam statt das Spiel zeigen. Kein Fenster gefunden (Tray-Programme) = normal starten. Global `AppWindow=Reuse|New` (`AppReuseWindow`), pro Kachel dasselbe Feld wie bei Ordnern (`ItemN.FolderWindow`), Shift+Klick = neu. Lautstärke-Kachel `draglaunch:volume` (`AudioVolume.cs`, Core Audio IAudioEndpointVolume, Gerät bei jedem Aufruf neu): Klick = stumm, Mausrad ±2 %, Badge oben (jede Sekunde aktualisiert), Icon `SystemIcons\Volume.ico`. „Pfad kopieren“ im Kachelmenü (nicht bei eingebauten Funktionen). Eigenschaften: Bezeichnungsspalte `Auto` (Min 110, Umbruch ab 240), Hinweise umbrechend über zwei Spalten, Fenster 680 breit. Release-Ablauf auf `actions/checkout@v7` und `actions/setup-dotnet@v6` (Node 24, Warnung weg) |
 
 ## 8. Offene Ideen / Backlog (nicht beauftragt, nur angeboten)
 

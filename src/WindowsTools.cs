@@ -315,6 +315,7 @@ namespace DragLaunch
             E(L.T("grp.tools"), L.T("wt.mstsc"), Sys + "mstsc.exe"),
             E(L.T("grp.tools"), L.T("wt.calc"), "ms-calculator:", icon: Sys + "calc.exe"),
             E(L.T("grp.tools"), L.T("wt.clearclip"), SystemActions.ClearClipboard, icon: OwnIcon("ClearClipboard.ico")),
+            E(L.T("grp.tools"), L.T("wt.volume"), SystemActions.Volume, icon: OwnIcon("Volume.ico")),
 
             E(L.T("grp.folders"), L.T("wt.thispc"), "shell:MyComputerFolder"),
             E(L.T("grp.folders"), L.T("wt.netplaces"), "shell:NetworkPlacesFolder"),

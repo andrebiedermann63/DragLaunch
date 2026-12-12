@@ -16,11 +16,12 @@ Hovering over a menu entry or a setting shows a short text explaining what it do
 
 ## Tiles and tabs {#tiles}
 
-- **Start:** click the tile.
+- **Start:** click the tile. If the program is already running, the click brings its window to the front (even when minimised) instead of starting it again. **Shift+click** always starts anew. This applies to program tiles without arguments; set it for all tiles in the settings, per tile via right-click → «If the program is already running» or in the properties.
 - **Move:** drag the tile to another place. If it is taken, the two swap.
 - **Duplicate:** hold **Shift** while dragging.
 - **To another tab:** hold the tile over a tab for a moment (the tab switches) or drop it right on the tab.
 - **Several at once:** **Ctrl+click** selects tiles, **Ctrl+A** all in the tab. Selected tiles can be dragged, coloured, started, removed or moved to another tab together (right-click). **Esc** clears the selection.
+- **Copy path:** right-click → «Copy path» puts the full path or web address on the clipboard.
 - **Tile colour:** right-click → «Tile colour…», e.g. to form groups.
 - **Close gaps:** main menu → «Compact icons (close gaps)».
 - **Columns and rows:** drag the right window edge (columns) or the top edge (rows), or use the settings.
@@ -51,7 +52,7 @@ Right-click a tile → «Properties…».
 - **Custom icon:** .ico, .png, .exe or `file,number`. Empty = Windows icon. Custom icons are copied into the `Icons` folder.
 - **Run as administrator:** starts with administrator rights (Windows asks first).
 - **Folder click:** folders only: open in Explorer or show the contents as a list.
-- **Folder already open:** folders only: bring the existing Explorer window to the front or always open a new one. Default = as in the settings.
+- **Already open / running:** for folders: bring the existing Explorer window to the front or always open a new one. For programs (without arguments): bring the running window to the front or start again. Default = as in the settings.
 - **Ask before starting:** default = only for shut down, restart etc.; or always or never.
 - **Window:** Normal, Minimised or Maximised. «Minimised» e.g. starts a script straight in the taskbar.
 
@@ -76,7 +77,8 @@ Some tiles show more than an icon:
 
 - **Recycle Bin:** shows full or empty, the tooltip gives count and size. Right-click → «Empty Recycle Bin». Dragging files onto it deletes them to the Recycle Bin.
 - **Command Prompt, PowerShell, Terminal:** dragging onto an Explorer window or the desktop opens them right in that folder. While dragging, a note shows which folder it will be.
-- **Running programs** get a dot below the tile (can be turned off in the settings).
+- **Running programs** get a dot below the tile (can be turned off in the settings). A click brings their window to the front (see «Tiles and tabs»).
+- **Volume:** shows the current volume or «muted» at the top. Mouse wheel over the tile = louder/quieter (2 % per notch), click = mute or unmute. Applies to Windows' default output device. Found in the Windows features under «Tools».
 - **Shut down and restart:** right-click → «Scheduled» for 15 minutes to 3 hours or «Other time …» with hours and minutes. The time left is shown on the tile; cancel via right-click or the main menu.
 
 ## Windows features {#wintools}
@@ -87,7 +89,7 @@ Main menu → «Add Windows feature…» shows a list of ready-made entries in g
 - **Administration**, e.g. Disk Cleanup, also «with system files» (starts as administrator and shows the system files right away)
 - **Power & session:** shut down, restart (with or without confirmation), sign out, lock, hibernate, turn off display
 - **Repair:** restart Explorer, restart Start menu and search, refresh icon cache, flush DNS cache
-- **Tools** (e.g. Command Prompt, also as administrator; clear clipboard), **Folders**, **Steam games**, **Installed apps**
+- **Tools** (e.g. Command Prompt, also as administrator; clear clipboard; volume), **Folders**, **Steam games**, **Installed apps**
 
 Expand and collapse groups by clicking the heading. The search box finds several terms at once. Select entries (several with Ctrl or Shift) and click «Add», or double-click an entry. It lands on the next free spot and can then be moved anywhere. «Custom entry…» creates an empty tile.
 
@@ -141,6 +143,8 @@ Main menu → «Settings…». Every change applies immediately and is saved rig
 | Ctrl+click | select a tile (without starting it) |
 | Ctrl+A | select all tiles in the tab |
 | Shift+click on a folder tile | always open the folder in a new Explorer window |
+| Shift+click on a program tile | always start the program anew, even if it is running |
+| Mouse wheel over the volume tile | louder / quieter |
 | Shift while dragging | duplicate a tile |
 | Shift when dropping on a program | add as a new tile instead of opening |
 | Dropping files on a folder tile | move (same drive) or copy; Shift = move, Ctrl = copy |
@@ -161,6 +165,9 @@ It probably comes from the Start menu. Main menu → «Switch Start menu tiles t
 
 **A network drive shows a globe.**
 The computer or drive is currently unreachable. As soon as it is back, the right icon appears by itself.
+
+**DragLaunch is too narrow after switching on the monitor.**
+If Windows starts with the monitor off, a smaller resolution applies for a moment. DragLaunch adapts as soon as the proper resolution is back. Otherwise drag the right edge once.
 
 **Windows Defender reports DragLaunch as a threat.**
 Self-built, unsigned programs are sometimes detected by mistake. In Windows Security under «Protection history», open the entry and choose «Allow» or «Restore». You can report false positives to Microsoft: https://www.microsoft.com/wdsi/filesubmission
