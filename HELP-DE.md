@@ -86,6 +86,7 @@ Manche Kacheln zeigen mehr als ein Icon:
 - **Eingabeaufforderung, PowerShell, Terminal:** auf ein Explorer-Fenster oder den Desktop ziehen öffnet sie direkt in diesem Ordner. Beim Ziehen zeigt ein Hinweis, welcher Ordner es wird.
 - **Laufende Programme** bekommen einen Punkt unter der Kachel (abschaltbar in den Einstellungen). Ein Klick holt ihr Fenster nach vorne (siehe «Kacheln und Tabs»).
 - **Lautstärke:** zeigt oben die aktuelle Lautstärke bzw. «stumm». Mausrad über der Kachel = lauter/leiser (2 % pro Raste), Klick = stumm schalten bzw. wieder ein. Gilt für das Standard-Ausgabegerät von Windows. Zu finden in den Windows-Funktionen unter «Werkzeuge».
+- **Alle Explorer-Fenster schliessen:** schliesst mit einem Klick alle offenen Explorer-Ordnerfenster samt Tabs, ordentlich wie mit dem X. Taskleiste, Desktop, Dateidialoge anderer Programme und laufende Kopiervorgänge bleiben unberührt. Ein Hinweis zeigt, wie viele Fenster geschlossen wurden. Zu schnell aufgeräumt? Rechtsklick auf die Kachel → «Zuletzt geschlossene wieder öffnen». Zu finden in den Windows-Funktionen unter «Werkzeuge».
 - **Herunterfahren und Neu starten:** Rechtsklick → «Zeitgesteuert» für 15 Minuten bis 3 Stunden oder «Andere Zeit …» mit Stunden und Minuten. Die Restzeit steht auf der Kachel; abbrechen per Rechtsklick oder im Hauptmenü. Dateien, die man darauf fallen lässt, werden ignoriert (das gilt auch für Abmelden, Ruhezustand und Energiesparen).
 
 ## Windows-Funktionen {#wintools}
@@ -96,7 +97,7 @@ Hauptmenü → «Windows-Funktion hinzufügen…» zeigt eine Liste fertiger Ein
 - **Verwaltung**, z. B. Datenträgerbereinigung, auch «mit Systemdateien» (startet als Administrator und zeigt die Systemdateien gleich an)
 - **Energie und Sitzung:** Herunterfahren, Neu starten (mit oder ohne Rückfrage), Abmelden, Sperren, Ruhezustand, Bildschirm aus
 - **Reparieren:** Explorer neu starten, Startmenü und Suche neu starten, Icon-Cache erneuern, DNS-Cache leeren
-- **Werkzeuge** (z. B. Eingabeaufforderung, auch als Administrator; Zwischenablage leeren; Lautstärke), **Ordner**, **Steam-Spiele**, **Installierte Apps**
+- **Werkzeuge** (z. B. Eingabeaufforderung, auch als Administrator; Zwischenablage leeren; Lautstärke; alle Explorer-Fenster schliessen), **Ordner**, **Steam-Spiele**, **Installierte Apps**
 
 Gruppen auf- und zuklappen per Klick auf die Überschrift. Das Suchfeld findet mehrere Begriffe gleichzeitig. Einträge auswählen (mehrere mit Strg oder Shift) und «Hinzufügen» klicken, oder einen Eintrag doppelklicken. Er landet auf dem nächsten freien Platz und lässt sich danach beliebig verschieben. «Eigener Eintrag…» legt eine leere Kachel an.
 

@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
 
 namespace DragLaunch
@@ -62,6 +63,66 @@ namespace DragLaunch
             }
             catch { }
             return false;
+        }
+
+        /// <summary>Ordner der zuletzt mit CloseAll geschlossenen Fenster (für "wieder öffnen").</summary>
+        public static System.Collections.Generic.List<string> LastClosed { get; } = new System.Collections.Generic.List<string>();
+
+        /// <summary>
+        /// Alle Explorer-Ordnerfenster (samt Tabs) ordentlich schliessen. Taskleiste, Desktop und Dateidialoge anderer
+        /// Programme gehören nicht dazu. Die Ordner werden für "wieder öffnen" gemerkt. Rückgabe: Anzahl Fenster.
+        /// </summary>
+        public static int CloseAll()
+        {
+            var toClose = new System.Collections.Generic.List<object>();
+            var paths = new System.Collections.Generic.List<string>();
+            var windows = new System.Collections.Generic.HashSet<long>();
+            try
+            {
+                Type t = Type.GetTypeFromProgID("Shell.Application");
+                if (t == null) return 0;
+                dynamic shell = Activator.CreateInstance(t);
+                dynamic wins = shell.Windows();
+                int n = wins.Count;
+                for (int i = 0; i < n; i++)
+                {
+                    try
+                    {
+                        dynamic w = wins.Item(i);
+                        if (w == null) continue;
+                        string full = w.FullName;
+                        if (full == null || !Path.GetFileName(full).Equals("explorer.exe", StringComparison.OrdinalIgnoreCase)) continue;
+                        try
+                        {
+                            string p = w.Document.Folder.Self.Path;
+                            if (!string.IsNullOrEmpty(p) && !paths.Contains(p, StringComparer.OrdinalIgnoreCase)) paths.Add(p);
+                        }
+                        catch { }
+                        try { windows.Add(Convert.ToInt64((object)w.HWND)); } catch { }
+                        toClose.Add(w);
+                    }
+                    catch { }
+                }
+                // erst sammeln, dann schliessen: die Liste ändert sich beim Schliessen
+                foreach (dynamic w in toClose)
+                {
+                    try { w.Quit(); } catch { }
+                }
+            }
+            catch (Exception ex) { Log.Write("Explorer-Fenster schliessen", ex); }
+            if (paths.Count > 0)
+            {
+                LastClosed.Clear();
+                LastClosed.AddRange(paths);
+            }
+            return windows.Count > 0 ? windows.Count : toClose.Count;
+        }
+
+        /// <summary>Zuletzt geschlossene Ordner wieder öffnen (je in einem eigenen Fenster).</summary>
+        public static void ReopenLast()
+        {
+            foreach (string p in LastClosed.ToArray())
+                Launcher.OpenFolder(p, true, ShowMode.Normal, "Wieder öffnen");
         }
 
         /// <summary>Ist der Tab dieses Eintrags der sichtbare Tab seines Fensters? Im Zweifel ja (ältere Windows ohne Tabs).</summary>

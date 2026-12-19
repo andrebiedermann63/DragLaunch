@@ -86,6 +86,7 @@ Some tiles show more than an icon:
 - **Command Prompt, PowerShell, Terminal:** dragging onto an Explorer window or the desktop opens them right in that folder. While dragging, a note shows which folder it will be.
 - **Running programs** get a dot below the tile (can be turned off in the settings). A click brings their window to the front (see «Tiles and tabs»).
 - **Volume:** shows the current volume or «muted» at the top. Mouse wheel over the tile = louder/quieter (2 % per notch), click = mute or unmute. Applies to Windows' default output device. Found in the Windows features under «Tools».
+- **Close all Explorer windows:** closes all open Explorer folder windows including tabs with one click, cleanly as with the X. Taskbar, desktop, file dialogs of other programs and running copy operations stay untouched. A note shows how many windows were closed. Tidied up too fast? Right-click the tile → «Reopen last closed». Found in the Windows features under «Tools».
 - **Shut down and restart:** right-click → «Scheduled» for 15 minutes to 3 hours or «Other time …» with hours and minutes. The time left is shown on the tile; cancel via right-click or the main menu. Files dropped onto them are ignored (also for sign out, hibernate and sleep).
 
 ## Windows features {#wintools}
@@ -96,7 +97,7 @@ Main menu → «Add Windows feature…» shows a list of ready-made entries in g
 - **Administration**, e.g. Disk Cleanup, also «with system files» (starts as administrator and shows the system files right away)
 - **Power & session:** shut down, restart (with or without confirmation), sign out, lock, hibernate, turn off display
 - **Repair:** restart Explorer, restart Start menu and search, refresh icon cache, flush DNS cache
-- **Tools** (e.g. Command Prompt, also as administrator; clear clipboard; volume), **Folders**, **Steam games**, **Installed apps**
+- **Tools** (e.g. Command Prompt, also as administrator; clear clipboard; volume; close all Explorer windows), **Folders**, **Steam games**, **Installed apps**
 
 Expand and collapse groups by clicking the heading. The search box finds several terms at once. Select entries (several with Ctrl or Shift) and click «Add», or double-click an entry. It lands on the next free spot and can then be moved anywhere. «Custom entry…» creates an empty tile.
 

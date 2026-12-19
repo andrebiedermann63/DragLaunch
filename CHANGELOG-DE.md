@@ -2,6 +2,9 @@
 
 Neueste Version zuoberst. Stand: 19.12.2026
 
+## Version 55
+- **Alle Explorer-Fenster schliessen:** neue Funktion in den Windows-Funktionen unter «Werkzeuge». Schliesst mit einem Klick alle Explorer-Ordnerfenster samt Tabs; Taskleiste und Desktop bleiben unberührt. Per Rechtsklick auf die Kachel lassen sich die zuletzt geschlossenen Ordner wieder öffnen.
+
 ## Version 54
 - **Favoriten-Tab mit eigener Randzone:** In den Einstellungen lässt sich ein Tab als Favoriten-Tab wählen und eigene Randzonen dafür festlegen, wie die normalen an allen vier Rändern einzeln aktivierbar, z. B. unten rechts. Bleibt die Maus dort, erscheint DragLaunch gleich mit diesem Tab. Über die normale Randzone kommt wie gewohnt der zuletzt benutzte normale Tab.
 - Die beiden Zonen werden auf Überschneidungen geprüft; ein Knopf passt die normale Zone bei Bedarf automatisch an. In der Vorschau ist die Favoritenzone blau-weiss gestreift.

@@ -1012,6 +1012,13 @@ namespace DragLaunch
                 cm.Items.Add(MI(L.T("item.runadmin"), () => Launcher.Start(it, null, true, "Menü"), !isUrl));
                 if (Launcher.IsEditableScript(it))
                     cm.Items.Add(MI(L.T("item.edit"), () => Launcher.EditScript(it)));
+                if (SystemActions.IsCloseExplorer(it.Path))
+                {
+                    var reopen = MI(L.F("item.reopenexplorer", ExplorerWindows.LastClosed.Count),
+                        () => ExplorerWindows.ReopenLast(), ExplorerWindows.LastClosed.Count > 0);
+                    reopen.ToolTip = L.T("item.reopenexplorer.tip");
+                    cm.Items.Add(reopen);
+                }
                 if (Launcher.CanActivate(it))
                 {
                     cm.Items.Add(new Separator());

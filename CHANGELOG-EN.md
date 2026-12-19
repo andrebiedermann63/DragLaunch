@@ -2,6 +2,9 @@
 
 Newest version first. As of 19 Dec 2026
 
+## Version 55
+- **Close all Explorer windows:** new function in the Windows features under «Tools». Closes all Explorer folder windows including tabs with one click; taskbar and desktop stay untouched. Right-click the tile to reopen the folders closed last.
+
 ## Version 54
 - **Favourites tab with its own edge zone:** in the settings you can choose a tab as favourites tab and set own edge zones for it, like the normal ones on each of the four edges, e.g. bottom right. When the mouse stays there, DragLaunch appears right away with this tab. The normal edge zone brings the last used normal tab as before.
 - The two zones are checked for overlaps; a button adjusts the normal zone automatically if needed. In the preview the favourites zone is striped blue and white.
