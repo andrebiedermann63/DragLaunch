@@ -107,6 +107,39 @@ namespace DragLaunch
         public EdgeZone Left = new EdgeZone(false, 0, 100);
         public EdgeZone Right = new EdgeZone(false, 0, 100);
 
+        // Favoriten-Tab: eigene Randzone, die direkt einen bestimmten Tab zeigt
+        public bool FavEnabled = false;
+        public string FavTab = "";                              // Name des Favoriten-Tabs
+        public EdgeZone FavBottom = new EdgeZone(true, 70, 100);   // Randzonen für den Favoriten-Tab, je Rand
+        public EdgeZone FavTop = new EdgeZone(false, 0, 100);
+        public EdgeZone FavLeft = new EdgeZone(false, 0, 100);
+        public EdgeZone FavRight = new EdgeZone(false, 0, 100);
+        public string NormalTab = "";                           // zuletzt benutzter normaler Tab (für die normale Randzone)
+
+        /// <summary>Favoriten-Randzone einer Seite ("Bottom", "Top", "Left", "Right").</summary>
+        public EdgeZone FavZoneOf(string side)
+        {
+            switch (side)
+            {
+                case "Top": return FavTop;
+                case "Left": return FavLeft;
+                case "Right": return FavRight;
+                default: return FavBottom;
+            }
+        }
+
+        /// <summary>Normale Randzone einer Seite ("Bottom", "Top", "Left", "Right").</summary>
+        public EdgeZone ZoneOf(string side)
+        {
+            switch (side)
+            {
+                case "Top": return Top;
+                case "Left": return Left;
+                case "Right": return Right;
+                default: return Bottom;
+            }
+        }
+
         // Ordner
         public bool FolderOpensMenu = true;
         public bool AppReuseWindow = true;      // Programm läuft schon: vorhandenes Fenster nach vorne holen (false = neu starten)

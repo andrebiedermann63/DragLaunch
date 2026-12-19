@@ -1,6 +1,16 @@
 # DragLaunch – Versionshistorie
 
-Neueste Version zuoberst. Stand: 12.12.2026
+Neueste Version zuoberst. Stand: 19.12.2026
+
+## Version 54
+- **Favoriten-Tab mit eigener Randzone:** In den Einstellungen lässt sich ein Tab als Favoriten-Tab wählen und eigene Randzonen dafür festlegen, wie die normalen an allen vier Rändern einzeln aktivierbar, z. B. unten rechts. Bleibt die Maus dort, erscheint DragLaunch gleich mit diesem Tab. Über die normale Randzone kommt wie gewohnt der zuletzt benutzte normale Tab.
+- Die beiden Zonen werden auf Überschneidungen geprüft; ein Knopf passt die normale Zone bei Bedarf automatisch an. In der Vorschau ist die Favoritenzone blau-weiss gestreift.
+- Wird ein Tab umbenannt, bleiben Favoriten-Tab und Start-Tab richtig zugeordnet.
+
+## Version 53
+- **Start-Protokoll:** Jeder Start einer Kachel, jeder geöffnete Ordner und jede Herunterfahren-Aktion steht jetzt mit Uhrzeit und Auslöser (Klick, Menü, Ablegen …) in `DragLaunch.log`. Herunterfahren, Neustart usw. sind mit `[ENERGIE]` markiert. So lässt sich jederzeit nachvollziehen, was DragLaunch gestartet hat.
+- **Schutz vor Zufallsklicks:** Ein Klick in den ersten 0,4 Sekunden, nachdem sich DragLaunch am Bildschirmrand eingeblendet hat, startet nichts mehr. Bisher konnte ein Klick, der eigentlich dem Fenster darunter galt, eine Kachel treffen.
+- Dateien, die man auf eine Kachel für Herunterfahren, Neustart, Abmelden oder Ruhezustand fallen lässt, lösen diese nicht mehr aus.
 
 ## Version 52
 - **Laufendes Programm nach vorne holen:** Läuft das Programm einer Kachel schon, holt ein Klick sein Fenster nach vorne (auch wenn es minimiert ist), statt es nochmals zu starten. Shift+Klick startet immer neu. Einstellbar für alle Kacheln (Einstellungen) oder pro Kachel (Rechtsklick bzw. Eigenschaften). Gilt für Programm-Kacheln ohne Argumente.

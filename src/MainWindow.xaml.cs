@@ -78,7 +78,13 @@ namespace DragLaunch
 
             _edge.OwnHandle = () => new WindowInteropHelper(this).Handle;
             Launcher.Launched += OnLaunched;
-            _edge.Triggered += () => BringToFront(S.ActivateFocus);
+            _edge.Triggered += fav =>
+            {
+                // War DragLaunch unter dem Mauszeiger noch nicht sichtbar, kurz keine Klicks annehmen (Zufallstreffer)
+                if (!OwnWindowUnderCursor()) _edgeShownAt = DateTime.UtcNow;
+                ShowTabForEdge(fav);
+                BringToFront(S.ActivateFocus);
+            };
 
             // Nie während eines Layout-Durchgangs umpositionieren/neu zeichnen, sondern danach
             SizeChanged += (s, e) =>
@@ -547,13 +553,31 @@ namespace DragLaunch
             }
         }
 
-        private void SelectTab(int i, bool save = true)
+        /// <summary>
+        /// Favoritenzone: den Favoriten-Tab zeigen. Normale Zone: den zuletzt benutzten normalen Tab zeigen,
+        /// falls gerade der Favoriten-Tab offen ist (sonst bleibt der aktuelle Tab).
+        /// </summary>
+        private void ShowTabForEdge(bool fav)
+        {
+            int favIdx = EdgeZones.FavActive(S) ? EdgeZones.FavIndex(S) : -1;
+            if (favIdx < 0) return;
+            if (fav) { if (S.ActiveTab != favIdx) SelectTab(favIdx, true, false); return; }
+            if (S.ActiveTab != favIdx) return;
+            int normal = Tabs.FindIndex(t => string.Equals(t.Name, S.NormalTab, StringComparison.CurrentCultureIgnoreCase));
+            if (normal < 0 || normal == favIdx) normal = favIdx == 0 ? (Tabs.Count > 1 ? 1 : 0) : 0;
+            if (normal != favIdx) SelectTab(normal, true, false);
+        }
+
+        private void SelectTab(int i, bool save = true, bool sound = true)
         {
             if (i < 0 || i >= Tabs.Count) return;
             var sw = System.Diagnostics.Stopwatch.StartNew();
-            if (i != S.ActiveTab) Sounds.Play();
+            if (i != S.ActiveTab && sound) Sounds.Play();
             long tSound = sw.ElapsedMilliseconds;
             S.ActiveTab = i;
+            // zuletzt benutzten normalen Tab merken (alles ausser dem Favoriten-Tab)
+            if (!(S.FavEnabled && string.Equals(Tabs[i].Name, S.FavTab, StringComparison.CurrentCultureIgnoreCase)))
+                S.NormalTab = Tabs[i].Name;
             if (_mode != Mode.ItemDrag) _sel.Clear();   // Auswahl gilt nur im Tab (beim Ziehen bleibt sie)
             RenderTabs();
             RenderItems();
@@ -603,7 +627,13 @@ namespace DragLaunch
         {
             string name = InputBox.Show(this, L.T("tab.renametitle"), L.T("tab.nameprompt"), Tabs[idx].Name);
             if (string.IsNullOrWhiteSpace(name)) return;
+            string old = Tabs[idx].Name;
             Tabs[idx].Name = name.Trim();
+            // Verweise auf den Tab mitnehmen (Favoriten-Tab, Start-Tab, zuletzt benutzter normaler Tab)
+            bool Same(string n) => string.Equals(n, old, StringComparison.CurrentCultureIgnoreCase);
+            if (Same(S.FavTab)) S.FavTab = Tabs[idx].Name;
+            if (Same(S.StartTab)) S.StartTab = Tabs[idx].Name;
+            if (Same(S.NormalTab)) S.NormalTab = Tabs[idx].Name;
             RenderTabs();
             ConfigStore.Save();
         }
@@ -697,6 +727,13 @@ namespace DragLaunch
             if (MessageBox.Show(this, msg, "DragLaunch", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
             Tabs.RemoveAt(idx);
             if (S.ActiveTab > idx || S.ActiveTab >= Tabs.Count) S.ActiveTab = Math.Max(0, S.ActiveTab - 1);
+            if (S.FavEnabled && string.Equals(t.Name, S.FavTab, StringComparison.CurrentCultureIgnoreCase))
+            {
+                // Favoriten-Tab gelöscht: Favoritenzone ausschalten und Bescheid geben
+                S.FavEnabled = false;
+                S.FavTab = "";
+                SystemActions.Toast(L.T("fav.deleted"));
+            }
             RenderTabs();
             RenderItems();
             ConfigStore.Save();
@@ -932,12 +969,12 @@ namespace DragLaunch
                 if (menu && (Keyboard.Modifiers & ModifierKeys.Shift) == 0) { ShowFolderMenu(folder, element); return; }
                 if (!SystemActions.IsAction(it.Path))
                 {
-                    Launcher.OpenFolder(folder, Launcher.NewFolderWindow(it), it.Show);
+                    Launcher.OpenFolder(folder, Launcher.NewFolderWindow(it), it.Show, "Klick");
                     return;
                 }
             }
             if (SystemActions.IsVolume(it.Path)) { AudioVolume.ToggleMute(); UpdateVolumeBadges(); return; }
-            Launcher.StartOrActivate(it);
+            Launcher.StartOrActivate(it, "Klick");
         }
 
         private void ShowFolderMenu(string folder, FrameworkElement element)
@@ -957,7 +994,7 @@ namespace DragLaunch
 
             if (folder != null)
             {
-                cm.Items.Add(MI(L.T("folder.open"), () => Launcher.OpenFolder(folder, Launcher.NewFolderWindow(it))));
+                cm.Items.Add(MI(L.T("folder.open"), () => Launcher.OpenFolder(folder, Launcher.NewFolderWindow(it), ShowMode.Normal, "Menü")));
                 cm.Items.Add(MI(L.T("item.showlist"), () => ShowFolderMenu(folder, el)));
                 cm.Items.Add(new Separator());
                 bool showsList = it.FolderMode == FolderMode.Default ? S.FolderOpensMenu : it.FolderMode == FolderMode.Menu;
@@ -971,8 +1008,8 @@ namespace DragLaunch
             }
             else
             {
-                cm.Items.Add(MI(L.T("item.open"), () => Launcher.StartOrActivate(it)));
-                cm.Items.Add(MI(L.T("item.runadmin"), () => Launcher.Start(it, null, true), !isUrl));
+                cm.Items.Add(MI(L.T("item.open"), () => Launcher.StartOrActivate(it, "Menü")));
+                cm.Items.Add(MI(L.T("item.runadmin"), () => Launcher.Start(it, null, true, "Menü"), !isUrl));
                 if (Launcher.IsEditableScript(it))
                     cm.Items.Add(MI(L.T("item.edit"), () => Launcher.EditScript(it)));
                 if (Launcher.CanActivate(it))
@@ -1221,9 +1258,28 @@ namespace DragLaunch
         //  Maus: Icons verschieben, klicken, Grösse ändern
         // =====================================================================
 
+        /// <summary>Zeitpunkt, zu dem DragLaunch über den Bildschirmrand eingeblendet wurde (für die Klicksperre).</summary>
+        private DateTime _edgeShownAt = DateTime.MinValue;
+        private DateTime _itemDownAt = DateTime.MinValue;
+        private const int ClickLockMs = 400;
+
+        /// <summary>Liegt DragLaunch schon sichtbar unter dem Mauszeiger?</summary>
+        private bool OwnWindowUnderCursor()
+        {
+            try
+            {
+                IntPtr me = new WindowInteropHelper(this).Handle;
+                if (me == IntPtr.Zero || !IsVisible || !Native.GetCursorPos(out var p)) return false;
+                IntPtr h = Native.WindowFromPoint(p);
+                return h != IntPtr.Zero && Native.GetAncestor(h, Native.GA_ROOT) == me;
+            }
+            catch { return false; }
+        }
+
         private void Item_MouseDown(object sender, MouseButtonEventArgs e)
         {
             if (_mode != Mode.None) return;
+            _itemDownAt = DateTime.UtcNow;
             var b = (FrameworkElement)sender;
             if ((Keyboard.Modifiers & ModifierKeys.Control) != 0)
             {
@@ -1397,6 +1453,13 @@ namespace DragLaunch
             {
                 case Mode.ItemPending:
                     if (_sel.Count > 0) ClearSelection();   // normaler Klick: Auswahl aufheben, Kachel starten
+                    double sinceShown = (_itemDownAt - _edgeShownAt).TotalMilliseconds;
+                    if (sinceShown >= 0 && sinceShown < ClickLockMs)
+                    {
+                        // Klick kam unmittelbar nach dem Einblenden: galt sehr wahrscheinlich dem Fenster darunter
+                        Log.Launch($"(Klicksperre) ignoriert, {sinceShown:0} ms nach dem Einblenden: «{_dragItem?.Label}»  {_dragItem?.Path}");
+                        break;
+                    }
                     Sounds.Play();
                     ActivateItem(_dragItem, _dragElement);
                     break;
@@ -1872,7 +1935,7 @@ namespace DragLaunch
                 foreach (ItemData it in items)
                 {
                     string folder = Launcher.FolderOf(it);
-                    if (folder != null) Launcher.OpenFolder(folder, Launcher.NewFolderWindow(it)); else Launcher.StartOrActivate(it);
+                    if (folder != null) Launcher.OpenFolder(folder, Launcher.NewFolderWindow(it), ShowMode.Normal, "Alle starten"); else Launcher.StartOrActivate(it, "Alle starten");
                 }
             }));
             cm.Items.Add(new Separator());
@@ -2200,7 +2263,7 @@ namespace DragLaunch
                 && e.Data.GetData(DataFormats.FileDrop) is string[] files)
             {
                 Sounds.Play();
-                Launcher.Start(it, string.Join(" ", files.Select(f => "\"" + f + "\"")));
+                Launcher.Start(it, string.Join(" ", files.Select(f => "\"" + f + "\"")), null, "Ablegen");
                 e.Handled = true;
             }
         }

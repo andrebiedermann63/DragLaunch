@@ -102,6 +102,13 @@ namespace DragLaunch
             ReadEdge(g, "Top", s.Top);
             ReadEdge(g, "Left", s.Left);
             ReadEdge(g, "Right", s.Right);
+            s.FavEnabled = B(g, "FavEnabled", s.FavEnabled);
+            s.FavTab = S(g, "FavTab", s.FavTab);
+            ReadEdge(g, "FavBottom", s.FavBottom);   // Schlüssel EdgeFavBottom, EdgeFavBottomFrom, EdgeFavBottomTo …
+            ReadEdge(g, "FavTop", s.FavTop);
+            ReadEdge(g, "FavLeft", s.FavLeft);
+            ReadEdge(g, "FavRight", s.FavRight);
+            s.NormalTab = S(g, "NormalTab", s.NormalTab);
 
             s.MenuFontSize = D(g, "MenuFontSize", s.MenuFontSize, 8, 40);
             s.MenuIconSize = I(g, "MenuIconSize", s.MenuIconSize, 16, 64);
@@ -300,6 +307,13 @@ namespace DragLaunch
             WriteEdge(sb, "Top", s.Top);
             WriteEdge(sb, "Left", s.Left);
             WriteEdge(sb, "Right", s.Right);
+            W(sb, "FavEnabled", s.FavEnabled);
+            W(sb, "FavTab", s.FavTab);
+            WriteEdge(sb, "FavBottom", s.FavBottom);
+            WriteEdge(sb, "FavTop", s.FavTop);
+            WriteEdge(sb, "FavLeft", s.FavLeft);
+            WriteEdge(sb, "FavRight", s.FavRight);
+            W(sb, "NormalTab", s.NormalTab);
             W(sb, "FolderClick", s.FolderOpensMenu ? "Menu" : "Open");
             W(sb, "FolderWindow", s.FolderReuseWindow ? "Reuse" : "New");
             W(sb, "AppWindow", s.AppReuseWindow ? "Reuse" : "New");

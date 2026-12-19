@@ -221,6 +221,27 @@ namespace DragLaunch
     {
         public static void Note(string text) => Write(text, null, false);
 
+        /// <summary>Start-Protokoll: eine Zeile pro gestarteter Kachel, Funktion oder geöffnetem Ordner.</summary>
+        public static void Launch(string text)
+        {
+            try
+            {
+                string path = Path.Combine(ConfigStore.AppDir, ConfigStore.BaseName + ".log");
+                Rotate(path);
+                File.AppendAllText(path, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  START  " + text + "\r\n");
+            }
+            catch { }
+        }
+
+        /// <summary>Grösser als ~1 MB: als ".old.log" beiseitelegen (das vorherige Protokoll bleibt so erhalten).</summary>
+        private static void Rotate(string path)
+        {
+            if (!File.Exists(path) || new FileInfo(path).Length <= 1_000_000) return;
+            string old = Path.ChangeExtension(path, ".old.log");
+            File.Copy(path, old, true);
+            File.Delete(path);
+        }
+
         public static void Write(string kind, Exception ex) => Write(kind, ex, true);
 
         private static void Write(string kind, Exception ex, bool details)
@@ -228,7 +249,7 @@ namespace DragLaunch
             try
             {
                 string path = Path.Combine(ConfigStore.AppDir, ConfigStore.BaseName + ".log");
-                if (File.Exists(path) && new FileInfo(path).Length > 1_000_000) File.Delete(path);
+                Rotate(path);
                 File.AppendAllText(path,
                     DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  " + kind + "\r\n" +
                     (details ? (ex?.ToString() ?? "(keine Details)") + "\r\n" : "") + "\r\n");

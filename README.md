@@ -20,6 +20,7 @@ Drag programs, folders, files, websites and Steam games into tiles, arrange them
 - **Several tiles at once** – Ctrl+click to select, then drag together or right-click to colour, move to another tab or remove.
 - **Pops up at the screen edge** – adjustable zones on every edge; striped bars show them while you set them. Can be paused for VR and games.
 - **Already running? Back to the front** – a click on a running program brings its window to the front instead of starting it again (Shift+click starts anew).
+- **Favourites tab** – an own edge zone (e.g. bottom right) shows DragLaunch right away with your favourites tab.
 - **Volume tile** – mouse wheel for louder/quieter, click to mute.
 - **Folders as pull-down lists** – open a folder directly or browse its contents as a nested list. An already open Explorer window is brought to the front (or a new one opens, as you prefer).
 - **Windows functions** – about 65 settings pages, Control Panel, management consoles, Store apps and installed Steam games in a searchable list.
@@ -58,6 +59,7 @@ Programme, Ordner, Dateien, Webseiten und Steam-Spiele in Kacheln ziehen, genau 
 - **Mehrere Kacheln auf einmal** – mit Strg+Klick wählen, gemeinsam ziehen oder per Rechtsklick einfärben, in einen anderen Tab verschieben oder entfernen.
 - **Einblenden am Bildschirmrand** – einstellbare Zonen an jedem Rand; gestreifte Balken zeigen sie beim Einstellen. Bei VR und Spielen pausierbar.
 - **Läuft schon? Nach vorne damit** – ein Klick auf ein laufendes Programm holt sein Fenster nach vorne, statt es nochmals zu starten (Shift+Klick startet neu).
+- **Favoriten-Tab** – eine eigene Randzone (z. B. unten rechts) zeigt DragLaunch gleich mit dem Favoriten-Tab.
 - **Lautstärke-Kachel** – Mausrad für lauter/leiser, Klick für stumm.
 - **Ordner als Pulldown-Liste** – Ordner direkt öffnen oder den Inhalt als verschachtelte Liste zeigen. Ein schon offenes Explorer-Fenster kommt nach vorne (oder es öffnet sich ein neues, nach Wahl).
 - **Windows-Funktionen** – rund 65 Einstellungsseiten, Systemsteuerung, Verwaltungskonsolen, Store-Apps und installierte Steam-Spiele in einer durchsuchbaren Liste.

@@ -1,20 +1,20 @@
-<!-- DragLaunch 52 -->
-## Neu seit Version 50
+<!-- DragLaunch 54 -->
+## Neu seit Version 52
 
-- **Laufendes Programm nach vorne holen:** Läuft das Programm einer Kachel schon, holt ein Klick sein Fenster nach vorne (auch wenn es minimiert ist), statt es nochmals zu starten. **Shift+Klick** startet immer neu. Einstellbar für alle Kacheln (Einstellungen) oder pro Kachel (Rechtsklick bzw. Eigenschaften). Gilt für Programm-Kacheln ohne Argumente.
-- **Lautstärke-Kachel:** neu in den Windows-Funktionen unter «Werkzeuge». Zeigt die aktuelle Lautstärke, Mausrad = lauter/leiser, Klick = stumm.
-- **Pfad kopieren** im Rechtsklick-Menü einer Kachel.
-- Startet Windows mit einer kleineren Auflösung (z. B. Monitor beim Hochfahren noch aus), wird DragLaunch danach wieder in voller Breite angezeigt und lässt sich wie gewohnt grösser ziehen. Bisher half nur ein Neustart von DragLaunch.
-- Im Eigenschaften-Fenster werden lange Bezeichnungen und Hinweise nicht mehr abgeschnitten.
+- **Favoriten-Tab mit eigenen Randzonen:** In den Einstellungen lässt sich ein Tab als Favoriten-Tab wählen und eigene Randzonen dafür festlegen, wie die normalen an allen vier Rändern einzeln aktivierbar, z. B. unten rechts. Bleibt die Maus dort, erscheint DragLaunch gleich mit diesem Tab. Über die normale Randzone kommt wie gewohnt der zuletzt benutzte normale Tab. Überschneidungen der Zonen werden erkannt und lassen sich per Knopf automatisch beheben; in der Vorschau sind die Favoritenzonen blau-weiss gestreift.
+- **Start-Protokoll:** Jeder Start einer Kachel, jeder geöffnete Ordner und jede Herunterfahren-Aktion steht mit Uhrzeit und Auslöser (Klick, Menü, Ablegen …) in `DragLaunch.log`. Herunterfahren, Neustart usw. sind mit `[ENERGIE]` markiert.
+- **Schutz vor Zufallsklicks:** Ein Klick in den ersten 0,4 Sekunden, nachdem sich DragLaunch am Bildschirmrand eingeblendet hat, startet nichts mehr.
+- Dateien, die man auf eine Kachel für Herunterfahren, Neustart, Abmelden oder Ruhezustand fallen lässt, lösen diese nicht mehr aus.
+- Wird ein Tab umbenannt, bleiben Favoriten-Tab und Start-Tab richtig zugeordnet.
 
 ---
 
-## New since version 50
+## New since version 52
 
-- **Bring a running program to the front:** If a tile's program is already running, a click brings its window to the front (even when minimised) instead of starting it again. **Shift+click** always starts anew. Set it for all tiles (settings) or per tile (right-click or properties). Applies to program tiles without arguments.
-- **Volume tile:** new in the Windows features under «Tools». Shows the current volume, mouse wheel = louder/quieter, click = mute.
-- **Copy path** in a tile's right-click menu.
-- If Windows starts with a smaller resolution (e.g. monitor still off while booting), DragLaunch is shown at full width again afterwards and can be dragged larger as usual. Before, only restarting DragLaunch helped.
-- Long labels and hints in the properties window are no longer cut off.
+- **Favourites tab with its own edge zones:** in the settings you can choose a tab as favourites tab and set own edge zones for it, like the normal ones on each of the four edges, e.g. bottom right. When the mouse stays there, DragLaunch appears right away with this tab. The normal edge zone brings the last used normal tab as before. Overlapping zones are detected and can be fixed automatically with one button; in the preview the favourites zones are striped blue and white.
+- **Launch log:** every tile start, every opened folder and every shut-down action is written to `DragLaunch.log` with its time and trigger (click, menu, drop …). Shut down, restart etc. are marked `[ENERGIE]`.
+- **Protection against stray clicks:** a click within the first 0.4 seconds after DragLaunch has appeared at the screen edge no longer starts anything.
+- Files dropped onto a tile for shut down, restart, sign out or hibernate no longer trigger it.
+- When a tab is renamed, the favourites tab and the start tab stay correctly assigned.
 
-**Download:** DragLaunch-52-Windows.zip below, unzip to a folder of your choice and start DragLaunch.exe (needs the .NET 10 Desktop Runtime). Update: unzip over the old folder, settings are kept.
+**Download:** DragLaunch-54-Windows.zip below, unzip to a folder of your choice and start DragLaunch.exe (needs the .NET 10 Desktop Runtime). Update: unzip over the old folder, settings are kept.

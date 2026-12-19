@@ -246,7 +246,7 @@ namespace DragLaunch
             run.Arguments = ConsoleArgsFor(it, folder);
             run.WorkDir = folder;
             run.Confirm = ConfirmMode.Never;
-            Launcher.Start(run);
+            Launcher.Start(run, null, null, "Ordner auf Konsole");
         }
 
         [StructLayout(LayoutKind.Sequential)] private struct POINT { public int X, Y; }
@@ -388,6 +388,7 @@ namespace DragLaunch
         {
             RunShutdown("/a");                                   // einen allfälligen alten Auftrag ersetzen
             int secs = Math.Max(1, minutes * 60);
+            Log.Launch("[ENERGIE] (Zeitgesteuert) shutdown /" + kind + " in " + minutes + " Minuten");
             if (!RunShutdown("/" + kind + " /t " + secs)) return;
             ConfigStore.Settings.PowerTimer = kind + "|" + DateTime.Now.AddSeconds(secs).ToString("o", System.Globalization.CultureInfo.InvariantCulture);
             ConfigStore.Save();
@@ -395,6 +396,7 @@ namespace DragLaunch
 
         public static void Cancel()
         {
+            Log.Launch("[ENERGIE] (Abbrechen) geplantes Herunterfahren/Neustarten abgebrochen");
             RunShutdown("/a");
             ConfigStore.Settings.PowerTimer = "";
             ConfigStore.Save();

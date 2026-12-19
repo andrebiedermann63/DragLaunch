@@ -77,7 +77,19 @@ namespace DragLaunch
             string p = Expand(it.Path);
             if (IsUrl(p) || FolderOf(it) != null) return false;
             string ext = Path.GetExtension(p).ToLowerInvariant();
-            return AppExt.Contains(ext);
+            if (!AppExt.Contains(ext)) return false;
+            // Herunterfahren, Neustart, Abmelden, Ruhezustand usw.: nie durch Ablegen auslösen
+            string target = ext == ".lnk" ? (ResolveLnk(p) ?? "") : p;
+            string f = Path.GetFileName(target).ToLowerInvariant();
+            if (f == "shutdown.exe" || f == "rundll32.exe" || IsPowerAction(it)) return false;
+            return true;
+        }
+
+        /// <summary>Text für das Start-Protokoll: Kachelname, Pfad, Argumente.</summary>
+        private static string Describe(ItemData it, string extraArgs = null)
+        {
+            string a = ((it?.Arguments ?? "") + " " + (extraArgs ?? "")).Trim();
+            return "«" + (it?.Label ?? "") + "»  " + (it?.Path ?? "") + (a.Length > 0 ? "  " + a : "");
         }
 
         /// <summary>
@@ -201,13 +213,18 @@ namespace DragLaunch
             return (file == "rundll32.exe" || file == "rundll32") && args.Contains("setsuspendstate");
         }
 
-        public static void Start(ItemData it, string extraArgs = null, bool? admin = null)
+        public static void Start(ItemData it, string extraArgs = null, bool? admin = null, string via = null)
         {
             bool ask = it.Confirm == ConfirmMode.Ask
                        || (it.Confirm == ConfirmMode.Default && ConfigStore.Settings.ConfirmPower && IsPowerAction(it));
+            string tag = (IsPowerAction(it) ? "[ENERGIE] " : "") + ((admin ?? it.RunAsAdmin) ? "[Admin] " : "") + "(" + (via ?? "?") + ") ";
             if (ask && System.Windows.MessageBox.Show(L.F("power.confirm", it.Label), "DragLaunch",
                        System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Question) != System.Windows.MessageBoxResult.Yes)
+            {
+                Log.Launch(tag + "abgebrochen bei der Rückfrage: " + Describe(it, extraArgs));
                 return;
+            }
+            Log.Launch(tag + Describe(it, extraArgs));
             if (SystemActions.IsAction(it.Path)) { SystemActions.Run(it.Path); return; }   // eingebaute Funktion
             string p = Expand(it.Path);
             if (p.StartsWith("::")) { Open(p); return; }
@@ -266,6 +283,7 @@ namespace DragLaunch
 
         public static void Open(string path)
         {
+            Log.Launch("(Öffnen) " + path);
             if (path != null && path.StartsWith("::"))
                 Run(new ProcessStartInfo("explorer.exe", "\"" + path + "\"") { UseShellExecute = true }, path);   // Shell-Ordner wie "Netzwerk"
             else
@@ -285,14 +303,15 @@ namespace DragLaunch
         }
 
         /// <summary>Kachel starten; läuft das Programm schon mit eigenem Fenster, dieses nach vorne holen (je nach Einstellung).</summary>
-        public static void StartOrActivate(ItemData it)
+        public static void StartOrActivate(ItemData it, string via = null)
         {
             if (CanActivate(it) && !NewAppInstance(it) && AppWindows.Activate(SmartTiles.TargetExe(it)))
             {
+                Log.Launch("(" + (via ?? "?") + ") nach vorne geholt: " + Describe(it));
                 Launched?.Invoke();
                 return;
             }
-            Start(it);
+            Start(it, null, null, via);
         }
 
         /// <summary>Soll ein Ordner in einem neuen Explorer-Fenster aufgehen? Shift = immer neu, sonst Kachel-Wahl bzw. Einstellung.</summary>
@@ -304,14 +323,20 @@ namespace DragLaunch
         }
 
         /// <summary>Ordner öffnen nach Standard-Einstellung (Ordnerliste, ohne eigene Kachel-Wahl).</summary>
-        public static void OpenFolder(string folder) => OpenFolder(folder, NewFolderWindow(null));
+        public static void OpenFolder(string folder) => OpenFolder(folder, NewFolderWindow(null), ShowMode.Normal, "Ordnerliste");
 
         /// <summary>Ordner im Explorer öffnen. newWindow=false: ist er schon offen (sichtbar), dieses Fenster nach vorne holen.</summary>
-        public static void OpenFolder(string folder, bool newWindow, ShowMode show = ShowMode.Normal)
+        public static void OpenFolder(string folder, bool newWindow, ShowMode show = ShowMode.Normal, string via = null)
         {
             if (string.IsNullOrEmpty(folder)) return;
             bool special = folder.StartsWith("::") || IsUrl(folder);   // Shell-Ordner wie "Netzwerk", shell:...
-            if (!newWindow && !special && ExplorerWindows.Activate(folder)) { Launched?.Invoke(); return; }
+            if (!newWindow && !special && ExplorerWindows.Activate(folder))
+            {
+                Log.Launch("(" + (via ?? "?") + ") Ordner nach vorne geholt: " + folder);
+                Launched?.Invoke();
+                return;
+            }
+            Log.Launch("(" + (via ?? "?") + ") Ordner geöffnet" + (newWindow ? " (neues Fenster)" : "") + ": " + folder);
             if (newWindow || special)
             {
                 var psi = new ProcessStartInfo("explorer.exe", "\"" + folder + "\"") { UseShellExecute = true };

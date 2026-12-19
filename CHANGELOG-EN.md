@@ -1,6 +1,16 @@
 # DragLaunch – Version history
 
-Newest version first. As of 12 Dec 2026
+Newest version first. As of 19 Dec 2026
+
+## Version 54
+- **Favourites tab with its own edge zone:** in the settings you can choose a tab as favourites tab and set own edge zones for it, like the normal ones on each of the four edges, e.g. bottom right. When the mouse stays there, DragLaunch appears right away with this tab. The normal edge zone brings the last used normal tab as before.
+- The two zones are checked for overlaps; a button adjusts the normal zone automatically if needed. In the preview the favourites zone is striped blue and white.
+- When a tab is renamed, the favourites tab and the start tab stay correctly assigned.
+
+## Version 53
+- **Launch log:** every tile start, every opened folder and every shut-down action is now written to `DragLaunch.log` with its time and trigger (click, menu, drop …). Shut down, restart etc. are marked `[ENERGIE]`. This makes it easy to see what DragLaunch started.
+- **Protection against stray clicks:** a click within the first 0.4 seconds after DragLaunch has appeared at the screen edge no longer starts anything. Before, a click meant for the window underneath could hit a tile.
+- Files dropped onto a tile for shut down, restart, sign out or hibernate no longer trigger it.
 
 ## Version 52
 - **Bring a running program to the front:** If a tile's program is already running, a click brings its window to the front (even when minimised) instead of starting it again. Shift+click always starts anew. Set it for all tiles (settings) or per tile (right-click or properties). Applies to program tiles without arguments.

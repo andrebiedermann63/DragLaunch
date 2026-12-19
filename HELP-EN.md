@@ -68,8 +68,15 @@ DragLaunch normally sits behind the other windows and comes to the front when th
 - While the settings are open, purple-yellow striped bars show the active zones on screen.
 - **Not over full-screen apps** and **programs during which it does not show** (e.g. VR or games) prevent interruptions.
 - **Send to back after launching:** DragLaunch makes room for the program it started.
+- **Protection against stray clicks:** a click within the first 0.4 seconds after DragLaunch has appeared at the edge starts nothing. It was almost certainly meant for the window underneath.
 
 **Position:** distance from the left and bottom edge in the settings. Move it also with **Ctrl+drag** on an empty spot or by the frame. «Lock position» prevents moving it by accident.
+
+**Favourites tab:** for a few tiles you need often, there is an own edge zone that shows DragLaunch right away with a chosen tab. Turn it on under settings → «Favourites tab»:
+- **Which tab:** any existing tab, e.g. a tab of your own called «Favourites». If it is renamed, the choice is kept; if it is deleted, the favourites zone turns off.
+- **Edge zones:** like the normal edge zones, each of the four edges can be turned on separately, each with a range in percent, e.g. bottom 70–100 % and also left 0–20 %. Delay and width apply as for the normal edge zone. In the preview the favourites zone is striped blue and white.
+- The **normal edge zone** always brings the last used normal tab, not the favourites tab.
+- The two zones must **not overlap** on the same edge (meeting is fine, e.g. 0–70 % and 70–100 %). If they overlap, a red note appears with an «Adjust automatically» button that shortens the normal zone. When closing the settings you are asked again.
 
 ## Smart tiles {#smart}
 
@@ -79,7 +86,7 @@ Some tiles show more than an icon:
 - **Command Prompt, PowerShell, Terminal:** dragging onto an Explorer window or the desktop opens them right in that folder. While dragging, a note shows which folder it will be.
 - **Running programs** get a dot below the tile (can be turned off in the settings). A click brings their window to the front (see «Tiles and tabs»).
 - **Volume:** shows the current volume or «muted» at the top. Mouse wheel over the tile = louder/quieter (2 % per notch), click = mute or unmute. Applies to Windows' default output device. Found in the Windows features under «Tools».
-- **Shut down and restart:** right-click → «Scheduled» for 15 minutes to 3 hours or «Other time …» with hours and minutes. The time left is shown on the tile; cancel via right-click or the main menu.
+- **Shut down and restart:** right-click → «Scheduled» for 15 minutes to 3 hours or «Other time …» with hours and minutes. The time left is shown on the tile; cancel via right-click or the main menu. Files dropped onto them are ignored (also for sign out, hibernate and sleep).
 
 ## Windows features {#wintools}
 
@@ -172,5 +179,8 @@ If Windows starts with the monitor off, a smaller resolution applies for a momen
 **Windows Defender reports DragLaunch as a threat.**
 Self-built, unsigned programs are sometimes detected by mistake. In Windows Security under «Protection history», open the entry and choose «Allow» or «Restore». You can report false positives to Microsoft: https://www.microsoft.com/wdsi/filesubmission
 
+**Windows shuts down unexpectedly.**
+Open PowerShell and enter `Get-WinEvent -FilterHashtable @{LogName='System';Id=1074} -MaxEvents 5 | Format-List TimeCreated,Message`. If it shows `shutdown.exe`, the shutdown was started by a command. The launch log (see below) then shows whether it was a DragLaunch tile: such entries are marked `[ENERGIE]`. Tip: set «Ask before starting» to «Always» in the properties of shut-down tiles.
+
 **Something does not work as expected.**
-The app folder contains `DragLaunch.log` with error messages. Please include it when reporting on GitHub.
+The app folder contains `DragLaunch.log`. It holds error messages and the **launch log**: every tile start, every opened folder and every click ignored by the click protection is listed with its time (lines with `START`), plus how it was triggered (click, menu, drop …). Once the file exceeds 1 MB it is set aside as `DragLaunch.old.log`. Please include it when reporting on GitHub.

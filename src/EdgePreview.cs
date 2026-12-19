@@ -36,16 +36,25 @@ namespace DragLaunch
         public static void Refresh()
         {
             var rects = new List<Rectangle>();
+            var fav = new List<bool>();
             if (_shown && Enabled)
             {
                 AppSettings s = ConfigStore.Settings;
                 int w = Native.GetSystemMetrics(Native.SM_CXSCREEN);
                 int h = Native.GetSystemMetrics(Native.SM_CYSCREEN);
                 int t = Math.Max(Math.Max(1, s.EdgeThickness), MinVisible);
-                if (s.Bottom.Enabled) { Span(s.Bottom, w, out int a, out int len); rects.Add(new Rectangle(a, h - t, len, t)); }
-                if (s.Top.Enabled) { Span(s.Top, w, out int a, out int len); rects.Add(new Rectangle(a, 0, len, t)); }
-                if (s.Left.Enabled) { Span(s.Left, h, out int a, out int len); rects.Add(new Rectangle(0, a, t, len)); }
-                if (s.Right.Enabled) { Span(s.Right, h, out int a, out int len); rects.Add(new Rectangle(w - t, a, t, len)); }
+                foreach (string side in EdgeZones.Sides)
+                {
+                    EdgeZone z = s.ZoneOf(side);
+                    if (z.Enabled) { rects.Add(RectOf(side, z, w, h, t)); fav.Add(false); }
+                }
+                // Favoritenzone zuletzt: liegt bei einer Überschneidung sichtbar obenauf (blau-weiss)
+                if (s.FavEnabled)
+                    foreach (string side in EdgeZones.Sides)
+                    {
+                        EdgeZone z = s.FavZoneOf(side);
+                        if (z.Enabled) { rects.Add(RectOf(side, z, w, h, t)); fav.Add(true); }
+                    }
             }
             try
             {
@@ -56,6 +65,7 @@ namespace DragLaunch
                     if (i < rects.Count)
                     {
                         Rectangle r = rects[i];
+                        if (b.Fav != fav[i]) { b.Fav = fav[i]; b.Invalidate(); }
                         if (!b.Visible) b.Show();   // ohne Aktivierung (ShowWithoutActivation)
                         Native.SetWindowPos(b.Handle, Native.HWND_TOPMOST, r.X, r.Y, r.Width, r.Height,
                             Native.SWP_NOACTIVATE | Native.SWP_SHOWWINDOW);
@@ -65,6 +75,17 @@ namespace DragLaunch
                 }
             }
             catch (Exception ex) { Log.Write("EdgePreview", ex); }
+        }
+
+        private static Rectangle RectOf(string side, EdgeZone z, int w, int h, int t)
+        {
+            switch (side)
+            {
+                case "Top": { Span(z, w, out int a, out int len); return new Rectangle(a, 0, len, t); }
+                case "Left": { Span(z, h, out int a, out int len); return new Rectangle(0, a, t, len); }
+                case "Right": { Span(z, h, out int a, out int len); return new Rectangle(w - t, a, t, len); }
+                default: { Span(z, w, out int a, out int len); return new Rectangle(a, h - t, len, t); }
+            }
         }
 
         private static void Span(EdgeZone z, int length, out int start, out int len)
@@ -80,6 +101,10 @@ namespace DragLaunch
         {
             private const int Stripe = 28;
             private static readonly Color Purple = Color.FromArgb(128, 0, 200), Yellow = Color.FromArgb(255, 220, 0);
+            private static readonly Color Blue = Color.FromArgb(0, 110, 230), White = Color.FromArgb(255, 255, 255);
+
+            /// <summary>Favoritenzone: blau-weiss statt lila-gelb.</summary>
+            public bool Fav;
 
             public Bar()
             {
@@ -111,8 +136,8 @@ namespace DragLaunch
             {
                 bool horizontal = ClientSize.Width >= ClientSize.Height;
                 int length = horizontal ? ClientSize.Width : ClientSize.Height;
-                using (var p = new SolidBrush(Purple))
-                using (var y = new SolidBrush(Yellow))
+                using (var p = new SolidBrush(Fav ? Blue : Purple))
+                using (var y = new SolidBrush(Fav ? White : Yellow))
                 {
                     for (int pos = 0, i = 0; pos < length; pos += Stripe, i++)
                     {

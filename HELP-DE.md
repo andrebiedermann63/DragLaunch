@@ -68,8 +68,15 @@ DragLaunch liegt normalerweise hinter den anderen Fenstern und kommt nach vorne,
 - Solange die Einstellungen offen sind, zeigen lila-gelb gestreifte Balken die aktiven Zonen am Bildschirm.
 - **Nicht über Vollbild-Apps** und **Programme, bei denen nicht eingeblendet wird** (z. B. VR oder Spiele) verhindern Störungen.
 - **Nach dem Starten in den Hintergrund:** DragLaunch macht nach einem Start Platz für das gestartete Programm.
+- **Schutz vor Zufallsklicks:** Ein Klick in den ersten 0,4 Sekunden, nachdem sich DragLaunch am Rand eingeblendet hat, startet nichts. Er galt fast sicher dem Fenster darunter.
 
 **Position:** Abstand vom linken und unteren Rand in den Einstellungen. Verschieben auch mit **Strg+Ziehen** auf einer leeren Stelle oder am Rahmen. «Position sperren» verhindert versehentliches Verschieben.
+
+**Favoriten-Tab:** Für ein paar Kacheln, die man oft braucht, gibt es eine eigene Randzone, die DragLaunch gleich mit einem bestimmten Tab einblendet. Einschalten unter Einstellungen → «Favoriten-Tab»:
+- **Welcher Tab:** irgendein vorhandener Tab, z. B. ein eigener Tab «Favoriten». Wird er umbenannt, bleibt die Wahl erhalten; wird er gelöscht, schaltet sich die Favoritenzone aus.
+- **Randzonen:** wie bei den normalen Randzonen an jedem der vier Ränder einzeln aktivierbar, jeweils mit Bereich in Prozent, z. B. unten 70–100 % und zusätzlich links 0–20 %. Verzögerung und Breite gelten wie bei der normalen Randzone. In der Vorschau ist die Favoritenzone blau-weiss gestreift.
+- Über die **normale Randzone** kommt immer der zuletzt benutzte normale Tab, nicht der Favoriten-Tab.
+- Die beiden Zonen dürfen sich am selben Rand **nicht überschneiden** (aneinanderstossen ist erlaubt, z. B. 0–70 % und 70–100 %). Bei einer Überschneidung erscheint ein roter Hinweis mit dem Knopf «Automatisch anpassen», der die normale Zone kürzt. Beim Schliessen der Einstellungen wird nochmals gefragt.
 
 ## Schlaue Kacheln {#smart}
 
@@ -79,7 +86,7 @@ Manche Kacheln zeigen mehr als ein Icon:
 - **Eingabeaufforderung, PowerShell, Terminal:** auf ein Explorer-Fenster oder den Desktop ziehen öffnet sie direkt in diesem Ordner. Beim Ziehen zeigt ein Hinweis, welcher Ordner es wird.
 - **Laufende Programme** bekommen einen Punkt unter der Kachel (abschaltbar in den Einstellungen). Ein Klick holt ihr Fenster nach vorne (siehe «Kacheln und Tabs»).
 - **Lautstärke:** zeigt oben die aktuelle Lautstärke bzw. «stumm». Mausrad über der Kachel = lauter/leiser (2 % pro Raste), Klick = stumm schalten bzw. wieder ein. Gilt für das Standard-Ausgabegerät von Windows. Zu finden in den Windows-Funktionen unter «Werkzeuge».
-- **Herunterfahren und Neu starten:** Rechtsklick → «Zeitgesteuert» für 15 Minuten bis 3 Stunden oder «Andere Zeit …» mit Stunden und Minuten. Die Restzeit steht auf der Kachel; abbrechen per Rechtsklick oder im Hauptmenü.
+- **Herunterfahren und Neu starten:** Rechtsklick → «Zeitgesteuert» für 15 Minuten bis 3 Stunden oder «Andere Zeit …» mit Stunden und Minuten. Die Restzeit steht auf der Kachel; abbrechen per Rechtsklick oder im Hauptmenü. Dateien, die man darauf fallen lässt, werden ignoriert (das gilt auch für Abmelden, Ruhezustand und Energiesparen).
 
 ## Windows-Funktionen {#wintools}
 
@@ -172,5 +179,8 @@ Startet Windows mit ausgeschaltetem Monitor, gilt kurz eine kleinere Auflösung.
 **Windows Defender meldet DragLaunch als Bedrohung.**
 Selbst gebaute, nicht signierte Programme werden manchmal fälschlich erkannt. Im Windows-Sicherheitscenter unter «Schutzverlauf» den Eintrag öffnen und «Zulassen» bzw. «Wiederherstellen» wählen. Fehlalarme kannst du Microsoft melden: https://www.microsoft.com/wdsi/filesubmission
 
+**Windows fährt unerwartet herunter.**
+PowerShell öffnen und `Get-WinEvent -FilterHashtable @{LogName='System';Id=1074} -MaxEvents 5 | Format-List TimeCreated,Message` eingeben. Steht dort `shutdown.exe`, wurde per Befehl heruntergefahren. Im Start-Protokoll (siehe unten) sieht man dann, ob es eine DragLaunch-Kachel war: Solche Einträge sind mit `[ENERGIE]` markiert. Tipp: Bei Herunterfahren-Kacheln in den Eigenschaften «Vor dem Starten nachfragen» auf «Immer» stellen.
+
 **Etwas funktioniert nicht wie erwartet.**
-Im App-Ordner liegt die Datei `DragLaunch.log` mit Fehlermeldungen. Bitte bei einer Rückmeldung auf GitHub mitschicken.
+Im App-Ordner liegt die Datei `DragLaunch.log`. Sie enthält Fehlermeldungen und das **Start-Protokoll**: Jeder Start einer Kachel, jeder geöffnete Ordner und jeder durch die Klicksperre ignorierte Klick steht dort mit Uhrzeit (Zeilen mit `START`), dazu wie er ausgelöst wurde (Klick, Menü, Ablegen …). Wird die Datei grösser als 1 MB, wird sie als `DragLaunch.old.log` beiseitegelegt. Bitte bei einer Rückmeldung auf GitHub mitschicken.

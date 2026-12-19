@@ -39,6 +39,18 @@ namespace DragLaunch
             _applyTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(350) };
             _applyTimer.Tick += (s, e) => ApplyNow();
             Closed += (s, e) => { if (_applyTimer.IsEnabled) ApplyNow(); EdgePreview.Hide(); };
+            Closing += (s, e) =>
+            {
+                // Favoritenzone und normale Zone dürfen sich nicht überschneiden
+                if (!EdgeZones.Overlaps(S)) return;
+                if (MessageBox.Show(this, OverlapText() + "\n\n" + L.T("fav.fixask"), "DragLaunch",
+                        MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes)
+                {
+                    EdgeZones.AutoFix(S);
+                    ApplyNow();
+                }
+                else e.Cancel = true;
+            };
             Loaded += (s, e) => EdgePreview.Show();
 
             _grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(230) });
@@ -144,6 +156,7 @@ namespace DragLaunch
             EdgeRow(L.T("s.e.left"), () => S.Left);
             EdgeRow(L.T("s.e.right"), () => S.Right);
             Note(L.T("s.edgenote"));
+            FavSection();
             Check(L.T("s.edgepreview"), () => EdgePreview.Enabled, v => EdgePreview.Enabled = v);
             Check(L.T("s.focus"), () => S.ActivateFocus, v => S.ActivateFocus = v);
             Check(L.T("s.fullscreen"), () => S.IgnoreFullscreen, v => S.IgnoreFullscreen = v);
@@ -217,6 +230,7 @@ namespace DragLaunch
 
         private void Changed()
         {
+            UpdateFavUi();
             if (_refreshing) return;
             _applyTimer.Stop();
             _applyTimer.Start();
@@ -393,7 +407,88 @@ namespace DragLaunch
 
         private string PickColor(string current) => ColorPicker.Pick(this, current);
 
-        private void EdgeRow(string label, Func<EdgeZone> zone)
+        // ---------------------------------------------------------------- Favoriten-Tab mit eigener Randzone
+        private readonly List<FrameworkElement> _favControls = new List<FrameworkElement>();
+        private TextBlock _favWarn;
+        private Button _favFix;
+
+        private static readonly string[] SideKeys = { "s.e.bottom", "s.e.top", "s.e.left", "s.e.right" };
+
+        private void FavSection()
+        {
+            Header(L.T("s.favh"));
+
+            var on = new CheckBox { IsChecked = S.FavEnabled, VerticalAlignment = VerticalAlignment.Center };
+            on.Click += (s, e) =>
+            {
+                S.FavEnabled = on.IsChecked == true;
+                if (S.FavEnabled && EdgeZones.FavIndex(S) < 0)
+                {
+                    // noch kein (gültiger) Tab gewählt: einen Tab "Favoriten" nehmen, sonst den ersten
+                    int i = ConfigStore.Tabs.FindIndex(t => t.Name.IndexOf(L.T("fav.defaultname"), StringComparison.CurrentCultureIgnoreCase) >= 0);
+                    S.FavTab = ConfigStore.Tabs[Math.Max(0, i)].Name;
+                    RefreshValues();
+                }
+                Changed();
+            };
+            _refreshers.Add(() => on.IsChecked = S.FavEnabled);
+            AddRow(L.T("s.favon"), on);
+
+            var tab = new ComboBox { ItemsSource = ConfigStore.Tabs.Select(t => t.Name).ToArray(), HorizontalAlignment = HorizontalAlignment.Left, MinWidth = 220 };
+            tab.SelectedIndex = Math.Max(0, EdgeZones.FavIndex(S));
+            tab.SelectionChanged += (s, e) =>
+            {
+                if (_refreshing || tab.SelectedIndex < 0) return;
+                S.FavTab = ConfigStore.Tabs[tab.SelectedIndex].Name;
+                Changed();
+            };
+            _refreshers.Add(() => tab.SelectedIndex = Math.Max(0, EdgeZones.FavIndex(S)));
+            AddRow(L.T("s.favtab"), tab);
+            _favControls.Add(tab);
+
+            for (int i = 0; i < EdgeZones.Sides.Length; i++)
+            {
+                string side = EdgeZones.Sides[i];
+                _favControls.Add(EdgeRow(L.T(SideKeys[i]), () => S.FavZoneOf(side)));
+            }
+
+            // Kollisionshinweis mit Knopf "Automatisch anpassen"
+            var warn = new StackPanel();
+            _favWarn = new TextBlock { Foreground = Brushes.Firebrick, TextWrapping = TextWrapping.Wrap, FontWeight = FontWeights.SemiBold };
+            _favFix = new Button { Content = L.T("fav.fix"), HorizontalAlignment = HorizontalAlignment.Left, Padding = new Thickness(10, 2, 10, 2), Margin = new Thickness(0, 4, 0, 0) };
+            _favFix.Click += (s, e) => { EdgeZones.AutoFix(S); RefreshValues(); Changed(); };
+            warn.Children.Add(_favWarn);
+            warn.Children.Add(_favFix);
+            AddRow(null, warn);
+
+            Note(L.T("s.favnote"));
+            UpdateFavUi();
+        }
+
+        private string OverlapText()
+        {
+            var lines = new List<string>();
+            foreach (string side in EdgeZones.OverlapSides(S))
+            {
+                EdgeZone n = S.ZoneOf(side), f = S.FavZoneOf(side);
+                lines.Add(L.F("fav.overlap", L.T(SideKeys[Array.IndexOf(EdgeZones.Sides, side)]),
+                    Fmt(Math.Min(f.From, f.To)), Fmt(Math.Max(f.From, f.To)),
+                    Fmt(Math.Min(n.From, n.To)), Fmt(Math.Max(n.From, n.To))));
+            }
+            return string.Join("\n", lines);
+        }
+
+        /// <summary>Felder je nach Häkchen aktivieren und den Kollisionshinweis aktualisieren.</summary>
+        private void UpdateFavUi()
+        {
+            if (_favWarn == null) return;
+            foreach (FrameworkElement c in _favControls) c.IsEnabled = S.FavEnabled;
+            bool overlap = EdgeZones.Overlaps(S);
+            _favWarn.Text = overlap ? OverlapText() : "";
+            _favWarn.Visibility = _favFix.Visibility = overlap ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private StackPanel EdgeRow(string label, Func<EdgeZone> zone)
         {
             var sp = new StackPanel { Orientation = Orientation.Horizontal };
             var cb = new CheckBox { Content = L.T("s.e.active"), IsChecked = zone().Enabled, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) };
@@ -410,6 +505,7 @@ namespace DragLaunch
             sp.Children.Add(to);
             sp.Children.Add(new TextBlock { Text = "%", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 0, 0) });
             AddRow(label, sp);
+            return sp;
         }
 
         private static string Fmt(double v) => v.ToString("0.##", Inv);
