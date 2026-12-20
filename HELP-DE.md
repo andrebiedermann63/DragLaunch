@@ -69,6 +69,7 @@ DragLaunch liegt normalerweise hinter den anderen Fenstern und kommt nach vorne,
 - **Nicht über Vollbild-Apps** und **Programme, bei denen nicht eingeblendet wird** (z. B. VR oder Spiele) verhindern Störungen.
 - **Nach dem Starten in den Hintergrund:** DragLaunch macht nach einem Start Platz für das gestartete Programm.
 - **Schutz vor Zufallsklicks:** Ein Klick in den ersten 0,4 Sekunden, nachdem sich DragLaunch am Rand eingeblendet hat, startet nichts. Er galt fast sicher dem Fenster darunter.
+- **Nur nach vorne kommen, wenn ich DragLaunch aufrufe** (Standard: ein): Versteckt, minimiert oder schliesst sich das aktive Fenster, gibt Windows den Fokus oft an das nächste Fenster weiter, und das kann DragLaunch sein. Typisch bei Screenshot-Programmen wie FastStone Capture, die sich vor der Aufnahme kurz verstecken. DragLaunch legt sich dann sofort wieder nach hinten. Randzone, Klick auf DragLaunch, Alt+Tab und die Taskleiste funktionieren wie gewohnt.
 
 **Position:** Abstand vom linken und unteren Rand in den Einstellungen. Verschieben auch mit **Strg+Ziehen** auf einer leeren Stelle oder am Rahmen. «Position sperren» verhindert versehentliches Verschieben.
 

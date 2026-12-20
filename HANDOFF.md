@@ -1,6 +1,6 @@
 # DragLaunch – Übergabe (HANDOFF)
 
-**Stand:** Version 55 · 19.12.2026
+**Stand:** Version 56 · 20.12.2026
 **Zweck:** Damit ein neuer Chat ohne Vorgeschichte nahtlos weiterarbeiten kann. Bei **jeder** neuen Version aktualisieren.
 
 ---
@@ -261,6 +261,8 @@ Migrationen in `ConfigStore.Load()`:
 ## 6. Stolpersteine, die schon einmal Probleme gemacht haben
 
 - **Randloses WPF-Fenster und Auflösungswechsel:** WPF merkt sich die maximale Fenstergrösse aus `WM_GETMINMAXINFO` beim Erstellen. Ein Fenster mit `WindowStyle=None` (WS_POPUP, kein Rahmen) bekommt die Nachricht danach nie wieder, also bleibt `SizeToContent` auf die alte Bildschirmbreite begrenzt. Lösung: `RefreshSizeLimit` (Nachricht selbst senden).
+- **HwndSource-Hooks erst in `SourceInitialized` anhängen:** Im Konstruktor ist das Fenster-Handle noch 0, `HwndSource.FromHwnd(0)` wirft „Hwnd mit dem Wert Null ist ungültig“ (v56-Testfehler).
+- **Fokus-Weitergabe durch Windows:** Versteckt/minimiert/schliesst sich das aktive Fenster, aktiviert Windows das nächste in der Z-Reihenfolge – oft DragLaunch, wenn man es kurz vorher benutzt hat. Erkennbar an WM_ACTIVATE mit unsichtbarem/minimiertem/NULL-Vorgänger (siehe v56).
 - **Explorer-Tabs (Windows 11):** `Shell.Application.Windows()` liefert jeden Tab als eigenen Eintrag mit dem HWND des ganzen Fensters. Einen bestimmten Tab auswählen geht nicht sauber; deshalb nur sichtbare Tabs als „offen“ werten.
 - **Ablegen aus Archivprogrammen:** 7-Zip & Co. liefern Pfade im Temp-Ordner und löschen die Dateien, sobald `Drop` zurückkehrt. Solche Dateien im Drop-Handler selbst verarbeiten, nie per `Dispatcher.BeginInvoke` verschieben.
 
@@ -346,6 +348,7 @@ Migrationen in `ConfigStore.Load()`:
 | 53 | Anlass: Windows fuhr unerwartet herunter (Ereignis 1074: shutdown.exe), Verdacht Zufallsklick auf Herunterfahren-Kachel beim Einblenden am Rand. **Start-Protokoll** `Log.Launch` (Zeile „START“ in DragLaunch.log; `Launcher.Start/StartOrActivate/OpenFolder/Open`, `SmartTiles.Schedule/Cancel`, Klicksperre) mit Auslöser `via` (Klick, Menü, Ablegen, Alle starten, Ordnerliste, Ordner auf Konsole, Öffnen) und Markern `[ENERGIE]`/`[Admin]`, auch „abgebrochen bei der Rückfrage“; Log über 1 MB → `DragLaunch.old.log` statt löschen. **Klicksperre**: `_edge.Triggered` merkt `_edgeShownAt`, wenn DragLaunch nicht schon unter dem Mauszeiger lag (`WindowFromPoint`/`GetAncestor`); Mausdruck auf Kachel < 400 ms danach = ignoriert (nur Klick, Ablegen bleibt erlaubt). `AcceptsFiles` = false für shutdown.exe, rundll32.exe und `IsPowerAction` |
 | 54 | Favoriten-Tab: `FavEnabled`, `FavTab` (Name), Randzonen `FavBottom/FavTop/FavLeft/FavRight` (je Rand aktivierbar wie die normalen; INI `EdgeFavBottom`, `EdgeFavBottomFrom/To` …, über `ReadEdge/WriteEdge`), `NormalTab`. `EdgeWatcher.Hit` liefert 0/1/2 (Favoritenzone hat Vorrang), Zonenwechsel setzt Verzögerung neu; `Triggered(bool fav)` → `MainWindow.ShowTabForEdge` (Favoritenzone = Favoriten-Tab; normale Zone = `NormalTab`, aber nur wenn gerade der Favoriten-Tab offen ist), Tabwechsel dabei ohne Klick-Sound. `SelectTab` merkt `NormalTab`. `EdgeZones` (EdgeWatcher.cs): `FavActive/FavIndex/Overlaps(side)/OverlapSides/AutoFix` (Prüfung je Rand; Aneinanderstossen erlaubt; AutoFix kürzt die normale Zone auf die grössere Restseite, ganz überdeckt = normale Zone aus). Einstellungen: Abschnitt «Favoriten-Tab» mit rotem Hinweis + «Automatisch anpassen», beim Schliessen Rückfrage bei Überschneidung (Nein = Fenster bleibt offen). Vorschau blau-weiss (`Bar.Fav`). Umbenennen nimmt FavTab/StartTab/NormalTab mit; Löschen des Favoriten-Tabs schaltet die Zone aus (Toast) |
 | 55 | „Alle Explorer-Fenster schliessen“ `draglaunch:close-explorer` (Windows-Funktionen → Werkzeuge, Icon `SystemIcons\CloseExplorer.ico`): `ExplorerWindows.CloseAll` sammelt alle `Shell.Application.Windows()`-Einträge von explorer.exe (inkl. Tabs), merkt die Ordner (`LastClosed`, nur im Speicher), ruft dann `Quit()` auf; Anzahl = verschiedene HWNDs. Toast + Start-Protokoll. Rechtsklick auf die Kachel: „Zuletzt geschlossene wieder öffnen (N)“ → `ReopenLast` (je ein neues Fenster über `Launcher.OpenFolder`) |
+| 56 | Ungefragte Aktivierung (FastStone Capture versteckt sich vor der Aufnahme → Windows aktiviert das nächste Fenster = DragLaunch): `ActivationHook` (HwndSource-Hook auf WM_ACTIVATE) → `UnaskedActivation`: gewollt, wenn `_summonedAt` < 1,5 s (gesetzt in `BringToFront` und beim Start), Klick auf DragLaunch (Maus darüber + Taste gedrückt), vorheriges Fenster aus eigenem Prozess oder sichtbar und nicht minimiert (Alt+Tab, Taskleiste). Sonst `SendToBack` per Dispatcher + Log.Note. Einstellung `StayBackUnasked` (Standard ein) |
 
 ## 8. Offene Ideen / Backlog (nicht beauftragt, nur angeboten)
 

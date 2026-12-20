@@ -92,6 +92,7 @@ namespace DragLaunch
         public bool IgnoreFullscreen = true;  // nicht über Vollbild-Apps (Spiele, VR, Videos)
         public string BackupFolder = "";      // leer = Ordner "Backup" im App-Ordner; sonst eigener Ort (auch %Variablen% oder relativ zum App-Ordner)
         public string EdgePauseApps = "";     // Randzone aus, solange eines dieser Programme läuft (Namen ohne .exe, Komma-getrennt)
+        public bool StayBackUnasked = true;   // von Windows ungefragt aktiviert (z. B. weil sich ein anderes Fenster versteckt): gleich wieder nach hinten
         public bool BackAfterLaunch = true;   // nach dem Starten eines Elements hinter alle Fenster
         public bool ConfirmPower = true;      // vor Herunterfahren/Neustart/Abmelden/Ruhezustand/Energie sparen nachfragen
         public string PowerTimer = "";        // geplantes Herunterfahren/Neustarten: "s|2026-11-30T20:30:00" (s/r), leer = keins

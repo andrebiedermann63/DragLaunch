@@ -1,6 +1,9 @@
 # DragLaunch – Version history
 
-Newest version first. As of 19 Dec 2026
+Newest version first. As of 20 Dec 2026
+
+## Version 56
+- **DragLaunch no longer pushes to the front:** when another program hides briefly, e.g. FastStone Capture before a capture, Windows passed the focus to DragLaunch and it ended up in front (and on the screenshot). Now it moves back behind the other windows right away. Setting under «Show via screen edge» → «Only come to the front when I call DragLaunch» (default: on).
 
 ## Version 55
 - **Close all Explorer windows:** new function in the Windows features under «Tools». Closes all Explorer folder windows including tabs with one click; taskbar and desktop stay untouched. Right-click the tile to reopen the folders closed last.

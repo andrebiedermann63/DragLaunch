@@ -69,6 +69,7 @@ DragLaunch normally sits behind the other windows and comes to the front when th
 - **Not over full-screen apps** and **programs during which it does not show** (e.g. VR or games) prevent interruptions.
 - **Send to back after launching:** DragLaunch makes room for the program it started.
 - **Protection against stray clicks:** a click within the first 0.4 seconds after DragLaunch has appeared at the edge starts nothing. It was almost certainly meant for the window underneath.
+- **Only come to the front when I call DragLaunch** (default: on): if the active window hides, minimises or closes, Windows often passes the focus to the next window, and that can be DragLaunch. Typical for screenshot tools such as FastStone Capture, which hide briefly before capturing. DragLaunch then moves back behind the other windows right away. Edge zone, clicking DragLaunch, Alt+Tab and the taskbar work as usual.
 
 **Position:** distance from the left and bottom edge in the settings. Move it also with **Ctrl+drag** on an empty spot or by the frame. «Lock position» prevents moving it by accident.
 

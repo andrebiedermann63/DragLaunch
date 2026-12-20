@@ -112,6 +112,17 @@ namespace DragLaunch
 
             Loaded += (s, e) => { Dbg.W("Loaded"); UpdatePosition(); _edge.Start(); StartTopmostGuard(); };
             HelpWindow.RegisterF1();   // F1 in jedem Fenster = Hilfe beim passenden Kapitel
+            _summonedAt = DateTime.UtcNow;   // Aktivierung beim Programmstart gilt als gewollt
+            // Fenster-Handle gibt es erst ab SourceInitialized (im Konstruktor wäre es 0 → Absturz)
+            SourceInitialized += (s, e) =>
+            {
+                try
+                {
+                    IntPtr h = new WindowInteropHelper(this).Handle;
+                    if (h != IntPtr.Zero) System.Windows.Interop.HwndSource.FromHwnd(h)?.AddHook(ActivationHook);
+                }
+                catch (Exception ex) { Log.Write("Aktivierungs-Hook", ex); }
+            };
             // Esc = DragLaunch in den Hintergrund
             KeyDown += (s, e) =>
             {
@@ -275,8 +286,47 @@ namespace DragLaunch
         }
 
         /// <summary>Fenster über alle anderen bringen (ohne dauerhaft "immer im Vordergrund" zu sein).</summary>
+        /// <summary>Zeitpunkt, zu dem DragLaunch zuletzt bewusst aufgerufen wurde (Randzone, Tray, zweiter Start …).</summary>
+        private DateTime _summonedAt = DateTime.MinValue;
+        private const int WM_ACTIVATE = 0x0006;
+
+        /// <summary>
+        /// Windows aktiviert von sich aus das nächste Fenster, wenn sich das aktive Fenster versteckt, minimiert oder
+        /// schliesst (z. B. ein Screenshot-Programm vor der Aufnahme). Ist das DragLaunch, ohne dass es aufgerufen wurde,
+        /// legt es sich gleich wieder nach hinten.
+        /// </summary>
+        private IntPtr ActivationHook(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+        {
+            if (msg != WM_ACTIVATE || ((long)wParam & 0xFFFF) == 0 || !S.StayBackUnasked) return IntPtr.Zero;
+            try
+            {
+                if (UnaskedActivation(lParam))
+                {
+                    Log.Note("Ungefragt aktiviert (vorheriges Fenster versteckt/geschlossen): wieder nach hinten");
+                    Dispatcher.BeginInvoke(new Action(SendToBack), DispatcherPriority.Input);
+                }
+            }
+            catch { }
+            return IntPtr.Zero;
+        }
+
+        private bool UnaskedActivation(IntPtr previous)
+        {
+            if ((DateTime.UtcNow - _summonedAt).TotalMilliseconds < 1500) return false;   // gerade aufgerufen
+            if (OwnWindowUnderCursor() && AnyMouseButtonDown()) return false;              // Klick auf DragLaunch
+            if (previous != IntPtr.Zero)
+            {
+                Native.GetWindowProcessId(previous, out uint pid);
+                if (pid == (uint)Environment.ProcessId) return false;                      // eigenes Fenster (z. B. Einstellungen geschlossen)
+                // Alt+Tab, Klick in der Taskleiste usw.: das vorherige Fenster ist weiterhin sichtbar
+                if (Native.IsWindowVisible(previous) && !Native.IsIconic(previous)) return false;
+            }
+            return true;   // vorheriges Fenster versteckt, minimiert oder geschlossen
+        }
+
         public void BringToFront(bool takeFocus)
         {
+            _summonedAt = DateTime.UtcNow;
             if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
             if (!IsVisible) Show();
             IntPtr hwnd = new WindowInteropHelper(this).Handle;

@@ -1,6 +1,9 @@
 # DragLaunch – Versionshistorie
 
-Neueste Version zuoberst. Stand: 19.12.2026
+Neueste Version zuoberst. Stand: 20.12.2026
+
+## Version 56
+- **DragLaunch drängt sich nicht mehr vor:** Versteckt sich ein anderes Programm kurz, z. B. FastStone Capture vor einer Aufnahme, gab Windows den Fokus an DragLaunch weiter, und es landete im Vordergrund (und auf dem Screenshot). Jetzt legt es sich in diesem Fall sofort wieder nach hinten. Einstellbar unter «Einblenden über den Bildschirmrand» → «Nur nach vorne kommen, wenn ich DragLaunch aufrufe» (Standard: ein).
 
 ## Version 55
 - **Alle Explorer-Fenster schliessen:** neue Funktion in den Windows-Funktionen unter «Werkzeuge». Schliesst mit einem Klick alle Explorer-Ordnerfenster samt Tabs; Taskleiste und Desktop bleiben unberührt. Per Rechtsklick auf die Kachel lassen sich die zuletzt geschlossenen Ordner wieder öffnen.

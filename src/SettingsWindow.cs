@@ -159,6 +159,7 @@ namespace DragLaunch
             FavSection();
             Check(L.T("s.edgepreview"), () => EdgePreview.Enabled, v => EdgePreview.Enabled = v);
             Check(L.T("s.focus"), () => S.ActivateFocus, v => S.ActivateFocus = v);
+            Check(L.T("s.stayback"), () => S.StayBackUnasked, v => S.StayBackUnasked = v);
             Check(L.T("s.fullscreen"), () => S.IgnoreFullscreen, v => S.IgnoreFullscreen = v);
             TextRow(L.T("s.pauseapps"), () => S.EdgePauseApps, v => S.EdgePauseApps = v);
             Note(L.T("s.pauseappsnote"));

@@ -85,6 +85,7 @@ namespace DragLaunch
             s.EdgePauseApps = S(g, "EdgePauseApps", s.EdgePauseApps);
             s.BackupFolder = S(g, "BackupFolder", s.BackupFolder);
             s.BackAfterLaunch = B(g, "BackAfterLaunch", s.BackAfterLaunch);
+            s.StayBackUnasked = B(g, "StayBackUnasked", s.StayBackUnasked);
             s.ConfirmPower = B(g, "ConfirmPower", s.ConfirmPower);
             s.StartTab = S(g, "StartTab", s.StartTab);
             s.ShowRunning = B(g, "ShowRunning", s.ShowRunning);
@@ -294,6 +295,7 @@ namespace DragLaunch
             W(sb, "EdgePauseApps", s.EdgePauseApps);
             W(sb, "BackupFolder", s.BackupFolder);
             W(sb, "BackAfterLaunch", s.BackAfterLaunch);
+            W(sb, "StayBackUnasked", s.StayBackUnasked);
             W(sb, "ConfirmPower", s.ConfirmPower);
             W(sb, "StartTab", s.StartTab);
             W(sb, "ShowRunning", s.ShowRunning);
