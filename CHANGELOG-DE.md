@@ -1,6 +1,9 @@
 # DragLaunch – Versionshistorie
 
-Neueste Version zuoberst. Stand: 20.12.2026
+Neueste Version zuoberst. Stand: 23.12.2026
+
+## Version 57
+- **Ganzen Befehl einfügen:** Fügt man im Eigenschaften-Fenster im Feld «Pfad / URL» einen ganzen Befehl ein, z. B. `"…\Programm.exe" /open "test1"`, trennt DragLaunch ihn selbst in Pfad und Argumente. Gilt für alle Programme. Pfade in Anführungszeichen (z. B. von «Als Pfad kopieren» im Explorer) verlieren ihre Anführungszeichen.
 
 ## Version 56
 - **DragLaunch drängt sich nicht mehr vor:** Versteckt sich ein anderes Programm kurz, z. B. FastStone Capture vor einer Aufnahme, gab Windows den Fokus an DragLaunch weiter, und es landete im Vordergrund (und auf dem Screenshot). Jetzt legt es sich in diesem Fall sofort wieder nach hinten. Einstellbar unter «Einblenden über den Bildschirmrand» → «Nur nach vorne kommen, wenn ich DragLaunch aufrufe» (Standard: ein).

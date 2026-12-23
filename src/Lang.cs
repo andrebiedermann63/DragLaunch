@@ -444,6 +444,7 @@ namespace DragLaunch
             ("props.fmdefault", "Standard (aus den Einstellungen)", "Default (from settings)"),
             ("props.fmlist", "Inhalt als Liste (Pulldown)", "Contents as list (pull-down)"),
             ("props.folderclick", "Klick auf Ordner", "Folder click"),
+            ("props.splitdone", "Befehl erkannt: in Pfad und Argumente aufgeteilt.", "Command detected: split into path and arguments."),
             ("props.folderwin", "Schon offen / läuft schon", "Already open / running"),
             ("props.fwnew", "Immer neu öffnen bzw. starten", "Always open or start anew"),
             ("props.needpath", "Bitte einen Pfad oder eine URL angeben.", "Please enter a path or URL."),

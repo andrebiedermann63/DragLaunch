@@ -1,6 +1,9 @@
 # DragLaunch – Version history
 
-Newest version first. As of 20 Dec 2026
+Newest version first. As of 23 Dec 2026
+
+## Version 57
+- **Paste a whole command:** if you paste a whole command into «Path / URL» in the properties window, e.g. `"…\Program.exe" /open "test1"`, DragLaunch splits it into path and arguments. Works for all programs. Paths in quotes (e.g. from «Copy as path» in Explorer) lose their quotes.
 
 ## Version 56
 - **DragLaunch no longer pushes to the front:** when another program hides briefly, e.g. FastStone Capture before a capture, Windows passed the focus to DragLaunch and it ended up in front (and on the screenshot). Now it moves back behind the other windows right away. Setting under «Show via screen edge» → «Only come to the front when I call DragLaunch» (default: on).

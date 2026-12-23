@@ -168,6 +168,19 @@ namespace DragLaunch
     {
         private readonly ItemData _it;
         private readonly TextBox _label, _path, _args, _workDir, _icon;
+        private readonly TextBlock _splitHint;
+
+        /// <summary>"C:\…\app.exe" /x im Feld Pfad: Pfad und Argumente auf die beiden Felder verteilen.</summary>
+        private void SplitPath()
+        {
+            if (!Launcher.SplitCommand(_path.Text, out string p, out string a)) return;
+            if (p == _path.Text.Trim() && a.Length == 0) return;
+            _path.Text = p;
+            _path.CaretIndex = p.Length;
+            if (a.Length == 0) return;
+            _args.Text = a;
+            _splitHint.Visibility = Visibility.Visible;
+        }
         private readonly CheckBox _admin;
         private readonly ComboBox _folderMode;
         private readonly ComboBox _folderWin;
@@ -199,6 +212,11 @@ namespace DragLaunch
                 Btn(L.T("props.folder"), () => PickFolder(_path)));
             Hint(L.T("props.pathhint"));
             _args = Row(L.T("props.args"), it.Arguments);
+            _splitHint = Hint(L.T("props.splitdone"));
+            _splitHint.Visibility = Visibility.Collapsed;
+            // Ganzen Befehl eingefügt? Beim Einfügen und beim Verlassen des Feldes in Pfad und Argumente trennen
+            DataObject.AddPastingHandler(_path, (s, e) => Dispatcher.BeginInvoke(new Action(SplitPath)));   // erst nach dem Einfügen trennen
+            _path.LostFocus += (s, e) => SplitPath();
             _workDir = Row(L.T("props.workdir"), it.WorkDir, Btn("…", () => PickFolder(_workDir)));
             _icon = Row(L.T("props.icon"), it.IconFile,
                 Btn("…", () => PickFile(_icon, L.T("filter.icons"), IconStore.Folder)));
@@ -326,7 +344,7 @@ namespace DragLaunch
             }
         }
 
-        private void Hint(string text)
+        private TextBlock Hint(string text)
         {
             _grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             var tb = new TextBlock { Text = text, Foreground = Brushes.Gray, FontSize = 12, Margin = new Thickness(0, 0, 0, 4), TextWrapping = TextWrapping.Wrap };
@@ -334,6 +352,7 @@ namespace DragLaunch
             Grid.SetColumn(tb, 1);
             Grid.SetColumnSpan(tb, 2);   // Hinweis darf bis unter die Knöpfe reichen und bricht um
             _grid.Children.Add(tb);
+            return tb;
         }
 
         private static Button Btn(string text, Action a)

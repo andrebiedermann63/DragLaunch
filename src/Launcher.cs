@@ -15,6 +15,42 @@ namespace DragLaunch
         private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> LnkCache = new System.Collections.Concurrent.ConcurrentDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         private static readonly string[] AppExt = { ".exe", ".com", ".bat", ".cmd", ".lnk", ".appref-ms" };
 
+        private static readonly string[] CommandExt = { ".exe", ".bat", ".cmd", ".com", ".ps1", ".vbs", ".lnk" };
+
+        /// <summary>
+        /// Eingefügten ganzen Befehl in Pfad und Argumente trennen:
+        /// "C:\Pfad mit Leerzeichen\app.exe" /a "b"  oder  C:\Program Files\x\app.exe -x (Datei muss existieren).
+        /// Webadressen, shell:-Adressen und Ordner bleiben unverändert. false = nichts zu trennen.
+        /// </summary>
+        public static bool SplitCommand(string input, out string path, out string args)
+        {
+            path = input; args = "";
+            string t = (input ?? "").Trim();
+            if (t.Length == 0) return false;
+            if (t[0] == '"')
+            {
+                int end = t.IndexOf('"', 1);
+                if (end <= 1) return false;
+                path = t.Substring(1, end - 1).Trim();
+                args = t.Substring(end + 1).Trim();
+                return true;   // auch ohne Argumente: Anführungszeichen entfernt
+            }
+            if (IsUrl(t) || t.StartsWith("::")) return false;
+            if (t.IndexOf(' ') < 0 || File.Exists(Expand(t)) || Directory.Exists(Expand(t))) return false;
+            // längsten Anfang suchen, der auf eine Programmendung endet und als Datei existiert
+            for (int i = t.Length - 1; i > 0; i--)
+            {
+                if (t[i] != ' ') continue;
+                string cand = t.Substring(0, i).TrimEnd();
+                if (!CommandExt.Any(e => cand.EndsWith(e, StringComparison.OrdinalIgnoreCase))) continue;
+                if (!File.Exists(Expand(cand))) continue;
+                path = cand;
+                args = t.Substring(i + 1).Trim();
+                return true;
+            }
+            return false;
+        }
+
         public static bool IsUrl(string p)
         {
             // Alles mit "schema:" (http:, ms-settings:, shell:, mailto:, steam: ...). "C:\..." ist kein Schema.

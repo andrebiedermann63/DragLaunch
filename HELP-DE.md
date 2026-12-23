@@ -46,7 +46,7 @@ Fährst du mit der Maus über einen Menüeintrag oder eine Einstellung, erklärt
 Rechtsklick auf eine Kachel → «Eigenschaften…».
 
 - **Beschriftung:** Text unter dem Icon.
-- **Pfad / URL:** was gestartet wird. Auch Windows-Adressen wie `ms-settings:windowsupdate`, `shell:startup` oder `steam://…` sind möglich.
+- **Pfad / URL:** was gestartet wird. Auch Windows-Adressen wie `ms-settings:windowsupdate`, `shell:startup` oder `steam://…` sind möglich. Fügt man einen ganzen Befehl ein, z. B. `"G:\Port\App\Programm.exe" /open "test1"`, trennt DragLaunch ihn selbst: Der Pfad bleibt hier, `/open "test1"` kommt ins Feld «Argumente». Das klappt auch ohne Anführungszeichen, wenn die Programmdatei existiert (z. B. `C:\Program Files\…\app.exe -x`). Nur ein Pfad in Anführungszeichen, etwa von «Als Pfad kopieren» im Explorer, verliert einfach die Anführungszeichen. Webadressen und Ordner bleiben unverändert.
 - **Argumente:** zusätzliche Angaben für das Programm, meistens leer.
 - **Arbeitsordner:** Ordner, in dem das Programm startet. Manche Programme brauchen ihn.
 - **Eigenes Icon:** .ico, .png, .exe oder `datei,nummer`. Leer = Windows-Icon. Eigene Icons werden in den Ordner `Icons` kopiert.

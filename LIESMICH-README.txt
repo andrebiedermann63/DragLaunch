@@ -19,6 +19,7 @@ Update:
 
 Lizenz: frei fuer nicht-kommerzielle Nutzung (PolyForm Noncommercial 1.0.0, siehe LICENSE.txt).
 Quellcode, Anleitung und neue Versionen: https://github.com/andrebiedermann63/DragLaunch
+Hilfe: Taste F1 oder Menue -> "Hilfe..." (auch als HELP-DE.md neben dem Programm)
 Nach neuen Versionen suchen: Menue -> "Nach neuer Version suchen..."
 
 
@@ -40,4 +41,5 @@ Update:
 
 License: free for non-commercial use (PolyForm Noncommercial 1.0.0, see LICENSE.txt).
 Source code, instructions and new versions: https://github.com/andrebiedermann63/DragLaunch
+Help: press F1 or menu -> "Help..." (also as HELP-EN.md next to the program)
 Check for new versions: menu -> "Check for new version..."

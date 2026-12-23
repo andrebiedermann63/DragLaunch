@@ -46,7 +46,7 @@ Hovering over a menu entry or a setting shows a short text explaining what it do
 Right-click a tile → «Properties…».
 
 - **Label:** text below the icon.
-- **Path / URL:** what is launched. Windows addresses like `ms-settings:windowsupdate`, `shell:startup` or `steam://…` work too.
+- **Path / URL:** what is launched. Windows addresses like `ms-settings:windowsupdate`, `shell:startup` or `steam://…` work too. If you paste a whole command, e.g. `"G:\Port\App\Program.exe" /open "test1"`, DragLaunch splits it: the path stays here and `/open "test1"` goes into «Arguments». This also works without quotes if the program file exists (e.g. `C:\Program Files\…\app.exe -x`). A path in quotes only, e.g. from «Copy as path» in Explorer, simply loses its quotes. Web addresses and folders stay unchanged.
 - **Arguments:** extra information for the program, usually empty.
 - **Working folder:** folder the program starts in. Some programs need it.
 - **Custom icon:** .ico, .png, .exe or `file,number`. Empty = Windows icon. Custom icons are copied into the `Icons` folder.

@@ -1,6 +1,6 @@
 # Start-Prompt für einen neuen Chat
 
-Den folgenden Text zusammen mit der aktuellen **DragLaunch.zip** (und bei Bedarf der eigenen `DragLaunch.ini` oder Screenshots) in einen neuen Chat kopieren:
+Den folgenden Text zusammen mit der aktuellen **DragLaunch-NN.zip** (NN = Version) (und bei Bedarf der eigenen `DragLaunch.ini` oder Screenshots) in einen neuen Chat kopieren:
 
 ---
 
